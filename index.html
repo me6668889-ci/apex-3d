@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>APEX STUDIO 3D — Build your machine</title>
+<style>
+:root{--bg:#05070a;--panel:rgba(14,17,22,.86);--line:#232a34;--txt:#eef1f5;--muted:#8b93a0;--dim:#5b6370;--accent:#ff4d2e;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgba(0,0,0,.72) 100%)}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:14px 18px;z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.18em;font-size:13px}
+.dot{width:18px;height:18px;border-radius:6px;background:conic-gradient(from 200deg,var(--accent),#ffb03a,var(--accent));box-shadow:0 0 20px rgba(255,77,46,.5)}
+.brand i{color:var(--accent);font-style:normal}
+.top .spacer{flex:1}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px)}
+.seg button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;padding:7px 12px;border-radius:9px;cursor:pointer;transition:.16s}
+.seg button:hover{color:var(--txt)}
+.seg button.on{background:linear-gradient(180deg,#2a323d,#1c232c);color:#fff;box-shadow:inset 0 0 0 1px #3a4451}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);font-size:12px;font-weight:600;cursor:pointer;color:var(--txt)}
+.chip:hover{border-color:#3b4552}
+.chip .k{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:block;line-height:1.3}
+.chip .v{display:block;line-height:1.2}
+
+/* model rail */
+.rail{position:fixed;left:14px;top:76px;bottom:262px;width:186px;display:flex;flex-direction:column;gap:7px;overflow:auto;z-index:15;padding-right:4px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.brandrow{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 6px 3px;font-weight:700}
+.brandrow span{font-family:var(--mono);letter-spacing:0;color:#3f4653}
+body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:none}
+.mcard{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);cursor:pointer;text-align:left;color:var(--txt);transition:.18s;flex:none}
+.mcard:hover{transform:translateX(3px);border-color:#3b4552}
+.mcard.on{border-color:var(--accent);background:rgba(255,77,46,.12);box-shadow:0 0 0 1px rgba(255,77,46,.25) inset}
+.mcard .ic{width:26px;height:26px;border-radius:8px;background:#1b2029;display:grid;place-items:center;color:var(--muted);flex:none}
+.mcard.on .ic{color:var(--accent)}
+.mcard .nm{display:block;font-size:11.5px;font-weight:650;line-height:1.2}
+.mcard .kd{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+
+/* part dock */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;display:flex;gap:6px;padding:7px;border-radius:16px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);max-width:calc(100vw - 28px);overflow:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;padding:9px 13px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.16s}
+.dock button:hover{color:var(--txt);background:#1a1f27}
+.dock button.on{background:linear-gradient(180deg,#252c36,#1a2028);color:#fff;box-shadow:inset 0 0 0 1px #333c48}
+
+/* options sheet */
+.sheet{position:fixed;right:14px;top:76px;width:330px;max-height:calc(100vh - 260px);z-index:18;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
+.sheet.hide{transform:translateX(120%);opacity:0;pointer-events:none}
+.sheet h3{margin:0;padding:14px 16px 10px;font-size:14px;border-bottom:1px solid var(--line)}
+.sheet h3 small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.45}
+.opts{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:rgba(22,26,33,.7);cursor:pointer;text-align:left;color:var(--txt);transition:.16s}
+.opt:hover{background:#1b212a;border-color:#39424f}
+.opt.on{border-color:var(--accent);background:rgba(255,77,46,.13)}
+.opt .sw{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.16);flex:none}
+.opt .nm{display:block;font-size:12px;font-weight:650}
+.opt .ds{display:block;font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+
+/* HUD */
+.hud{position:fixed;left:14px;bottom:80px;z-index:16;display:grid;grid-template-columns:repeat(2,132px);gap:8px}
+.g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
+.g .k{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px}
+.g .v small{font-size:9px;color:var(--muted);margin-left:2px;font-weight:600}
+
+/* hotspots */
+.hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 10px 6px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,13,18,.72);backdrop-filter:blur(8px);font-size:10.5px;font-weight:650;color:#e9eef6;white-space:nowrap;transition:.18s;opacity:.92}
+.hs:hover{border-color:var(--accent);background:rgba(255,77,46,.2);transform:translate(-50%,-50%) scale(1.06)}
+.hs b{width:16px;height:16px;border-radius:50%;background:var(--accent);color:#180703;display:grid;place-items:center;font-size:10px}
+.hs.off{display:none}
+
+/* loading + toast */
+.load{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:rgba(5,7,10,.72);backdrop-filter:blur(4px);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.load[hidden]{display:none}
+.toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:#e9ecf1;color:#0b0d11;font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.credit{position:fixed;right:14px;bottom:14px;z-index:14;font-size:9.5px;color:var(--dim);text-align:right;line-height:1.5;max-width:300px}
+.credit b{color:var(--muted);font-weight:600}
+@media (max-width:900px){
+  .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .mcard{flex:0 0 auto}
+  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
+  .hud{left:10px;bottom:74px;grid-template-columns:repeat(4,1fr);right:10px;display:grid}
+  .hud.hidesm{display:none}
+  .credit{display:none}
+  .dock{left:10px;right:10px;transform:none;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="vignette"></div>
+
+<div class="top">
+  <div class="brand"><span class="dot"></span>APEX<i>/</i>STUDIO <span style="font-weight:600;color:var(--dim);letter-spacing:.1em;font-size:10px">3D</span></div>
+  <div class="spacer"></div>
+  <div class="seg" id="envSeg">
+    <button data-env="studio" class="on">Studio</button>
+    <button data-env="workshop">Workshop</button>
+    <button data-env="night">Night</button>
+  </div>
+  <button class="chip" id="spinBtn"><span><span class="k">Turntable</span><span class="v" id="spinV">On</span></span></button>
+  <button class="chip" id="shotBtn"><span><span class="k">Save</span><span class="v">Snapshot</span></span></button>
+</div>
+
+<div class="rail" id="rail"></div>
+<div class="hud" id="hud"></div>
+<div class="dock" id="dock"></div>
+<div class="sheet" id="sheet"><h3 id="sheetTitle">Paint<small id="sheetSub"></small></h3><div class="opts" id="opts"></div></div>
+<div class="credit" id="credit"></div>
+<div class="load" id="load">Loading model…</div>
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+</script>
+<script src="data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- models ---------- */
+let MODELS3D = [];   // loaded from models.json (manifest)
+
+
+/* ---------- state ---------- */
+const state = { model:'32495', paint:'rosso', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock',
+  induction:'na', intake:'stock', exhaust:'stock', tune:'stock', tires:'sport', weight:'stock', brakes:'stock', suspension:'stock', spoiler:'none' };
+
+const PAINTS = PALETTE;
+const FIN = FINISHES;
+
+/* ---------- three setup ---------- */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070a);
+scene.fog = new THREE.Fog(0x05070a, 18, 42);
+
+const camera = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(5.0, 1.9, 5.6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.target.set(0, 0.72, 0);
+controls.minDistance = 3.2; controls.maxDistance = 17;
+controls.maxPolarAngle = Math.PI*0.495;
+controls.enablePan = false;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+let envGroup = null, envName = 'studio';
+function clearEnv(){ if(envGroup){ scene.remove(envGroup); envGroup.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); envGroup=null; } }
+
+function buildEnv(kind){
+  clearEnv();
+  const g = new THREE.Group();
+  const add = (m)=>{ g.add(m); return m; };
+  const boxMat = (c,r,m2)=> new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m2||0});
+
+  if(kind==='studio'){
+    scene.background = new THREE.Color(0x05070a);
+    scene.fog = new THREE.Fog(0x05070a, 20, 46);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:.55, metalness:.35, color:0x8f9aa8}));
+    disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
+    for(const [x,y,z,r] of [[-7,4,-5,0.3],[7,4,-4,-0.3],[0,6,-8,0]]){
+      const p2 = new THREE.Mesh(new THREE.PlaneGeometry(6,3), new THREE.MeshBasicMaterial({color:0xdfe9f7, transparent:true, opacity:.16}));
+      p2.position.set(x,y,z); p2.rotation.y = r; add(p2);
+    }
+    const l1 = new THREE.DirectionalLight(0xffffff, 2.1); l1.position.set(5,9,6); l1.castShadow=true;
+    l1.shadow.mapSize.set(2048,2048); l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
+    add(l1);
+    const l2 = new THREE.DirectionalLight(0x7fb8ff, 1.2); l2.position.set(-7,4,-6); add(l2);
+    const l3 = new THREE.DirectionalLight(0xff8a5c, 1.0); l3.position.set(-4,2,7); add(l3);
+    scene.environmentIntensity = 0.55;
+  }
+
+  if(kind==='workshop'){
+    scene.background = new THREE.Color(0x0b0d10);
+    scene.fog = new THREE.Fog(0x0b0d10, 22, 52);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(28,64), new THREE.MeshStandardMaterial({map:floorTex, color:0x9aa3ae, roughness:.85, metalness:.12}));
+    disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 7), new THREE.MeshBasicMaterial({color:0xffb03a, transparent:true, opacity:.5}));
+    line.rotation.x = -Math.PI/2; line.position.set(-3.4,0.01,0); add(line);
+    const line2 = line.clone(); line2.position.x = 3.4; add(line2);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(34,12), boxMat(0x2a323b,.9,0.08)); back.position.set(0,6,-9); add(back);
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(22,12), boxMat(0x171c22,.95,0.05)); side.position.set(-11,6,-2); side.rotation.y=Math.PI/2; add(side);
+    const cabMat = boxMat(0x8f2a22,.55,.35), cabMat2 = boxMat(0x2b323b,.6,.5);
+    for(let i=0;i<5;i++){
+      const c = new THREE.Mesh(new THREE.BoxGeometry(1.5,1.05,0.62), i%2?cabMat:cabMat2);
+      c.position.set(-6+i*3, 0.53, -8.3); c.castShadow = true; c.receiveShadow = true; add(c);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.07,0.72), boxMat(0x14181d,.4,.7));
+      top.position.set(-6+i*3, 1.09, -8.3); add(top);
+    }
+    for(let r=0;r<2;r++){
+      const sh = new THREE.Mesh(new THREE.BoxGeometry(7,0.08,0.5), boxMat(0x3a4250,.5,.6));
+      sh.position.set(5.6, 2.1+r*0.9, -8.5); add(sh);
+      for(let i=0;i<6;i++){
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,0.34), boxMat([0x2f5d8c,0x8a6a2f,0x3d6b46,0x5b3b6b][i%4],.6,.3));
+        b.position.set(3.2+i*0.9, 2.3+r*0.9, -8.5); add(b);
+      }
+    }
+    for(let i=-1;i<=1;i++){
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.55,0.5,20,1,true), boxMat(0x2a3038,.4,.7));
+      shade.position.set(i*3.4, 5.6, -1.5); shade.rotation.x = Math.PI; add(shade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16,16,16), new THREE.MeshBasicMaterial({color:0xfff0d0}));
+      bulb.position.set(i*3.4, 5.3, -1.5); add(bulb);
+      const pl = new THREE.PointLight(0xffd9a0, 60, 20, 2); pl.position.set(i*3.4, 5.2, -1.5); add(pl);
+    }
+    for(let i=0;i<3;i++){
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.45,0.17,10,24), boxMat(0x12151a,.9,0.05));
+      t.rotation.x = Math.PI/2; t.position.set(-5.6,0.18+i*0.34,-6.6); add(t);
+    }
+    const kd = new THREE.DirectionalLight(0xfff2dc, 2.6); kd.position.set(4,8,4); kd.castShadow=true;
+    kd.shadow.mapSize.set(2048,2048); kd.shadow.camera.left=-10; kd.shadow.camera.right=10; kd.shadow.camera.top=10; kd.shadow.camera.bottom=-10; kd.shadow.bias=-0.0006;
+    add(kd);
+    const fill = new THREE.DirectionalLight(0x88a6c8, 1.2); fill.position.set(-8,3,5); add(fill);
+    scene.environmentIntensity = 0.6;
+  }
+
+  if(kind==='night'){
+    scene.background = new THREE.Color(0x04060a);
+    scene.fog = new THREE.Fog(0x04060a, 16, 40);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, color:0x6a7482, roughness:.18, metalness:.75}));
+    disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
+    const neon = (c,x,z,w,h)=>{ const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:c, transparent:true, opacity:.85})); m.position.set(x,h/2+0.02,z); add(m); };
+    neon(0xff2d6b,-9,-7,10,0.12); neon(0x2d9bff,9,-7,10,0.12); neon(0x8f5cff,0,-11,14,0.14);
+    for(let i=0;i<7;i++){
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4+Math.random()*5, 0.9), new THREE.MeshStandardMaterial({color:0x0a0e14, roughness:.9}));
+      b.position.set(-12+i*4, 3, -14); add(b);
+    }
+    const key2 = new THREE.DirectionalLight(0x9ec6ff, 1.6); key2.position.set(5,7,5); key2.castShadow=true;
+    key2.shadow.mapSize.set(2048,2048); key2.shadow.camera.left=-9; key2.shadow.camera.right=9; key2.shadow.camera.top=9; key2.shadow.camera.bottom=-9; add(key2);
+    const n1 = new THREE.PointLight(0xff2d6b, 30, 22, 2); n1.position.set(-7,2,-6); add(n1);
+    const n2 = new THREE.PointLight(0x2d9bff, 30, 22, 2); n2.position.set(7,2,-6); add(n2);
+    scene.environmentIntensity = 0.4;
+  }
+
+  envGroup = g; envName = kind; scene.add(g);
+  document.querySelectorAll('[data-env]').forEach(b=>b.classList.toggle('on', b.dataset.env===kind));
+}
+
+/* floor texture */
+const floorTex = (()=>{
+  const c=document.createElement('canvas'); c.width=c.height=512;
+  const x=c.getContext('2d');
+  const g2=x.createRadialGradient(256,256,40,256,256,256);
+  g2.addColorStop(0,'#12171e'); g2.addColorStop(.45,'#0a0d12'); g2.addColorStop(1,'#04060a');
+  x.fillStyle=g2; x.fillRect(0,0,512,512);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+})();
+buildEnv('studio');
+
+/* ---------- loader ---------- */
+const loader = new GLTFLoader();
+const cache = new Map();
+let current = null;      // {root, wheels:[], bodyMats:[], glassMats:[], entry, bodyParts:[]}
+
+function disposeObj(o){ o.traverse(n=>{ if(n.geometry) n.geometry.dispose(); }); }
+
+async function loadModel(entry){
+  state.model = entry.id;
+  document.getElementById('load').hidden = false;
+  let gltf = cache.get(entry.id);
+  if(!gltf){
+    gltf = await loader.loadAsync(entry.file);
+    cache.set(entry.id, gltf);
+  }
+  if(current){ scene.remove(current.root); }
+  const root = gltf.scene.clone(true);
+  root.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.receiveShadow = true; if(n.material) n.material = n.material.clone(); } });
+
+  // orient so the long axis runs along X (models vary), then scale to real length
+  let box = new THREE.Box3().setFromObject(root);
+  let size = box.getSize(new THREE.Vector3());
+  if(size.z > size.x){ root.rotation.y = Math.PI/2; root.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(root); size = box.getSize(new THREE.Vector3()); }
+  const s = entry.len / Math.max(size.x, size.z, 0.001);
+  root.scale.setScalar(s);
+  root.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(root);
+  size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  root.position.x -= c.x; root.position.z -= c.z; root.position.y -= box.min.y;
+
+  const rad = Math.max(size.x, size.y, size.z) * 0.5;
+  const dist = rad * 4.6;
+  controls.target.set(0, size.y*0.42, 0);
+  camera.position.set(dist*0.72, size.y*0.66 + rad*0.34, dist*0.72);
+  controls.minDistance = rad*1.4; controls.maxDistance = rad*7;
+  controls.update();
+
+  // wheels + body parts
+  const wheels = [], bodyParts = [];
+  root.children.forEach(ch=>{
+    if(new RegExp('^'+entry.wheel, 'i').test(ch.name)) wheels.push(ch); else bodyParts.push(ch);
+  });
+
+  const bodyMats = [], glassMats = [], rimMats = [], trimMats = [];
+  root.traverse(n=>{
+    if(!n.isMesh || !n.material) return;
+    const mats = Array.isArray(n.material)? n.material : [n.material];
+    mats.forEach(m=>{
+      const nm = m.name || '';
+      if(entry.body.some(b=>nm.toLowerCase().startsWith(b.toLowerCase()))) bodyMats.push(m);
+      else if(/glass|window|windscreen/i.test(nm)) glassMats.push(m);
+      else if(/rim|chrome|silver|alloy/i.test(nm)) rimMats.push(m);
+      else if(/trim|black|rubber|tyre|tire/i.test(nm)) trimMats.push(m);
+    });
+  });
+
+  const wing = new THREE.Group();
+  {
+    const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.34, metalness:.62});
+    const span = size.z*0.70, chord = size.x*0.085, th = Math.max(0.025, size.y*0.022);
+    const el = new THREE.Mesh(new THREE.BoxGeometry(chord, th, span), carbon);
+    el.position.y = size.y*0.66; el.castShadow = true;
+    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.5, size.y*0.20, th*1.6), carbon);
+    up1.position.set(0, size.y*0.58, -span*0.28);
+    const up2 = up1.clone(); up2.position.z = span*0.30;
+    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.1, size.y*0.10, th*1.2), carbon);
+    ep1.position.set(0, size.y*0.66, -span*0.5);
+    const ep2 = ep1.clone(); ep2.position.z = span*0.5;
+    wing.add(el, up1, up2, ep1, ep2);
+    wing.position.set(-size.x*0.37, 0, 0);
+    root.add(wing);
+  }
+
+  current = { root, baseY: root.rotation.y, wing, wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], entry };
+  scene.add(root);
+  document.getElementById('load').hidden = true;
+  const isMoto = entry.kind==='moto';
+  document.body.classList.toggle('moto', isMoto);
+  if(isMoto && cat==='aero'){ cat='paint'; renderSheet(); document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.cat==='paint')); }
+  applyBuild();
+  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · model by ${entry.author} · ${entry.license} · via 3dassets.dev`;
+  return current;
+}
+
+/* ---------- apply build ---------- */
+const paintHex = () => (PAINTS.find(p=>p.id===state.paint)||PAINTS[0]).hex;
+const finObj = () => FIN.find(f=>f.id===state.finish)||FIN[0];
+
+function applyBuild(){
+  if(!current) return;
+  const col = new THREE.Color(paintHex());
+  const fin = finObj();
+  const rough = {gloss:0.12, metallic:0.26, satin:0.45, matte:0.85}[state.finish] ?? .3;
+  const metal = {gloss:0.35, metallic:0.85, satin:0.25, matte:0.08}[state.finish] ?? .4;
+  current.bodyMats.forEach(m=>{ m.color.copy(col); m.roughness = rough; m.metalness = metal; m.needsUpdate = true; });
+
+  const tintA = {clear:0.72,t30:0.82,t15:0.9,t5:0.96}[state.tint] ?? .8;
+  current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
+
+  current.trimMats.forEach(m=>{ m.color = new THREE.Color(0x14181e); m.roughness = .78; m.metalness = .25; m.needsUpdate = true; });
+
+  const ws = 1 + (state.wheelSize - 19) * 0.035;
+  current.wheels.forEach(w=> w.scale.setScalar(ws));
+
+  if(current.wing) current.wing.visible = state.spoiler !== 'none';
+  const drop = {stock:0, sport:0.035, track:0.06, rally:-0.03}[state.ride] || 0;
+  current.bodyParts.forEach(p=> p.position.y = -drop);
+
+  renderHud();
+}
+
+/* ---------- sim (reuses data.js catalog) ---------- */
+const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
+function computeNums(){
+  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0];
+  const pick = (arr,id)=> (arr.find(o=>String(o.id)===String(id))||arr[0]);
+  let hp=m.eng.hp, tq=m.eng.tq, wt=m.weight, airflow=100, grip=0, df=m.df, cd=m.cd, cost=m.price, accelF=1;
+  const mods = [
+    pick(ENGINE.induction,state.induction), pick(ENGINE.intake,state.intake),
+    pick(ENGINE.exhaust,state.exhaust), pick(ENGINE.tune,state.tune)
+  ];
+  let hpPct=0, hpFlat=0, tqPct=0, tqFlat=0;
+  mods.forEach(o=>{ hpPct+=o.hpPct||0; hpFlat+=o.hpFlat||0; tqPct+=o.tqPct||0; tqFlat+=o.tqFlat||0; wt+=o.wt||0; airflow+=o.airflow||0; cost+=o.price||0; });
+  [pick(CHASSIS.tires,state.tires), pick(CHASSIS.weight,state.weight), pick(CHASSIS.brakes,state.brakes), pick(CHASSIS.suspension,state.suspension)].forEach(o=>{ wt+=o.wt||0; grip+=o.grip||0; cost+=o.price||0; });
+  [AERO.spoiler].forEach(arr=>{ const o=pick(arr,state.spoiler); wt+=o.wt||0; df+=o.df||0; cd+=o.drag||0; cost+=o.price||0; });
+  cost += (PAINTS.find(p=>p.id===state.paint)||{price:0}).price + finObj().price;
+  const HP=(m.eng.hp+hpFlat)*(1+hpPct/100), TQ=(m.eng.tq+tqFlat)*(1+tqPct/100);
+  const ratio = wt/HP;
+  const accelRaw = m.kind==='moto' ? 1.95*Math.pow(ratio,0.72) : 1.42*Math.pow(ratio,0.78);
+  const accel = Math.max(m.kind==='moto'?2.6:2.4, Math.min(28, accelRaw*(1-(grip/100)*0.12)*accelF));
+  const top = Math.max(60, Math.min(430, 32.7*Math.cbrt(HP/(cd*(AREA[m.shape]||2)))));
+  return {HP, TQ, wt, accel, top, df, airflow, cost, p2w:HP/(wt/1000)};
+}
+
+function renderHud(){
+  const n = computeNums();
+  document.getElementById('hud').innerHTML = [
+    ['Horsepower', Math.round(n.HP), 'hp'],
+    ['Torque', Math.round(n.TQ), 'nm'],
+    ['0-100', n.accel.toFixed(1), 's'],
+    ['Top speed', Math.round(n.top), 'km/h'],
+    ['Weight', Math.round(n.wt), 'kg'],
+    ['Power/weight', Math.round(n.p2w), 'hp/t']
+  ].map(([k,v,u])=>`<div class="g"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+}
+
+/* ---------- UI ---------- */
+const CATS = [
+  {id:'paint', name:'Paint', sub:'Colour of the body panels.', render:()=>PAINTS.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex))},
+  {id:'finish', name:'Finish', sub:'How the paint reflects light.', render:()=>FIN.map(f=>opt(f.id,f.name,f.desc,f.price,'finish',mixHex(paintHex(),'#ffffff',.2)))},
+  {id:'glass', name:'Glass', sub:'Window tint.', render:()=>GLASS.tint.map(o=>opt(o.id,o.name,o.desc,o.price,'tint','#1a2430'))},
+  {id:'wheels', name:'Wheels', sub:'Wheel size changes the stance and the gearing.', render:()=>WHEEL_SIZES.map(o=>opt(o.id,o.name,o.desc,o.price,'wheelSize','#2a313b'))},
+  {id:'stance', name:'Stance', sub:'Ride height. Lower looks faster, and it is.', render:()=>STANCE.ride.map(o=>opt(o.id,o.name,o.desc,o.price,'ride','#20262f'))},
+  {id:'engine', name:'Engine', sub:'Induction, intake, exhaust, map.', render:()=>[...ENGINE.induction,...ENGINE.intake,...ENGINE.exhaust,...ENGINE.tune].map(o=>{
+      const key = ENGINE.induction.includes(o)?'induction':ENGINE.intake.includes(o)?'intake':ENGINE.exhaust.includes(o)?'exhaust':'tune';
+      return opt(o.id,o.name,o.desc,o.price,key,'#2a1f1c'); })},
+  {id:'chassis', name:'Chassis', sub:'Tyres, brakes, suspension, weight.', render:()=>[...CHASSIS.tires,...CHASSIS.weight,...CHASSIS.brakes,...CHASSIS.suspension].map(o=>{
+      const key = CHASSIS.tires.includes(o)?'tires':CHASSIS.weight.includes(o)?'weight':CHASSIS.brakes.includes(o)?'brakes':'suspension';
+      return opt(o.id,o.name,o.desc,o.price,key,'#1f2430'); })},
+  {id:'aero', name:'Aero', sub:'Wings and splitters (numbers only on these models).', render:()=>AERO.spoiler.map(o=>opt(o.id,o.name,o.desc,o.price,'spoiler','#252a32'))}
+];
+function mixHex(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A.map((v,i)=>v+(B[i]-v)*t)); }
+function opt(id,name,desc,price,key,color){
+  const on = String(state[key])===String(id) ? 'on':'';
+  return `<button class="opt ${on}" data-key="${key}" data-id="${id}">
+    <span class="sw" style="background:${color}"></span>
+    <span><span class="nm">${name}</span><span class="ds">${desc}</span></span>
+    <span class="pr">${price?'$'+price:'—'}</span></button>`;
+}
+let cat = 'paint';
+function renderSheet(){
+  const c = CATS.find(x=>x.id===cat);
+  document.getElementById('sheetTitle').innerHTML = `${c.name}<small>${c.sub}</small>`;
+  document.getElementById('opts').innerHTML = c.render().join('');
+}
+document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${c.name}</button>`).join('');
+document.getElementById('dock').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-cat]'); if(!b) return;
+  cat=b.dataset.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b)); renderSheet();
+});
+document.getElementById('opts').addEventListener('click', e=>{
+  const b=e.target.closest('.opt'); if(!b) return;
+  const k=b.dataset.key; let v=b.dataset.id;
+  if(k==='wheelSize') v=Number(v);
+  state[k]=v; applyBuild(); renderSheet();
+});
+function renderRail(){
+  const brands = [...new Set(MODELS3D.map(m=>m.brand))];
+  document.getElementById('rail').innerHTML = brands.map(b=>{
+    const items = MODELS3D.filter(m=>m.brand===b);
+    return `<div class="brandrow">${b}<span>${items.length}</span></div>` + items.map(m=>`
+    <button class="mcard ${m.id===state.model?'on':''}" data-m="${m.id}">
+      <span class="ic">${m.kind==='moto'
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h7l-3-6H9m6 0 2-3h2"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15h18M5 15v3m14-3v3"/><path d="M6 15c0-3 2-5 5-5h3c3 0 5 2 5 5"/></svg>'}</span>
+      <span style="min-width:0"><span class="nm">${m.name}</span><span class="kd">${m.eng.hp} hp · ${m.weight} kg</span></span>
+    </button>`).join('');
+  }).join('');
+}
+document.getElementById('rail').addEventListener('click', async e=>{
+  const b=e.target.closest('.mcard'); if(!b) return;
+  state.model=b.dataset.m; renderRail();
+  try{ await loadModel(MODELS3D.find(m=>m.id===state.model)); }catch(err){ console.error(err); toast('Model failed to load'); }
+});
+
+/* hotspots */
+const HS = [
+  {label:'Paint', cat:'paint', p:new THREE.Vector3(0, 0.75, 0)},
+  {label:'Wheels', cat:'wheels', p:new THREE.Vector3(-1.25, 0.35, 0)},
+  {label:'Glass', cat:'glass', p:new THREE.Vector3(0.1, 1.15, 0)},
+  {label:'Stance', cat:'stance', p:new THREE.Vector3(1.3, 0.2, 0)},
+  {label:'Aero', cat:'aero', p:new THREE.Vector3(-1.5, 1.0, 0)},
+  {label:'Engine', cat:'engine', p:new THREE.Vector3(1.0, 0.55, 0)}
+];
+const hsEls = HS.map(h=>{
+  const el=document.createElement('div'); el.className='hs off';
+  el.innerHTML=`<b>+</b>${h.label}`;
+  el.onclick=()=>{ cat=h.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.cat===h.cat)); renderSheet(); };
+  el.dataset.hs = h.label.toLowerCase(); document.body.appendChild(el); return el;
+});
+
+function updateHotspots(){
+  if(!current) return;
+  const box = new THREE.Box3().setFromObject(current.root);
+  const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  HS.forEach((h,i)=>{
+    const p = new THREE.Vector3(ctr.x + h.p.x*(size.x/4.4), box.min.y + h.p.y*(size.y/1.5), ctr.z + h.p.z*(size.z/2));
+    const v = p.clone().project(camera);
+    const el = hsEls[i];
+    if(v.z>1){ el.classList.add('off'); return; }
+    el.classList.remove('off');
+    el.style.left = ((v.x*0.5+0.5)*innerWidth)+'px';
+    el.style.top  = ((-v.y*0.5+0.5)*innerHeight)+'px';
+  });
+}
+
+/* toast + snapshot + turntable */
+let toastT;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1900); }
+document.getElementById('envSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-env]'); if(!b) return;
+  buildEnv(b.dataset.env); toast(b.dataset.env[0].toUpperCase()+b.dataset.env.slice(1)+' set');
+});
+
+let spin = true;
+document.getElementById('spinBtn').onclick = ()=>{ spin=!spin; document.getElementById('spinV').textContent = spin?'On':'Off'; };
+document.getElementById('shotBtn').onclick = ()=>{
+  renderer.render(scene, camera);
+  const a=document.createElement('a');
+  a.href = renderer.domElement.toDataURL('image/png');
+  a.download = 'apex-3d.png'; a.click(); toast('Snapshot saved');
+};
+
+/* loop */
+let t0 = performance.now();
+function tick(){
+  const t = (performance.now()-t0)/1000;
+  if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*0.5; }
+  controls.update();
+  updateHotspots();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* boot */
+async function boot(){
+  const res = await fetch('models.json');
+  MODELS3D = await res.json();
+  state.model = MODELS3D[0].id;
+  renderRail(); renderSheet(); renderHud();
+  try{
+    await loadModel(MODELS3D.find(m=>m.id===state.model));
+    tick();
+  }catch(err){
+    console.error(err);
+    document.getElementById('load').textContent = 'Model failed to load';
+  }
+}
+boot();
+
+window.APP = {state, applyBuild, loadModel, get MODELS3D(){return MODELS3D}, buildEnv, camera, scene, renderer, controls};
+</script>
+</body>
+</html>
