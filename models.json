@@ -1,5 +1,61 @@
 [
  {
+  "id": "ac3c7013434e403e8faff87948caf422",
+  "name": "BMW M3 E30",
+  "kind": "car",
+  "len": 4.36,
+  "file": "models_real/bmw-m3-e30.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
+  "brand": "BMW",
+  "real": true,
+  "weight": 1200,
+  "cd": 0.32,
+  "df": 18,
+  "price": 42000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 192,
+   "tq": 230,
+   "redline": 6750,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "coat"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "8568d9d14a994b9cae59499f0dbed21e",
+  "name": "Porsche 911 (930) Turbo",
+  "kind": "car",
+  "len": 4.29,
+  "file": "models_real/porsche-911-930.glb",
+  "license": "CC Attribution",
+  "author": "Lionsharp Studios",
+  "source": "https://sketchfab.com/3d-models/none-8568d9d14a994b9cae59499f0dbed21e",
+  "brand": "Porsche",
+  "real": true,
+  "weight": 1140,
+  "cd": 0.33,
+  "df": 22,
+  "price": 76000,
+  "shape": "sports",
+  "eng": {
+   "hp": 260,
+   "tq": 343,
+   "redline": 6800,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "coat"
+  ],
+  "wheel": "wheel"
+ },
+ {
   "id": "32495",
   "name": "Mid-engine Sports",
   "kind": "car",

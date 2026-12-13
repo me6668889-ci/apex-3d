@@ -86,7 +86,7 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
   .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}
   .mcard{flex:0 0 auto}
   .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
-  .hud{left:10px;right:10px;bottom:calc(30vh + 86px);grid-template-columns:repeat(4,1fr);display:grid;gap:5px}
+  .hud{left:10px;right:10px;top:142px;bottom:auto;grid-template-columns:repeat(4,1fr);display:grid;gap:5px}
   .hud .g:nth-child(n+5){display:none}
   .dock{overflow-x:auto;white-space:nowrap}
   .g{padding:5px 7px;border-radius:9px}
@@ -334,7 +334,7 @@ async function loadModel(entry){
     const mats = Array.isArray(n.material)? n.material : [n.material];
     mats.forEach(m=>{
       const nm = m.name || '';
-      if(entry.body.some(b=>nm.toLowerCase().startsWith(b.toLowerCase()))) bodyMats.push(m);
+      if(entry.body.some(b=>nm.toLowerCase().includes(b.toLowerCase()))) bodyMats.push(m);
       else if(/glass|window|windscreen/i.test(nm)) glassMats.push(m);
       else if(/rim|chrome|silver|alloy/i.test(nm)) rimMats.push(m);
       else if(/trim|black|rubber|tyre|tire/i.test(nm)) trimMats.push(m);
@@ -367,7 +367,9 @@ async function loadModel(entry){
   document.body.classList.toggle('moto', isMoto);
   if(isMoto && cat==='aero'){ cat='paint'; renderSheet(); document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.cat==='paint')); }
   applyBuild();
-  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · model by ${entry.author} · ${entry.license} · via 3dassets.dev`;
+  const via = entry.source && entry.source.includes('sketchfab') ? 'via Sketchfab' : 'via 3dassets.dev';
+  const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit">${entry.author}</a>` : entry.author;
+  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · model by ${link} · ${entry.license} · ${via}`;
   return current;
 }
 
