@@ -601,7 +601,7 @@ document.getElementById('opts').addEventListener('click', e=>{
 function applyViewOffset(){
   const w = innerWidth, h = innerHeight;
   if(w < 900){ camera.clearViewOffset(); return; }
-  const shift = 170;
+  const shift = 118;
   const rtl = document.documentElement.dir === 'rtl';
   camera.setViewOffset(w, h, rtl ? -shift : shift, 0, w, h);
 }
