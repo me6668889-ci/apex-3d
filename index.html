@@ -110,6 +110,15 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .credit{position:fixed;right:14px;bottom:74px;z-index:14;font-size:10px;color:var(--muted);text-align:right;line-height:1.5;max-width:320px}
 .credit b{color:var(--muted);font-weight:600}
 @media (max-width:900px){
+  .top{gap:6px;padding:10px}
+  .brand{font-size:11px;letter-spacing:.12em;gap:6px}
+  .brand .dot{width:14px;height:14px;border-radius:5px}
+  .seg{padding:3px}
+  .seg button{padding:6px 9px;font-size:10px}
+  .chip{padding:6px 9px;font-size:11px;gap:5px}
+  .chip .k{display:none}
+  .chip.icon{padding:7px 9px;font-size:13px}
+  .chip.sel{padding:7px 8px;font-size:11px}
   .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:flex-start;gap:8px}
   html[dir="rtl"] .rail{bottom:auto;left:10px;right:10px;top:64px}
   .mcard{flex:0 0 auto}
@@ -128,6 +137,11 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
   .hud.hidesm{display:none}
   .credit{display:none}
   .dock{left:10px;right:10px;transform:none;justify-content:flex-start}
+}
+@media (max-width:560px){
+  .brand{display:none}
+  #spinBtn{display:none}
+  .top{gap:5px;padding:9px 10px}
 }
 </style>
 </head>
@@ -587,7 +601,7 @@ document.getElementById('opts').addEventListener('click', e=>{
 function applyViewOffset(){
   const w = innerWidth, h = innerHeight;
   if(w < 900){ camera.clearViewOffset(); return; }
-  const shift = 118;
+  const shift = 170;
   const rtl = document.documentElement.dir === 'rtl';
   camera.setViewOffset(w, h, rtl ? -shift : shift, 0, w, h);
 }
