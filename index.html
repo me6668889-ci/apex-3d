@@ -168,6 +168,13 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
 let envGroup = null, envName = 'studio';
+function gradTex(){
+  const c=document.createElement('canvas'); c.width=8; c.height=256; const x=c.getContext('2d');
+  const gr=x.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#0a1018'); gr.addColorStop(.42,'#1d2836'); gr.addColorStop(.62,'#2a3644'); gr.addColorStop(1,'#070a0e');
+  x.fillStyle=gr; x.fillRect(0,0,8,256);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
 function clearEnv(){ if(envGroup){ scene.remove(envGroup); envGroup.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); envGroup=null; } }
 
 function buildEnv(kind){
@@ -177,14 +184,10 @@ function buildEnv(kind){
   const boxMat = (c,r,m2)=> new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m2||0});
 
   if(kind==='studio'){
-    scene.background = new THREE.Color(0x05070a);
-    scene.fog = new THREE.Fog(0x05070a, 20, 46);
+    scene.background = gradTex();
+    scene.fog = new THREE.Fog(0x0b1017, 24, 50);
     const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:.55, metalness:.35, color:0x8f9aa8}));
     disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
-    for(const [x,y,z,r] of [[-7,4,-5,0.3],[7,4,-4,-0.3],[0,6,-8,0]]){
-      const p2 = new THREE.Mesh(new THREE.PlaneGeometry(6,3), new THREE.MeshBasicMaterial({color:0xdfe9f7, transparent:true, opacity:.16}));
-      p2.position.set(x,y,z); p2.rotation.y = r; add(p2);
-    }
     const l1 = new THREE.DirectionalLight(0xffffff, 2.1); l1.position.set(5,9,6); l1.castShadow=true;
     l1.shadow.mapSize.set(2048,2048); l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
     add(l1);
@@ -302,9 +305,9 @@ async function loadModel(entry){
   root.position.x -= c.x; root.position.z -= c.z; root.position.y -= box.min.y;
 
   const rad = Math.max(size.x, size.y, size.z) * 0.5;
-  const dist = rad * 4.6;
+  const dist = rad * 3.7;
   controls.target.set(0, size.y*0.42, 0);
-  camera.position.set(dist*0.72, size.y*0.66 + rad*0.34, dist*0.72);
+  camera.position.set(dist*0.70, size.y*0.42 + rad*0.30, dist*0.70);
   controls.minDistance = rad*1.4; controls.maxDistance = rad*7;
   controls.update();
 
@@ -339,6 +342,8 @@ async function loadModel(entry){
     const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.1, size.y*0.10, th*1.2), carbon);
     ep1.position.set(0, size.y*0.66, -span*0.5);
     const ep2 = ep1.clone(); ep2.position.z = span*0.5;
+    up1.userData.wingOnly = up2.userData.wingOnly = ep1.userData.wingOnly = ep2.userData.wingOnly = true;
+    wing.userData.lip = el;
     wing.add(el, up1, up2, ep1, ep2);
     wing.position.set(-size.x*0.37, 0, 0);
     root.add(wing);
@@ -375,7 +380,12 @@ function applyBuild(){
   const ws = 1 + (state.wheelSize - 19) * 0.035;
   current.wheels.forEach(w=> w.scale.setScalar(ws));
 
-  if(current.wing) current.wing.visible = state.spoiler !== 'none';
+  if(current.wing){
+    current.wing.visible = state.spoiler !== 'none';
+    const gt = state.spoiler === 'gt';
+    current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
+    if(current.wing.userData.lip) current.wing.userData.lip.scale.y = gt ? 1 : (state.spoiler==='ducktail' ? .9 : .55);
+  }
   const drop = {stock:0, sport:0.035, track:0.06, rally:-0.03}[state.ride] || 0;
   current.bodyParts.forEach(p=> p.position.y = -drop);
 
