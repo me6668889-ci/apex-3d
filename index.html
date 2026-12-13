@@ -2,15 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>APEX STUDIO 3D — Build your machine</title>
 <style>
-:root{--bg:#05070a;--panel:rgba(14,17,22,.86);--line:#232a34;--txt:#eef1f5;--muted:#8b93a0;--dim:#5b6370;--accent:#ff4d2e;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+:root{--accent:#ff5a36;--accent2:#ffb03a;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+:root,[data-theme="dark"]{--bg:#070a0f;--bg2:#0d1219;--panel:rgba(17,21,28,.88);--panel2:rgba(26,31,39,.75);--line:#242c38;--txt:#eef1f5;--muted:#98a1af;--dim:#657084;--hover:#1a2028;--btn:#252c36;--btn2:#1a2028;--ring:#3a4453;--vig:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgba(0,0,0,.68) 100%)}
+[data-theme="light"]{--bg:#eef2f8;--bg2:#ffffff;--panel:rgba(255,255,255,.9);--panel2:rgba(255,255,255,.96);--line:#dde4ee;--txt:#111a2b;--muted:#5a6577;--dim:#8792a4;--hover:#f0f4fa;--btn:#ffffff;--btn2:#eef3fa;--ring:#c9d4e4;--vig:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(15,26,45,.13) 100%)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Cairo","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 #app{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgba(0,0,0,.72) 100%)}
+.vignette{position:fixed;inset:0;pointer-events:none;background:var(--vig)}
 
 /* top bar */
 .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:14px 18px;z-index:20}
@@ -21,32 +24,45 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .seg{display:inline-flex;padding:4px;gap:2px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px)}
 .seg button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;padding:7px 12px;border-radius:9px;cursor:pointer;transition:.16s}
 .seg button:hover{color:var(--txt)}
-.seg button.on{background:linear-gradient(180deg,#2a323d,#1c232c);color:#fff;box-shadow:inset 0 0 0 1px #3a4451}
+.seg button.on{background:var(--btn);color:var(--txt);box-shadow:inset 0 0 0 1px var(--ring)}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);font-size:12px;font-weight:600;cursor:pointer;color:var(--txt)}
-.chip:hover{border-color:#3b4552}
+.chip:hover{border-color:var(--ring)}
 .chip .k{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);display:block;line-height:1.3}
 .chip .v{display:block;line-height:1.2}
 
+.chip.icon{padding:9px 11px;font-size:14px;line-height:1}
+.chip.sel{appearance:none;padding:9px 12px;font-size:11.5px;font-weight:650;color:var(--txt);background:var(--panel)}
+.chip.sel option{color:#111;background:#fff}
+
 /* model rail */
-.rail{position:fixed;left:14px;top:76px;bottom:262px;width:186px;display:flex;flex-direction:column;gap:7px;overflow:auto;z-index:15;padding-right:4px;scrollbar-width:none}
+.rail{position:fixed;left:14px;top:76px;bottom:330px;width:186px;display:flex;flex-direction:column;gap:7px;overflow:auto;z-index:15;padding-right:4px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .brandrow{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 6px 3px;font-weight:700}
-.brandrow span{font-family:var(--mono);letter-spacing:0;color:#3f4653}
+.brandrow span{font-family:var(--mono);letter-spacing:0;color:var(--dim)}
 body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:none}
 .mcard{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);cursor:pointer;text-align:left;color:var(--txt);transition:.18s;flex:none}
-.mcard:hover{transform:translateX(3px);border-color:#3b4552}
+.mcard:hover{transform:translateX(3px);border-color:var(--ring)}
 .mcard.on{border-color:var(--accent);background:rgba(255,77,46,.12);box-shadow:0 0 0 1px rgba(255,77,46,.25) inset}
-.mcard .ic{width:26px;height:26px;border-radius:8px;background:#1b2029;display:grid;place-items:center;color:var(--muted);flex:none}
+.mcard .ic{width:26px;height:26px;border-radius:8px;background:var(--hover);display:grid;place-items:center;color:var(--muted);flex:none}
 .mcard.on .ic{color:var(--accent)}
-.mcard .nm{display:block;font-size:11.5px;font-weight:650;line-height:1.2}
-.mcard .kd{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.mcard>span:last-child{min-width:0;overflow:hidden}
+.mcard .nm{display:block;font-size:11.5px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .kd{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+html[dir="rtl"] .rail{left:auto;right:14px}
+html[dir="rtl"] .sheet{right:auto;left:14px}
+html[dir="rtl"] .sheet.hide{transform:translateX(-120%)}
+html[dir="rtl"] .credit{right:auto;left:14px;text-align:left}
+html[dir="rtl"] .hud{left:auto;right:14px}
+html[dir="rtl"] .rail{bottom:330px}
+html[dir="rtl"] .mcard:hover{transform:translateX(-3px)}
 
 /* part dock */
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;display:flex;gap:6px;padding:7px;border-radius:16px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);max-width:calc(100vw - 28px);overflow:auto;scrollbar-width:none}
 .dock::-webkit-scrollbar{display:none}
 .dock button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.04em;padding:9px 13px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.16s}
-.dock button:hover{color:var(--txt);background:#1a1f27}
-.dock button.on{background:linear-gradient(180deg,#252c36,#1a2028);color:#fff;box-shadow:inset 0 0 0 1px #333c48}
+.dock button:hover{color:var(--txt);background:var(--hover)}
+.dock button.on{background:var(--btn);color:var(--txt);box-shadow:inset 0 0 0 1px var(--ring)}
 
 /* options sheet */
 .sheet{position:fixed;right:14px;top:76px;width:330px;max-height:calc(100vh - 260px);z-index:18;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
@@ -54,10 +70,10 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 .sheet h3{margin:0;padding:14px 16px 10px;font-size:14px;border-bottom:1px solid var(--line)}
 .sheet h3 small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.45}
 .opts{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:rgba(22,26,33,.7);cursor:pointer;text-align:left;color:var(--txt);transition:.16s}
-.opt:hover{background:#1b212a;border-color:#39424f}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;color:var(--txt);transition:.16s}
+.opt:hover{background:var(--hover);border-color:var(--ring)}
 .opt.on{border-color:var(--accent);background:rgba(255,77,46,.13)}
-.opt .sw{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.16);flex:none}
+.opt .sw{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);flex:none}
 .opt .nm{display:block;font-size:12px;font-weight:650}
 .opt .ds{display:block;font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:2px}
 .opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
@@ -67,7 +83,7 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 .g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
 .g .k{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 .g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px}
-.g .v small{font-size:9px;color:var(--muted);margin-left:2px;font-weight:600}
+.g .v small{font-size:9px;color:var(--muted);margin-inline-start:3px;font-weight:600}
 
 /* hotspots */
 .hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 10px 6px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,13,18,.72);backdrop-filter:blur(8px);font-size:10.5px;font-weight:650;color:#e9eef6;white-space:nowrap;transition:.18s;opacity:.92}
@@ -78,9 +94,9 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 /* loading + toast */
 .load{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:rgba(5,7,10,.72);backdrop-filter:blur(4px);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .load[hidden]{display:none}
-.toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:#e9ecf1;color:#0b0d11;font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:var(--txt);color:var(--bg);font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.credit{position:fixed;right:14px;bottom:14px;z-index:14;font-size:9.5px;color:var(--dim);text-align:right;line-height:1.5;max-width:300px}
+.credit{position:fixed;right:14px;bottom:74px;z-index:14;font-size:10px;color:var(--muted);text-align:right;line-height:1.5;max-width:320px}
 .credit b{color:var(--muted);font-weight:600}
 @media (max-width:900px){
   .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}
@@ -108,15 +124,21 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 <div class="vignette"></div>
 
 <div class="top">
-  <div class="brand"><span class="dot"></span>APEX<i>/</i>STUDIO <span style="font-weight:600;color:var(--dim);letter-spacing:.1em;font-size:10px">3D</span></div>
+  <div class="brand" dir="ltr"><span class="dot"></span>APEX<i>/</i>STUDIO <span style="font-weight:600;color:var(--dim);letter-spacing:.1em;font-size:10px">3D</span></div>
   <div class="spacer"></div>
   <div class="seg" id="envSeg">
-    <button data-env="studio" class="on">Studio</button>
-    <button data-env="workshop">Workshop</button>
-    <button data-env="night">Night</button>
+    <button data-env="studio" class="on" data-i18n="env.studio">Studio</button>
+    <button data-env="workshop" data-i18n="env.workshop">Workshop</button>
+    <button data-env="night" data-i18n="env.night">Night</button>
   </div>
-  <button class="chip" id="spinBtn"><span><span class="k">Turntable</span><span class="v" id="spinV">On</span></span></button>
-  <button class="chip" id="shotBtn"><span><span class="k">Save</span><span class="v">Snapshot</span></span></button>
+  <button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span></button>
+  <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
+  <button class="chip icon" id="themeBtn" title="Theme"><span id="themeIco">◐</span></button>
+  <select class="chip sel" id="langSel" title="Language">
+    <option value="ar">العربية</option>
+    <option value="en">English (US)</option>
+    <option value="en-GB">English (UK)</option>
+  </select>
 </div>
 
 <div class="rail" id="rail"></div>
@@ -131,6 +153,7 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
 </script>
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -148,6 +171,53 @@ const state = { model:'32495', paint:'rosso', finish:'metallic', tint:'t30', whe
 
 const PAINTS = PALETTE;
 const FIN = FINISHES;
+
+/* ---------- language + theme ---------- */
+let LANG = localStorage.getItem('apex.lang') || 'ar';
+let THEME = localStorage.getItem('apex.theme') || 'light';
+function dict(){
+  const base = I18N.en;
+  const raw = I18N[LANG] || {};
+  const cur = raw.overrides ? {...raw, ...raw.overrides} : raw;
+  return {...base, ...cur,
+    env:{...base.env, ...(cur.env||{})},
+    gauges:{...base.gauges, ...(cur.gauges||{})},
+    units:{...base.units, ...(cur.units||{})},
+    cats:{...base.cats, ...(cur.cats||{})},
+    hotspots:{...base.hotspots, ...(cur.hotspots||{})}};
+}
+function catInfo(id){ const d = dict(); return (d.cats && d.cats[id]) || [id, '']; }
+function catText(arrKey, id){
+  const cur = I18N[LANG] || {};
+  const hit = cur.cat && cur.cat[arrKey + ':' + id];
+  return hit || null;
+}
+function applyTheme(){
+  document.documentElement.dataset.theme = THEME;
+  const ico = document.getElementById('themeIco');
+  if(ico) ico.textContent = THEME === 'light' ? '\u2600' : '\u263e';
+  floorTex = makeFloorTex(THEME === 'light');
+  if(typeof buildEnv === 'function' && envName) buildEnv(envName);
+}
+function applyLang(){
+  const d = dict();
+  document.documentElement.lang = d.htmlLang || 'en';
+  document.documentElement.dir = d.dir || 'ltr';
+  document.title = d.title;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const path = el.dataset.i18n.split('.');
+    let v = d; path.forEach(k=>{ v = v && v[k]; });
+    if(typeof v === 'string') el.textContent = v;
+  });
+  const sv = document.getElementById('spinV');
+  if(sv) sv.textContent = spin ? d.on : d.off;
+  const ld = document.getElementById('load');
+  if(ld) ld.textContent = d.loading + '\u2026';
+  renderRail(); renderDock(); renderSheet(); renderHud();
+  if(typeof current !== 'undefined' && current) renderCredit(current.entry);
+  hsEls.forEach((el,i)=>{ el.innerHTML = `<b>+</b>${d.hotspots[HS[i].cat] || HS[i].label}`; });
+}
+
 
 /* ---------- three setup ---------- */
 const app = document.getElementById('app');
@@ -182,7 +252,8 @@ let envGroup = null, envName = 'studio';
 function gradTex(){
   const c=document.createElement('canvas'); c.width=8; c.height=256; const x=c.getContext('2d');
   const gr=x.createLinearGradient(0,0,0,256);
-  gr.addColorStop(0,'#0a1018'); gr.addColorStop(.42,'#1d2836'); gr.addColorStop(.62,'#2a3644'); gr.addColorStop(1,'#070a0e');
+  if(THEME==='light'){ gr.addColorStop(0,'#ffffff'); gr.addColorStop(.42,'#e8eef7'); gr.addColorStop(.62,'#dbe5f1'); gr.addColorStop(1,'#eef2f8'); }
+  else { gr.addColorStop(0,'#0a1018'); gr.addColorStop(.42,'#1d2836'); gr.addColorStop(.62,'#2a3644'); gr.addColorStop(1,'#070a0e'); }
   x.fillStyle=gr; x.fillRect(0,0,8,256);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
@@ -196,8 +267,8 @@ function buildEnv(kind){
 
   if(kind==='studio'){
     scene.background = gradTex();
-    scene.fog = new THREE.Fog(0x0b1017, 24, 50);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:.55, metalness:.35, color:0x8f9aa8}));
+    scene.fog = new THREE.Fog(THEME==='light'?0xe9eef7:0x0b1017, 24, 50);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:THEME==='light'?.92:.55, metalness:THEME==='light'?.06:.35, color:THEME==='light'?0xffffff:0x76818f}));
     disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
     const l1 = new THREE.DirectionalLight(0xffffff, 2.1); l1.position.set(5,9,6); l1.castShadow=true;
     l1.shadow.mapSize.set(2048,2048); l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
@@ -273,14 +344,16 @@ function buildEnv(kind){
 }
 
 /* floor texture */
-const floorTex = (()=>{
+function makeFloorTex(light){
   const c=document.createElement('canvas'); c.width=c.height=512;
   const x=c.getContext('2d');
   const g2=x.createRadialGradient(256,256,40,256,256,256);
-  g2.addColorStop(0,'#12171e'); g2.addColorStop(.45,'#0a0d12'); g2.addColorStop(1,'#04060a');
+  if(light){ g2.addColorStop(0,'#ffffff'); g2.addColorStop(.45,'#f4f7fc'); g2.addColorStop(1,'#e6ecf5'); }
+  else { g2.addColorStop(0,'#12171e'); g2.addColorStop(.45,'#0a0d12'); g2.addColorStop(1,'#04060a'); }
   x.fillStyle=g2; x.fillRect(0,0,512,512);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
-})();
+}
+let floorTex = makeFloorTex(false);
 buildEnv('studio');
 
 /* ---------- loader ---------- */
@@ -371,9 +444,7 @@ async function loadModel(entry){
   document.body.classList.toggle('moto', isMoto);
   if(isMoto && cat==='aero'){ cat='paint'; renderSheet(); document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.cat==='paint')); }
   applyBuild();
-  const via = entry.source && entry.source.includes('sketchfab') ? 'via Sketchfab' : 'via 3dassets.dev';
-  const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit">${entry.author}</a>` : entry.author;
-  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · model by ${link} · ${entry.license} · ${via}`;
+  renderCredit(entry);
   return current;
 }
 
@@ -434,34 +505,39 @@ function computeNums(){
 
 function renderHud(){
   const n = computeNums();
+  const d = dict();
   document.getElementById('hud').innerHTML = [
-    ['Horsepower', Math.round(n.HP), 'hp'],
-    ['Torque', Math.round(n.TQ), 'nm'],
-    ['0-100', n.accel.toFixed(1), 's'],
-    ['Top speed', Math.round(n.top), 'km/h'],
-    ['Weight', Math.round(n.wt), 'kg'],
-    ['Power/weight', Math.round(n.p2w), 'hp/t']
+    [d.gauges.hp, Math.round(n.HP), d.units.hp],
+    [d.gauges.tq, Math.round(n.TQ), d.units.tq],
+    [d.gauges.accel, n.accel.toFixed(1), d.units.accel],
+    [d.gauges.top, Math.round(n.top), d.units.top],
+    [d.gauges.weight, Math.round(n.wt), d.units.weight],
+    [d.gauges.p2w, Math.round(n.p2w), d.units.p2w]
   ].map(([k,v,u])=>`<div class="g"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
 }
 
 /* ---------- UI ---------- */
 const CATS = [
-  {id:'paint', name:'Paint', sub:'Colour of the body panels.', render:()=>PAINTS.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex))},
-  {id:'finish', name:'Finish', sub:'How the paint reflects light.', render:()=>FIN.map(f=>opt(f.id,f.name,f.desc,f.price,'finish',mixHex(paintHex(),'#ffffff',.2)))},
-  {id:'glass', name:'Glass', sub:'Window tint.', render:()=>GLASS.tint.map(o=>opt(o.id,o.name,o.desc,o.price,'tint','#1a2430'))},
-  {id:'wheels', name:'Wheels', sub:'Wheel size changes the stance and the gearing.', render:()=>WHEEL_SIZES.map(o=>opt(o.id,o.name,o.desc,o.price,'wheelSize','#2a313b'))},
-  {id:'stance', name:'Stance', sub:'Ride height. Lower looks faster, and it is.', render:()=>STANCE.ride.map(o=>opt(o.id,o.name,o.desc,o.price,'ride','#20262f'))},
-  {id:'engine', name:'Engine', sub:'Induction, intake, exhaust, map.', render:()=>[...ENGINE.induction,...ENGINE.intake,...ENGINE.exhaust,...ENGINE.tune].map(o=>{
+  {id:'paint', render:()=>PAINTS.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex,'PAINTS'))},
+  {id:'finish', render:()=>FIN.map(f=>opt(f.id,f.name,f.desc,f.price,'finish',mixHex(paintHex(),'#ffffff',.2),'FIN'))},
+  {id:'glass', render:()=>GLASS.tint.map(o=>opt(o.id,o.name,o.desc,o.price,'tint','#1a2430','GLASS.tint'))},
+  {id:'wheels', render:()=>WHEEL_SIZES.map(o=>opt(o.id,o.name,o.desc,o.price,'wheelSize','#2a313b','WHEEL_SIZES'))},
+  {id:'stance', render:()=>STANCE.ride.map(o=>opt(o.id,o.name,o.desc,o.price,'ride','#20262f','STANCE.ride'))},
+  {id:'engine', render:()=>[...ENGINE.induction,...ENGINE.intake,...ENGINE.exhaust,...ENGINE.tune].map(o=>{
       const key = ENGINE.induction.includes(o)?'induction':ENGINE.intake.includes(o)?'intake':ENGINE.exhaust.includes(o)?'exhaust':'tune';
-      return opt(o.id,o.name,o.desc,o.price,key,'#2a1f1c'); })},
-  {id:'chassis', name:'Chassis', sub:'Tyres, brakes, suspension, weight.', render:()=>[...CHASSIS.tires,...CHASSIS.weight,...CHASSIS.brakes,...CHASSIS.suspension].map(o=>{
+      const ak = key==='induction'?'ENGINE.induction':key==='intake'?'ENGINE.intake':key==='exhaust'?'ENGINE.exhaust':'ENGINE.tune';
+      return opt(o.id,o.name,o.desc,o.price,key,'#2a1f1c',ak); })},
+  {id:'chassis', render:()=>[...CHASSIS.tires,...CHASSIS.weight,...CHASSIS.brakes,...CHASSIS.suspension].map(o=>{
       const key = CHASSIS.tires.includes(o)?'tires':CHASSIS.weight.includes(o)?'weight':CHASSIS.brakes.includes(o)?'brakes':'suspension';
-      return opt(o.id,o.name,o.desc,o.price,key,'#1f2430'); })},
-  {id:'aero', name:'Aero', sub:'Wings and splitters (numbers only on these models).', render:()=>AERO.spoiler.map(o=>opt(o.id,o.name,o.desc,o.price,'spoiler','#252a32'))}
+      const ak = key==='tires'?'CHASSIS.tires':key==='weight'?'CHASSIS.weight':key==='brakes'?'CHASSIS.brakes':'CHASSIS.suspension';
+      return opt(o.id,o.name,o.desc,o.price,key,'#1f2430',ak); })},
+  {id:'aero', render:()=>AERO.spoiler.map(o=>opt(o.id,o.name,o.desc,o.price,'spoiler','#252a32','AERO.spoiler'))}
 ];
 function mixHex(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A.map((v,i)=>v+(B[i]-v)*t)); }
-function opt(id,name,desc,price,key,color){
+function opt(id,name,desc,price,key,color,arrKey){
   const on = String(state[key])===String(id) ? 'on':'';
+  const tr = arrKey ? catText(arrKey, id) : null;
+  if(tr){ name = tr[0]; desc = tr[1]; }
   return `<button class="opt ${on}" data-key="${key}" data-id="${id}">
     <span class="sw" style="background:${color}"></span>
     <span><span class="nm">${name}</span><span class="ds">${desc}</span></span>
@@ -469,11 +545,15 @@ function opt(id,name,desc,price,key,color){
 }
 let cat = 'paint';
 function renderSheet(){
-  const c = CATS.find(x=>x.id===cat);
-  document.getElementById('sheetTitle').innerHTML = `${c.name}<small>${c.sub}</small>`;
+  const c = CATS.find(x=>x.id===cat) || CATS[0];
+  const t = catInfo(c.id);
+  document.getElementById('sheetTitle').innerHTML = `<span>${t[0]}</span><small>${t[1]}</small>`;
   document.getElementById('opts').innerHTML = c.render().join('');
 }
-document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${c.name}</button>`).join('');
+function renderDock(){
+  document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${catInfo(c.id)[0]}</button>`).join('');
+}
+renderDock();
 document.getElementById('dock').addEventListener('click', e=>{
   const b=e.target.closest('button[data-cat]'); if(!b) return;
   cat=b.dataset.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b)); renderSheet();
@@ -484,6 +564,13 @@ document.getElementById('opts').addEventListener('click', e=>{
   if(k==='wheelSize') v=Number(v);
   state[k]=v; applyBuild(); renderSheet();
 });
+function renderCredit(entry){
+  if(!entry) return;
+  const d = dict();
+  const via = entry.source && entry.source.includes('sketchfab') ? 'Sketchfab' : '3dassets.dev';
+  const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${entry.author}</a>` : entry.author;
+  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · ${d.creditBy} ${link} · ${entry.license} · ${via}`;
+}
 function renderRail(){
   const brands = [...new Set(MODELS3D.map(m=>m.brand))];
   document.getElementById('rail').innerHTML = brands.map(b=>{
@@ -493,7 +580,7 @@ function renderRail(){
       <span class="ic">${m.kind==='moto'
         ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h7l-3-6H9m6 0 2-3h2"/></svg>'
         : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15h18M5 15v3m14-3v3"/><path d="M6 15c0-3 2-5 5-5h3c3 0 5 2 5 5"/></svg>'}</span>
-      <span style="min-width:0"><span class="nm">${m.name}</span><span class="kd">${m.eng.hp} hp · ${m.weight} kg</span></span>
+      <span style="min-width:0"><span class="nm">${m.name}</span><span class="kd">${m.eng.hp} ${dict().units.hp} · ${m.weight} ${dict().units.weight}</span></span>
     </button>`).join('');
   }).join('');
 }
@@ -543,7 +630,7 @@ document.getElementById('envSeg').addEventListener('click', e=>{
 });
 
 let spin = true;
-document.getElementById('spinBtn').onclick = ()=>{ spin=!spin; document.getElementById('spinV').textContent = spin?'On':'Off'; };
+document.getElementById('spinBtn').onclick = ()=>{ spin=!spin; document.getElementById('spinV').textContent = spin?dict().on:dict().off; };
 document.getElementById('shotBtn').onclick = ()=>{
   renderer.render(scene, camera);
   const a=document.createElement('a');
@@ -567,17 +654,28 @@ addEventListener('resize', ()=>{
 });
 
 /* boot */
+document.getElementById('themeBtn').onclick = ()=>{
+  THEME = THEME === 'light' ? 'dark' : 'light';
+  localStorage.setItem('apex.theme', THEME);
+  applyTheme();
+};
+const langSel = document.getElementById('langSel');
+langSel.value = LANG;
+langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang', LANG); applyLang(); };
+
 async function boot(){
+  applyTheme();
   const res = await fetch('models.json');
   MODELS3D = await res.json();
   state.model = MODELS3D[0].id;
+  applyLang();
   renderRail(); renderSheet(); renderHud();
   try{
     await loadModel(MODELS3D.find(m=>m.id===state.model));
     tick();
   }catch(err){
     console.error(err);
-    document.getElementById('load').textContent = 'Model failed to load';
+    document.getElementById('load').textContent = dict().failed;
   }
 }
 boot();
