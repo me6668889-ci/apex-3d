@@ -99,7 +99,8 @@ html[dir="rtl"] .mcard:hover{transform:translateX(-3px)}
 .credit{position:fixed;right:14px;bottom:74px;z-index:14;font-size:10px;color:var(--muted);text-align:right;line-height:1.5;max-width:320px}
 .credit b{color:var(--muted);font-weight:600}
 @media (max-width:900px){
-  .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+  .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:flex-start;gap:8px}
+  html[dir="rtl"] .rail{bottom:auto;left:10px;right:10px;top:64px}
   .mcard{flex:0 0 auto}
   .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
   .hud{left:10px;right:10px;top:142px;bottom:auto;grid-template-columns:repeat(4,1fr);display:grid;gap:5px}
