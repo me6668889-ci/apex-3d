@@ -286,9 +286,9 @@ function buildEnv(kind){
   if(kind==='studio'){
     scene.background = gradTex();
     scene.fog = new THREE.Fog(THEME==='light'?0xe9eef7:0x0b1017, 24, 50);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:THEME==='light'?.92:.55, metalness:THEME==='light'?.06:.35, color:THEME==='light'?0xffffff:0x76818f}));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:THEME==='light'?.92:.95, metalness:THEME==='light'?.06:0, color:THEME==='light'?0xffffff:0x141a24}));
     disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
-    const l1 = new THREE.DirectionalLight(0xffffff, 2.1); l1.position.set(5,9,6); l1.castShadow=true;
+    const l1 = new THREE.DirectionalLight(0xffffff, THEME==='light'?2.1:1.7); l1.position.set(5,9,6); l1.castShadow=true;
     l1.shadow.mapSize.set(2048,2048); l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
     add(l1);
     const l2 = new THREE.DirectionalLight(0x7fb8ff, 1.2); l2.position.set(-7,4,-6); add(l2);
