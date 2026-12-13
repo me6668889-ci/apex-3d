@@ -708,7 +708,7 @@ document.getElementById('themeBtn').onclick = ()=>{
 };
 const langSel = document.getElementById('langSel');
 langSel.value = LANG;
-langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang', LANG); applyLang(); };
+langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang', LANG); applyLang(); applyViewOffset(); camera.updateProjectionMatrix(); };
 
 async function boot(){
   applyTheme();
