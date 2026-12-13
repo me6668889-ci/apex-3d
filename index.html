@@ -102,6 +102,9 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 /* loading + toast */
 .load{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:rgba(5,7,10,.72);backdrop-filter:blur(4px);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .load[hidden]{display:none}
+.loadbox{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:220px}
+.loadbox i{display:block;width:220px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.loadbox i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
 .toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:var(--txt);color:var(--bg);font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .credit{position:fixed;right:14px;bottom:74px;z-index:14;font-size:10px;color:var(--muted);text-align:right;line-height:1.5;max-width:320px}
@@ -155,7 +158,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 <div class="dock" id="dock"></div>
 <div class="sheet" id="sheet"><h3 id="sheetTitle">Paint<small id="sheetSub"></small></h3><div class="opts" id="opts"></div></div>
 <div class="credit" id="credit"></div>
-<div class="load" id="load">Loading model…</div>
+<div class="load" id="load"><div class="loadbox"><span id="loadTxt">Loading model…</span><i id="loadBar"><b></b></i></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="importmap">
@@ -194,6 +197,12 @@ function dict(){
     units:{...base.units, ...(cur.units||{})},
     cats:{...base.cats, ...(cur.cats||{})},
     hotspots:{...base.hotspots, ...(cur.hotspots||{})}};
+}
+function setLoadPct(pct){
+  const bar = document.querySelector('#loadBar b');
+  if(bar) bar.style.width = Math.max(4, Math.min(100, pct)) + '%';
+  const t = document.getElementById('loadTxt');
+  if(t) t.textContent = dict().loading + ' ' + pct + '%';
 }
 function catInfo(id){ const d = dict(); return (d.cats && d.cats[id]) || [id, '']; }
 function catText(arrKey, id){
@@ -380,7 +389,8 @@ async function loadModel(entry){
   document.getElementById('load').hidden = false;
   let gltf = cache.get(entry.id);
   if(!gltf){
-    gltf = await loader.loadAsync(entry.file);
+    gltf = await new Promise((res, rej)=>loader.load(entry.file, res,
+      (ev)=>{ if(ev && ev.total) setLoadPct(Math.round(ev.loaded/ev.total*100)); }, rej));
     cache.set(entry.id, gltf);
   }
   if(current){ scene.remove(current.root); }
