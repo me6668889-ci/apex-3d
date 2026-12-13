@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .brandrow{direction:ltr;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 6px 3px;font-weight:700}
 .brandrow span{font-family:var(--mono);letter-spacing:0;color:var(--dim)}
 body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:none}
-.mcard{font-family:inherit;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);cursor:pointer;text-align:left;color:var(--txt);transition:.18s;flex:none}
+.mcard{font-family:inherit;display:flex;align-items:center;gap:10px;padding:9px 11px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);cursor:pointer;text-align:left;color:var(--txt);transition:.18s;flex:none}
 .mcard:hover{transform:translateX(3px);border-color:var(--ring)}
 .mcard.on{border-color:var(--accent);background:rgba(255,77,46,.12);box-shadow:0 0 0 1px rgba(255,77,46,.25) inset}
 .mcard .ic{width:26px;height:26px;border-radius:8px;background:var(--hover);display:grid;place-items:center;color:var(--muted);flex:none}
@@ -119,10 +119,15 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
   .chip .k{display:none}
   .chip.icon{padding:7px 9px;font-size:13px}
   .chip.sel{padding:7px 8px;font-size:11px}
-  .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:flex-start;gap:8px}
-  html[dir="rtl"] .rail{bottom:auto;left:10px;right:10px;top:64px}
+  .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:flex-start;gap:8px;padding:2px 0}
+  html[dir="rtl"] .rail{bottom:auto;left:10px;right:10px;top:64px;width:auto}
+  .brandrow{display:none}
+  .mcard{overflow:hidden;max-width:calc(100vw - 44px)}
   .mcard{flex:0 0 auto}
   .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
+  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px}
+  html[dir="rtl"] .hud{left:10px;right:10px;top:142px;bottom:auto}
+  html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
   .hud{left:10px;right:10px;top:142px;bottom:auto;grid-template-columns:repeat(4,1fr);display:grid;gap:5px}
   .hud .g:nth-child(n+5){display:none}
   .dock{overflow-x:auto;white-space:nowrap}
@@ -601,8 +606,8 @@ document.getElementById('opts').addEventListener('click', e=>{
 function applyViewOffset(){
   const w = innerWidth, h = innerHeight;
   if(w < 900){ camera.clearViewOffset(); return; }
-  const shift = 118;
   const rtl = document.documentElement.dir === 'rtl';
+  const shift = rtl ? 118 : 205;
   camera.setViewOffset(w, h, rtl ? -shift : shift, 0, w, h);
 }
 function renderCredit(entry){
