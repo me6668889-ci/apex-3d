@@ -1,0 +1,933 @@
+[
+ {
+  "id": "ac3c7013434e403e8faff87948caf422",
+  "name": "BMW M3 E30",
+  "kind": "car",
+  "len": 4.36,
+  "file": "models_real/bmw-m3-e30.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
+  "brand": "BMW",
+  "real": true,
+  "weight": 1200,
+  "cd": 0.32,
+  "df": 18,
+  "price": 42000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 192,
+   "tq": 230,
+   "redline": 6750,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "coat"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "8568d9d14a994b9cae59499f0dbed21e",
+  "name": "Porsche 911 (930) Turbo",
+  "kind": "car",
+  "len": 4.29,
+  "file": "models_real/porsche-911-930.glb",
+  "license": "CC Attribution",
+  "author": "Lionsharp Studios",
+  "source": "https://sketchfab.com/3d-models/none-8568d9d14a994b9cae59499f0dbed21e",
+  "brand": "Porsche",
+  "real": true,
+  "weight": 1140,
+  "cd": 0.33,
+  "df": 22,
+  "price": 76000,
+  "shape": "sports",
+  "eng": {
+   "hp": 260,
+   "tq": 343,
+   "redline": 6800,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "coat"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32495",
+  "name": "Mid-engine Sports",
+  "kind": "car",
+  "len": 4.4,
+  "file": "models3/32495.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1520,
+  "cd": 0.33,
+  "df": 42,
+  "price": 165000,
+  "shape": "super",
+  "eng": {
+   "hp": 480,
+   "tq": 560,
+   "redline": 7800,
+   "asp": "na"
+  },
+  "brand": "Stratos",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32514",
+  "name": "Sports Saloon",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/32514.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1740,
+  "cd": 0.29,
+  "df": 12,
+  "price": 78000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 400,
+   "tq": 520,
+   "redline": 7000,
+   "asp": "turbo"
+  },
+  "brand": "Meridian",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32499",
+  "name": "Classic Saloon",
+  "kind": "car",
+  "len": 4.7,
+  "file": "models3/32499.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1480,
+  "cd": 0.34,
+  "df": 5,
+  "price": 38000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 220,
+   "tq": 300,
+   "redline": 6000,
+   "asp": "na"
+  },
+  "brand": "Meridian",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32503",
+  "name": "Seven-seat SUV",
+  "kind": "car",
+  "len": 5.0,
+  "file": "models3/32503.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 2210,
+  "cd": 0.37,
+  "df": 6,
+  "price": 69000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 340,
+   "tq": 500,
+   "redline": 6200,
+   "asp": "turbo"
+  },
+  "brand": "Ridgeback",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32518",
+  "name": "Coupe SUV",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/32518.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1980,
+  "cd": 0.33,
+  "df": 10,
+  "price": 74000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 390,
+   "tq": 520,
+   "redline": 6500,
+   "asp": "turbo"
+  },
+  "brand": "Ridgeback",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32515",
+  "name": "Muscle Coupe",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/32515.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1760,
+  "cd": 0.35,
+  "df": 8,
+  "price": 71000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 485,
+   "tq": 640,
+   "redline": 6200,
+   "asp": "na"
+  },
+  "brand": "Vandal",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32488",
+  "name": "Grand Touring Coupe",
+  "kind": "car",
+  "len": 4.7,
+  "file": "models3/32488.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1690,
+  "cd": 0.3,
+  "df": 16,
+  "price": 96000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 450,
+   "tq": 560,
+   "redline": 7200,
+   "asp": "turbo"
+  },
+  "brand": "Stratos",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32496",
+  "name": "Electric Hatchback",
+  "kind": "car",
+  "len": 4.0,
+  "file": "models3/32496.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1520,
+  "cd": 0.28,
+  "df": 5,
+  "price": 34000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 230,
+   "tq": 330,
+   "redline": 12000,
+   "asp": "na"
+  },
+  "brand": "Volt",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32502",
+  "name": "Electric SUV",
+  "kind": "car",
+  "len": 4.7,
+  "file": "models3/32502.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 2050,
+  "cd": 0.31,
+  "df": 7,
+  "price": 58000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 320,
+   "tq": 480,
+   "redline": 12000,
+   "asp": "na"
+  },
+  "brand": "Volt",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32501",
+  "name": "Compact Crossover",
+  "kind": "car",
+  "len": 4.3,
+  "file": "models3/32501.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1520,
+  "cd": 0.32,
+  "df": 5,
+  "price": 31000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 180,
+   "tq": 280,
+   "redline": 6200,
+   "asp": "turbo"
+  },
+  "brand": "Volt",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32493",
+  "name": "Three-door Hatch",
+  "kind": "car",
+  "len": 4.0,
+  "file": "models3/32493.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1280,
+  "cd": 0.3,
+  "df": 6,
+  "price": 27000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 200,
+   "tq": 290,
+   "redline": 6600,
+   "asp": "turbo"
+  },
+  "brand": "Volt",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32519",
+  "name": "City SUV",
+  "kind": "car",
+  "len": 4.3,
+  "file": "models3/32519.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1610,
+  "cd": 0.33,
+  "df": 5,
+  "price": 39000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 250,
+   "tq": 340,
+   "redline": 6400,
+   "asp": "turbo"
+  },
+  "brand": "Ridgeback",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "28247",
+  "name": "Cargo Truck",
+  "kind": "car",
+  "len": 6.2,
+  "file": "models3/28247.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 3400,
+  "cd": 0.55,
+  "df": 2,
+  "price": 45000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 300,
+   "tq": 800,
+   "redline": 3200,
+   "asp": "turbo"
+  },
+  "brand": "Haul",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18687",
+  "name": "Open Roadster",
+  "kind": "car",
+  "len": 4.1,
+  "file": "models3/18687.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1180,
+  "cd": 0.34,
+  "df": 10,
+  "price": 88000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 320,
+   "tq": 400,
+   "redline": 7200,
+   "asp": "na"
+  },
+  "brand": "Apex",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18684",
+  "name": "Executive Sedan",
+  "kind": "car",
+  "len": 4.9,
+  "file": "models3/18684.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1720,
+  "cd": 0.29,
+  "df": 7,
+  "price": 64000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 330,
+   "tq": 480,
+   "redline": 6600,
+   "asp": "turbo"
+  },
+  "brand": "Meridian",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18696",
+  "name": "Track Coupe",
+  "kind": "car",
+  "len": 4.5,
+  "file": "models3/18696.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1380,
+  "cd": 0.33,
+  "df": 35,
+  "price": 120000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 450,
+   "tq": 520,
+   "redline": 7600,
+   "asp": "na"
+  },
+  "brand": "Apex",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18686",
+  "name": "Touring SUV",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/18686.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1980,
+  "cd": 0.35,
+  "df": 6,
+  "price": 57000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 300,
+   "tq": 450,
+   "redline": 6400,
+   "asp": "turbo"
+  },
+  "brand": "Ridgeback",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18681",
+  "name": "GT Coupe",
+  "kind": "car",
+  "len": 4.6,
+  "file": "models3/18681.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1560,
+  "cd": 0.31,
+  "df": 14,
+  "price": 92000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 400,
+   "tq": 520,
+   "redline": 7200,
+   "asp": "na"
+  },
+  "brand": "Stratos",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18680",
+  "name": "Panel Van",
+  "kind": "car",
+  "len": 5.2,
+  "file": "models3/18680.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1900,
+  "cd": 0.38,
+  "df": 3,
+  "price": 32000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 180,
+   "tq": 380,
+   "redline": 5200,
+   "asp": "turbo"
+  },
+  "brand": "Haul",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "14833",
+  "name": "Mid-engine GT Race",
+  "kind": "car",
+  "len": 4.6,
+  "file": "models3/14833.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1240,
+  "cd": 0.34,
+  "df": 80,
+  "price": 210000,
+  "shape": "super",
+  "eng": {
+   "hp": 540,
+   "tq": 620,
+   "redline": 7800,
+   "asp": "na"
+  },
+  "brand": "Stratos",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "14844",
+  "name": "1990s GT1 Coupe",
+  "kind": "car",
+  "len": 4.7,
+  "file": "models3/14844.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1180,
+  "cd": 0.35,
+  "df": 70,
+  "price": 260000,
+  "shape": "super",
+  "eng": {
+   "hp": 600,
+   "tq": 700,
+   "redline": 7600,
+   "asp": "turbo"
+  },
+  "brand": "Stratos",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "14838",
+  "name": "GT4 Sports Coupe",
+  "kind": "car",
+  "len": 4.5,
+  "file": "models3/14838.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1320,
+  "cd": 0.33,
+  "df": 55,
+  "price": 150000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 480,
+   "tq": 560,
+   "redline": 7400,
+   "asp": "na"
+  },
+  "brand": "Apex",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "16898",
+  "name": "Oval Stock Car",
+  "kind": "car",
+  "len": 5.0,
+  "file": "models3/16898.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1500,
+  "cd": 0.4,
+  "df": 20,
+  "price": 110000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 650,
+   "tq": 780,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "brand": "Vandal",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15177",
+  "name": "2000s Open-wheel",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/15177.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 620,
+  "cd": 0.7,
+  "df": 120,
+  "price": 420000,
+  "shape": "super",
+  "eng": {
+   "hp": 750,
+   "tq": 520,
+   "redline": 15000,
+   "asp": "na"
+  },
+  "brand": "Falcon",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15179",
+  "name": "Ground-effect Racer",
+  "kind": "car",
+  "len": 5.2,
+  "file": "models3/15179.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 760,
+  "cd": 0.72,
+  "df": 150,
+  "price": 520000,
+  "shape": "super",
+  "eng": {
+   "hp": 900,
+   "tq": 600,
+   "redline": 13000,
+   "asp": "na"
+  },
+  "brand": "Falcon",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "30387",
+  "name": "Compact Passenger Car",
+  "kind": "car",
+  "len": 3.9,
+  "file": "models3/30387.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1280,
+  "cd": 0.31,
+  "df": 4,
+  "price": 24000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 160,
+   "tq": 250,
+   "redline": 6200,
+   "asp": "na"
+  },
+  "brand": "Volt",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "14957",
+  "name": "Circuit Medical SUV",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models3/14957.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 1950,
+  "cd": 0.36,
+  "df": 6,
+  "price": 48000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 280,
+   "tq": 420,
+   "redline": 6400,
+   "asp": "turbo"
+  },
+  "brand": "Ridgeback",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "14958",
+  "name": "Course Ops Pickup",
+  "kind": "car",
+  "len": 5.3,
+  "file": "models3/14958.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 2100,
+  "cd": 0.4,
+  "df": 5,
+  "price": 52000,
+  "shape": "sedan",
+  "eng": {
+   "hp": 320,
+   "tq": 600,
+   "redline": 6000,
+   "asp": "turbo"
+  },
+  "brand": "Haul",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "18683",
+  "name": "Classic Motorcycle",
+  "kind": "moto",
+  "len": 2.0,
+  "file": "models3/18683.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 195,
+  "cd": 0.56,
+  "df": 3,
+  "price": 8500,
+  "shape": "moto",
+  "eng": {
+   "hp": 68,
+   "tq": 72,
+   "redline": 8000,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "32542",
+  "name": "Road Motorbike",
+  "kind": "moto",
+  "len": 2.1,
+  "file": "models3/32542.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 190,
+  "cd": 0.54,
+  "df": 5,
+  "price": 12000,
+  "shape": "moto",
+  "eng": {
+   "hp": 110,
+   "tq": 88,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15429",
+  "name": "Cafe Racer",
+  "kind": "moto",
+  "len": 2.0,
+  "file": "models3/15429.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 170,
+  "cd": 0.55,
+  "df": 3,
+  "price": 9500,
+  "shape": "moto",
+  "eng": {
+   "hp": 72,
+   "tq": 78,
+   "redline": 8500,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15430",
+  "name": "Scrambler",
+  "kind": "moto",
+  "len": 2.1,
+  "file": "models3/15430.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 180,
+  "cd": 0.57,
+  "df": 3,
+  "price": 8000,
+  "shape": "moto",
+  "eng": {
+   "hp": 65,
+   "tq": 75,
+   "redline": 8000,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15427",
+  "name": "Long-fork Cruiser",
+  "kind": "moto",
+  "len": 2.3,
+  "file": "models3/15427.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 235,
+  "cd": 0.6,
+  "df": 2,
+  "price": 10500,
+  "shape": "moto",
+  "eng": {
+   "hp": 58,
+   "tq": 90,
+   "redline": 6500,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15417",
+  "name": "Trials Bike",
+  "kind": "moto",
+  "len": 1.9,
+  "file": "models3/15417.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 145,
+  "cd": 0.52,
+  "df": 2,
+  "price": 7200,
+  "shape": "moto",
+  "eng": {
+   "hp": 45,
+   "tq": 60,
+   "redline": 9000,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "28242",
+  "name": "Quad Bike",
+  "kind": "moto",
+  "len": 2.2,
+  "file": "models3/28242.glb",
+  "license": "CC0",
+  "author": "3D Assets",
+  "weight": 280,
+  "cd": 0.62,
+  "df": 2,
+  "price": 9800,
+  "shape": "moto",
+  "eng": {
+   "hp": 80,
+   "tq": 110,
+   "redline": 7500,
+   "asp": "na"
+  },
+  "brand": "Viper",
+  "body": [
+   "paint"
+  ],
+  "wheel": "wheel"
+ }
+]

@@ -1,10 +1,38 @@
 [
  {
+  "id": "e17e438f076f4427a58d93aa779edaed",
+  "name": "Audi R8",
+  "kind": "car",
+  "len": 4.43,
+  "file": "models_real_c/audi-r8-e17e43.glb",
+  "license": "CC Attribution",
+  "author": "wallon",
+  "source": "https://sketchfab.com/3d-models/none-e17e438f076f4427a58d93aa779edaed",
+  "brand": "Audi",
+  "real": true,
+  "weight": 1560,
+  "cd": 0.32,
+  "df": 20,
+  "price": 145000,
+  "shape": "super",
+  "eng": {
+   "hp": 540,
+   "tq": 540,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
   "id": "ac3c7013434e403e8faff87948caf422",
   "name": "BMW M3 E30",
   "kind": "car",
   "len": 4.36,
-  "file": "models_real/bmw-m3-e30.glb",
+  "file": "models_real_c/free-bmw-m3-e30-ac3c70.glb",
   "license": "CC Attribution",
   "author": "Martin Trafas",
   "source": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
@@ -12,921 +40,1586 @@
   "real": true,
   "weight": 1200,
   "cd": 0.32,
-  "df": 18,
+  "df": 20,
   "price": 42000,
   "shape": "coupe",
   "eng": {
    "hp": 192,
    "tq": 230,
-   "redline": 6750,
+   "redline": 7000,
    "asp": "na"
   },
   "body": [
    "paint",
-   "coat"
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "8e87379f40fd40dcac0a751e22c1a188",
+  "name": "BMW M4 f82",
+  "kind": "car",
+  "len": 4.67,
+  "file": "models_real_c/bmw-m4-f82-8e8737.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-8e87379f40fd40dcac0a751e22c1a188",
+  "brand": "BMW",
+  "real": true,
+  "weight": 1572,
+  "cd": 0.32,
+  "df": 20,
+  "price": 78000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 425,
+   "tq": 550,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "ffe1a3a1bcb34e0bb80f1aa41c9edb46",
+  "name": "BMW E34",
+  "kind": "car",
+  "len": 4.72,
+  "file": "models_real_c/bmw-e34-stance-style-ffe1a3.glb",
+  "license": "CC Attribution",
+  "author": "Myedsu",
+  "source": "https://sketchfab.com/3d-models/none-ffe1a3a1bcb34e0bb80f1aa41c9edb46",
+  "brand": "BMW",
+  "real": true,
+  "weight": 1450,
+  "cd": 0.32,
+  "df": 20,
+  "price": 38000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 190,
+   "tq": 250,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "b53782a00cc240a191d5d7d005af1423",
+  "name": "BMW M4csl",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models_real_c/bmw-m4csl-b53782.glb",
+  "license": "CC Attribution",
+  "author": "Mpgs.studio3DModels",
+  "source": "https://sketchfab.com/3d-models/none-b53782a00cc240a191d5d7d005af1423",
+  "brand": "BMW",
+  "real": true,
+  "weight": 1625,
+  "cd": 0.32,
+  "df": 20,
+  "price": 140000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 550,
+   "tq": 650,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "6da5092ee455446cb050e4c6b4a3ac05",
+  "name": "2023 Bugatti Chiron Profilee",
+  "kind": "car",
+  "len": 4.54,
+  "file": "models_real_c/2023-bugatti-chiron-profilee-6da509.glb",
+  "license": "CC Attribution",
+  "author": "DisneyCars",
+  "source": "https://sketchfab.com/3d-models/none-6da5092ee455446cb050e4c6b4a3ac05",
+  "brand": "Bugatti",
+  "real": true,
+  "weight": 1996,
+  "cd": 0.32,
+  "df": 20,
+  "price": 2400000,
+  "shape": "super",
+  "eng": {
+   "hp": 1500,
+   "tq": 1600,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "679354c151984747bb74310ec5af8995",
+  "name": "Low Poly Car - Chevrolet C10 Pickup 1963",
+  "kind": "car",
+  "len": 4.8,
+  "file": "models_real_c/low-poly-car-chevrolet-c10-pickup-1963-679354.glb",
+  "license": "CC Attribution",
+  "author": "ROH3D",
+  "source": "https://sketchfab.com/3d-models/none-679354c151984747bb74310ec5af8995",
+  "brand": "Chevrolet",
+  "real": true,
+  "weight": 1650,
+  "cd": 0.32,
+  "df": 20,
+  "price": 58000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 450,
+   "tq": 600,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "2b509d1bce104224b147c81757f6f43a",
+  "name": "Chevrolet Corvette",
+  "kind": "car",
+  "len": 4.49,
+  "file": "models_real_c/chevrolet-corvette-c7-2b509d.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-2b509d1bce104224b147c81757f6f43a",
+  "brand": "Chevrolet",
+  "real": true,
+  "weight": 1567,
+  "cd": 0.32,
+  "df": 20,
+  "price": 72000,
+  "shape": "sports",
+  "eng": {
+   "hp": 455,
+   "tq": 624,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "bce35ef0c10d41fdb3f7d8c4225144d2",
+  "name": "Chevrolet Impala 1967",
+  "kind": "car",
+  "len": 5.3,
+  "file": "models_real_c/chevrolet-impala-1967-bce35e.glb",
+  "license": "CC Attribution",
+  "author": "Eques_inferno",
+  "source": "https://sketchfab.com/3d-models/none-bce35ef0c10d41fdb3f7d8c4225144d2",
+  "brand": "Chevrolet",
+  "real": true,
+  "weight": 1700,
+  "cd": 0.32,
+  "df": 20,
+  "price": 34000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 325,
+   "tq": 480,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "e9c677d1c6a3454ebb4746a160129386",
+  "name": "Camaro LS-DC",
+  "kind": "car",
+  "len": 4.78,
+  "file": "models_real_c/camaro-ls-dc-e9c677.glb",
+  "license": "CC Attribution",
+  "author": "SDC PERFORMANCE™️",
+  "source": "https://sketchfab.com/3d-models/none-e9c677d1c6a3454ebb4746a160129386",
+  "brand": "Chevrolet",
+  "real": true,
+  "weight": 1700,
+  "cd": 0.32,
+  "df": 20,
+  "price": 48000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 455,
+   "tq": 614,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "2c1f18d2f0214cb7a746fc5dd2baeebe",
+  "name": "Dodge CHALLENGER",
+  "kind": "car",
+  "len": 5.02,
+  "file": "models_real_c/dodge-challenger-2c1f18.glb",
+  "license": "CC Attribution",
+  "author": "Gesy",
+  "source": "https://sketchfab.com/3d-models/none-2c1f18d2f0214cb7a746fc5dd2baeebe",
+  "brand": "Dodge",
+  "real": true,
+  "weight": 1900,
+  "cd": 0.32,
+  "df": 20,
+  "price": 45000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 485,
+   "tq": 644,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "54d229c2c0ff4eac8bc872f50b25e36c",
+  "name": "Dodge Challenger SRT DEMON",
+  "kind": "car",
+  "len": 5.01,
+  "file": "models_real_c/dodge-challenger-srt-demon-sdc-54d229.glb",
+  "license": "CC Attribution",
+  "author": "SDC PERFORMANCE™️",
+  "source": "https://sketchfab.com/3d-models/none-54d229c2c0ff4eac8bc872f50b25e36c",
+  "brand": "Dodge",
+  "real": true,
+  "weight": 1941,
+  "cd": 0.32,
+  "df": 20,
+  "price": 90000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 840,
+   "tq": 1044,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "38a1fd572beb433fa2d26d8c1070c8fa",
+  "name": "Dodge Challenger SRT",
+  "kind": "car",
+  "len": 5.02,
+  "file": "models_real_c/free-dodge-challenger-srt-38a1fd.glb",
+  "license": "CC Attribution",
+  "author": "SDC PERFORMANCE™️",
+  "source": "https://sketchfab.com/3d-models/none-38a1fd572beb433fa2d26d8c1070c8fa",
+  "brand": "Dodge",
+  "real": true,
+  "weight": 1900,
+  "cd": 0.32,
+  "df": 20,
+  "price": 45000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 485,
+   "tq": 644,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "ee644039cc634ae88be57e68a83c4aeb",
+  "name": "Motorcycle",
+  "kind": "moto",
+  "len": 2.07,
+  "file": "models_real_c/motorcycle-ducati-super-sports-ee6440.glb",
+  "license": "CC Attribution",
+  "author": "Noah",
+  "source": "https://sketchfab.com/3d-models/none-ee644039cc634ae88be57e68a83c4aeb",
+  "brand": "Ducati",
+  "real": true,
+  "weight": 200,
+  "cd": 0.6,
+  "df": 0,
+  "price": 22000,
+  "shape": "bike",
+  "eng": {
+   "hp": 210,
+   "tq": 130,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "47f87e3d70f644289e34cbff91255d0c",
+  "name": "Ducati Panigale V4",
+  "kind": "moto",
+  "len": 2.1,
+  "file": "models_real_c/ducati-panigale-v4-47f87e.glb",
+  "license": "CC Attribution",
+  "author": "ROY",
+  "source": "https://sketchfab.com/3d-models/none-47f87e3d70f644289e34cbff91255d0c",
+  "brand": "Ducati",
+  "real": true,
+  "weight": 195,
+  "cd": 0.6,
+  "df": 0,
+  "price": 26000,
+  "shape": "bike",
+  "eng": {
+   "hp": 214,
+   "tq": 124,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "8c0632e4c54249758114490390f0b73f",
+  "name": "2021 Ducati Panigale V4 SP",
+  "kind": "moto",
+  "len": 2.1,
+  "file": "models_real_c/2021-ducati-panigale-v4-sp-8c0632.glb",
+  "license": "CC Attribution",
+  "author": "Carlito",
+  "source": "https://sketchfab.com/3d-models/none-8c0632e4c54249758114490390f0b73f",
+  "brand": "Ducati",
+  "real": true,
+  "weight": 194,
+  "cd": 0.6,
+  "df": 0,
+  "price": 32000,
+  "shape": "bike",
+  "eng": {
+   "hp": 214,
+   "tq": 124,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "52a66c41cfcd4f999fb1b1c49bf24d70",
+  "name": "Ferrari f40",
+  "kind": "car",
+  "len": 4.36,
+  "file": "models_real_c/ferrari-f40-52a66c.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-52a66c41cfcd4f999fb1b1c49bf24d70",
+  "brand": "Ferrari",
+  "real": true,
+  "weight": 1369,
+  "cd": 0.32,
+  "df": 20,
+  "price": 320000,
+  "shape": "super",
+  "eng": {
+   "hp": 471,
+   "tq": 577,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "2c80c667232544649328cf3589921bcd",
+  "name": "2023 Ferrari SF90 XX Stradale",
+  "kind": "car",
+  "len": 4.85,
+  "file": "models_real_c/2023-ferrari-sf90-xx-stradale-2c80c6.glb",
+  "license": "CC Attribution",
+  "author": "Ddiaz Design",
+  "source": "https://sketchfab.com/3d-models/none-2c80c667232544649328cf3589921bcd",
+  "brand": "Ferrari",
+  "real": true,
+  "weight": 1560,
+  "cd": 0.32,
+  "df": 20,
+  "price": 480000,
+  "shape": "super",
+  "eng": {
+   "hp": 1030,
+   "tq": 804,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "16c28f5b3ed24991ac3d1208f4a8bc1f",
+  "name": "Ferrari 488 Pista Widebody",
+  "kind": "car",
+  "len": 4.61,
+  "file": "models_real_c/ferrari-488-pista-widebody-16c28f.glb",
+  "license": "CC Attribution",
+  "author": "gg7747boyz",
+  "source": "https://sketchfab.com/3d-models/none-16c28f5b3ed24991ac3d1208f4a8bc1f",
+  "brand": "Ferrari",
+  "real": true,
+  "weight": 1385,
+  "cd": 0.32,
+  "df": 20,
+  "price": 280000,
+  "shape": "super",
+  "eng": {
+   "hp": 710,
+   "tq": 770,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "80b0cdeb364b4223a006f3be12f16dc4",
+  "name": "1987 Ferrari F40",
+  "kind": "car",
+  "len": 4.36,
+  "file": "models_real_c/1987-ferrari-f40-80b0cd.glb",
+  "license": "CC Attribution",
+  "author": "Ddiaz Design",
+  "source": "https://sketchfab.com/3d-models/none-80b0cdeb364b4223a006f3be12f16dc4",
+  "brand": "Ferrari",
+  "real": true,
+  "weight": 1369,
+  "cd": 0.32,
+  "df": 20,
+  "price": 320000,
+  "shape": "super",
+  "eng": {
+   "hp": 471,
+   "tq": 577,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "840ede58ed40499a9cf332e25129f0b2",
+  "name": "Ford F150 Raptor Police",
+  "kind": "car",
+  "len": 5.9,
+  "file": "models_real_c/ford-f150-raptor-police-2026-update-840ede.glb",
+  "license": "CC Attribution",
+  "author": "Vehsource | VHS Mods",
+  "source": "https://sketchfab.com/3d-models/none-840ede58ed40499a9cf332e25129f0b2",
+  "brand": "Ford",
+  "real": true,
+  "weight": 2500,
+  "cd": 0.32,
+  "df": 20,
+  "price": 68000,
+  "shape": "truck",
+  "eng": {
+   "hp": 450,
+   "tq": 690,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "91a5454aaf02492a9c7e959b8eb6db9f",
+  "name": "Ford Mustang John Bowe 1969",
+  "kind": "car",
+  "len": 4.92,
+  "file": "models_real_c/ford-mustang-john-bowe-1969-www-vecarz-com-91a545.glb",
+  "license": "CC Attribution",
+  "author": "vecarz",
+  "source": "https://sketchfab.com/3d-models/none-91a5454aaf02492a9c7e959b8eb6db9f",
+  "brand": "Ford",
+  "real": true,
+  "weight": 1500,
+  "cd": 0.32,
+  "df": 20,
+  "price": 52000,
+  "shape": "muscle",
+  "eng": {
+   "hp": 335,
+   "tq": 550,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "dd6c3effdb1e43ecadace447ccbda68d",
+  "name": "2006 Ford GT LM Spec ll Test Car",
+  "kind": "car",
+  "len": 4.65,
+  "file": "models_real_c/2006-ford-gt-lm-spec-ll-test-car-dd6c3e.glb",
+  "license": "CC Attribution",
+  "author": "kevin (ケビン)",
+  "source": "https://sketchfab.com/3d-models/none-dd6c3effdb1e43ecadace447ccbda68d",
+  "brand": "Ford",
+  "real": true,
+  "weight": 1200,
+  "cd": 0.32,
+  "df": 20,
+  "price": 250000,
+  "shape": "super",
+  "eng": {
+   "hp": 500,
+   "tq": 700,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "79dc00298bf449d7bcfdf6eb32bd15ac",
+  "name": "Harley-Davidson Police",
+  "kind": "moto",
+  "len": 2.4,
+  "file": "models_real_c/harley-davidson-police-79dc00.glb",
+  "license": "CC Attribution",
+  "author": "Comrade1280",
+  "source": "https://sketchfab.com/3d-models/none-79dc00298bf449d7bcfdf6eb32bd15ac",
+  "brand": "Harley-Davidson",
+  "real": true,
+  "weight": 350,
+  "cd": 0.6,
+  "df": 0,
+  "price": 21000,
+  "shape": "bike",
+  "eng": {
+   "hp": 90,
+   "tq": 150,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15e67a3076494bb99ba7504c9913ceb5",
+  "name": "Harley-Davidson Seventy-Two HD FXT 2015",
+  "kind": "moto",
+  "len": 2.35,
+  "file": "models_real_c/harley-davidson-seventy-two-hd-fxt-2015-15e67a.glb",
+  "license": "CC Attribution",
+  "author": "ᗩᒪE᙭. Kᗩ.🚗",
+  "source": "https://sketchfab.com/3d-models/none-15e67a3076494bb99ba7504c9913ceb5",
+  "brand": "Harley-Davidson",
+  "real": true,
+  "weight": 250,
+  "cd": 0.6,
+  "df": 0,
+  "price": 14000,
+  "shape": "bike",
+  "eng": {
+   "hp": 75,
+   "tq": 130,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "9923aaa519334f48b8dd44fd792475ed",
+  "name": "Harley Davidson Motorcycle EL OHV V-TWIN",
+  "kind": "moto",
+  "len": 2.3,
+  "file": "models_real_c/harley-davidson-motorcycle-el-ohv-v-twin-9923aa.glb",
+  "license": "CC Attribution",
+  "author": "matias_romero",
+  "source": "https://sketchfab.com/3d-models/none-9923aaa519334f48b8dd44fd792475ed",
+  "brand": "Harley-Davidson",
+  "real": true,
+  "weight": 220,
+  "cd": 0.6,
+  "df": 0,
+  "price": 18000,
+  "shape": "bike",
+  "eng": {
+   "hp": 40,
+   "tq": 90,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "1cc15628a00a4739a6b6c01128927c8d",
+  "name": "Honda NSX 1990",
+  "kind": "car",
+  "len": 4.43,
+  "file": "models_real_c/honda-nsx-1990-1cc156.glb",
+  "license": "CC Attribution",
+  "author": "Lexyc16",
+  "source": "https://sketchfab.com/3d-models/none-1cc15628a00a4739a6b6c01128927c8d",
+  "brand": "Honda",
+  "real": true,
+  "weight": 1370,
+  "cd": 0.32,
+  "df": 20,
+  "price": 88000,
+  "shape": "sports",
+  "eng": {
+   "hp": 270,
+   "tq": 285,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "b9604dd71c6546ec842702682019492a",
+  "name": "Honda Civic Type R -98",
+  "kind": "car",
+  "len": 4.19,
+  "file": "models_real_c/honda-civic-type-r-98-free-asset-b9604d.glb",
+  "license": "CC Attribution",
+  "author": "tiedtke",
+  "source": "https://sketchfab.com/3d-models/none-b9604dd71c6546ec842702682019492a",
+  "brand": "Honda",
+  "real": true,
+  "weight": 1100,
+  "cd": 0.32,
+  "df": 20,
+  "price": 24000,
+  "shape": "hatch",
+  "eng": {
+   "hp": 182,
+   "tq": 160,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "f6cc79cd02a34b659c640e96a42f4fe8",
+  "name": "Honda Civic",
+  "kind": "car",
+  "len": 4.3,
+  "file": "models_real_c/honda-civic-free-raw-scan-f6cc79.glb",
+  "license": "CC Attribution",
+  "author": "Renafox",
+  "source": "https://sketchfab.com/3d-models/none-f6cc79cd02a34b659c640e96a42f4fe8",
+  "brand": "Honda",
+  "real": true,
+  "weight": 1200,
+  "cd": 0.32,
+  "df": 20,
+  "price": 18000,
+  "shape": "hatch",
+  "eng": {
+   "hp": 158,
+   "tq": 187,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "4af2b6840b8045a5af5e8df8a85f04fa",
+  "name": "Kawasaki ninja ZX-6R",
+  "kind": "moto",
+  "len": 2.03,
+  "file": "models_real_c/kawasaki-ninja-zx-6r-4af2b6.glb",
+  "license": "CC Attribution",
+  "author": "valvetin",
+  "source": "https://sketchfab.com/3d-models/none-4af2b6840b8045a5af5e8df8a85f04fa",
+  "brand": "Kawasaki",
+  "real": true,
+  "weight": 196,
+  "cd": 0.6,
+  "df": 0,
+  "price": 11000,
+  "shape": "bike",
+  "eng": {
+   "hp": 130,
+   "tq": 70,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "f8edaf55a497426ab38a2650b51448a2",
+  "name": "Kawasaki ninja h2r super bike",
+  "kind": "moto",
+  "len": 2.05,
+  "file": "models_real_c/kawasaki-ninja-h2r-super-bike-3d-model-f8edaf.glb",
+  "license": "CC Attribution",
+  "author": "ARTIST ANKUR SHEORAN",
+  "source": "https://sketchfab.com/3d-models/none-f8edaf55a497426ab38a2650b51448a2",
+  "brand": "Kawasaki",
+  "real": true,
+  "weight": 216,
+  "cd": 0.6,
+  "df": 0,
+  "price": 55000,
+  "shape": "bike",
+  "eng": {
+   "hp": 310,
+   "tq": 165,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "0ab38d6e39664b25bfaf9f5c3e0c767c",
+  "name": "Kawasaki Ninja H2",
+  "kind": "moto",
+  "len": 2.08,
+  "file": "models_real_c/kawasaki-ninja-h2-free-0ab38d.glb",
+  "license": "CC Attribution",
+  "author": "Anshuman dutta",
+  "source": "https://sketchfab.com/3d-models/none-0ab38d6e39664b25bfaf9f5c3e0c767c",
+  "brand": "Kawasaki",
+  "real": true,
+  "weight": 238,
+  "cd": 0.6,
+  "df": 0,
+  "price": 32000,
+  "shape": "bike",
+  "eng": {
+   "hp": 228,
+   "tq": 141,
+   "redline": 11000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "d679af35b5694301a185c7454a700c73",
+  "name": "Lamborghini Centenario LP-770 Interior",
+  "kind": "car",
+  "len": 4.92,
+  "file": "models_real_c/lamborghini-centenario-lp-770-interior-sdc-d679af.glb",
+  "license": "CC Attribution",
+  "author": "SDC PERFORMANCE™️",
+  "source": "https://sketchfab.com/3d-models/none-d679af35b5694301a185c7454a700c73",
+  "brand": "Lamborghini",
+  "real": true,
+  "weight": 1520,
+  "cd": 0.32,
+  "df": 20,
+  "price": 400000,
+  "shape": "super",
+  "eng": {
+   "hp": 770,
+   "tq": 690,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "938d3e3642cf4ea895c62c2a4bf6fc08",
+  "name": "Lamborghini Centenario Roadster",
+  "kind": "car",
+  "len": 4.92,
+  "file": "models_real_c/lamborghini-centenario-roadster-sdc-938d3e.glb",
+  "license": "CC Attribution",
+  "author": "SDC PERFORMANCE™️",
+  "source": "https://sketchfab.com/3d-models/none-938d3e3642cf4ea895c62c2a4bf6fc08",
+  "brand": "Lamborghini",
+  "real": true,
+  "weight": 1520,
+  "cd": 0.32,
+  "df": 20,
+  "price": 400000,
+  "shape": "super",
+  "eng": {
+   "hp": 770,
+   "tq": 690,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "e820cf40821940bcafebf24bec693d16",
+  "name": "McLaren 720s Spider",
+  "kind": "car",
+  "len": 4.54,
+  "file": "models_real_c/mclaren-720s-spider-e820cf.glb",
+  "license": "CC Attribution",
+  "author": "Mpgs.studio3DModels",
+  "source": "https://sketchfab.com/3d-models/none-e820cf40821940bcafebf24bec693d16",
+  "brand": "McLaren",
+  "real": true,
+  "weight": 1419,
+  "cd": 0.32,
+  "df": 20,
+  "price": 300000,
+  "shape": "super",
+  "eng": {
+   "hp": 710,
+   "tq": 770,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "f7bece69400f4640a4a3be746b44998b",
+  "name": "2017 Mclaren 720s",
+  "kind": "car",
+  "len": 4.54,
+  "file": "models_real_c/2017-mclaren-720s-f7bece.glb",
+  "license": "CC Attribution",
+  "author": "_shobh19",
+  "source": "https://sketchfab.com/3d-models/none-f7bece69400f4640a4a3be746b44998b",
+  "brand": "McLaren",
+  "real": true,
+  "weight": 1419,
+  "cd": 0.32,
+  "df": 20,
+  "price": 300000,
+  "shape": "super",
+  "eng": {
+   "hp": 710,
+   "tq": 770,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "97ea6542578c4ae1a0045c80551bd903",
+  "name": "2017 McLaren 720s",
+  "kind": "car",
+  "len": 4.54,
+  "file": "models_real_c/2017-mclaren-720s-lb-works-97ea65.glb",
+  "license": "CC Attribution",
+  "author": "Ddiaz Design",
+  "source": "https://sketchfab.com/3d-models/none-97ea6542578c4ae1a0045c80551bd903",
+  "brand": "McLaren",
+  "real": true,
+  "weight": 1419,
+  "cd": 0.32,
+  "df": 20,
+  "price": 300000,
+  "shape": "super",
+  "eng": {
+   "hp": 710,
+   "tq": 770,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "505241c829c540a4921533000736904e",
+  "name": "Mercedes-Benz 300 SL Gullwing",
+  "kind": "car",
+  "len": 4.52,
+  "file": "models_real_c/mercedes-benz-300-sl-gullwing-505241.glb",
+  "license": "CC Attribution",
+  "author": "Lexyc16",
+  "source": "https://sketchfab.com/3d-models/none-505241c829c540a4921533000736904e",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 1295,
+  "cd": 0.32,
+  "df": 20,
+  "price": 180000,
+  "shape": "sports",
+  "eng": {
+   "hp": 215,
+   "tq": 275,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "979f37a878f04b2a8d888b62ea6027e9",
+  "name": "Mercedes-Benz Maybach 2022",
+  "kind": "car",
+  "len": 5.47,
+  "file": "models_real_c/mercedes-benz-maybach-2022-979f37.glb",
+  "license": "CC Attribution",
+  "author": "Mpgs.studio3DModels",
+  "source": "https://sketchfab.com/3d-models/none-979f37a878f04b2a8d888b62ea6027e9",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 2400,
+  "cd": 0.32,
+  "df": 20,
+  "price": 210000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 496,
+   "tq": 700,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "e5e2a1d2238048a1a494b3df983c16bb",
+  "name": "Mersedes-Benz G63 AMG",
+  "kind": "car",
+  "len": 4.87,
+  "file": "models_real_c/mersedes-benz-g63-amg-e5e2a1.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-e5e2a1d2238048a1a494b3df983c16bb",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 2560,
+  "cd": 0.32,
+  "df": 20,
+  "price": 190000,
+  "shape": "suv",
+  "eng": {
+   "hp": 585,
+   "tq": 850,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "f7a625e6f5de425e89e84ae2e92cad65",
+  "name": "Mersedes-Benz SL63 AMG",
+  "kind": "car",
+  "len": 4.64,
+  "file": "models_real_c/mersedes-benz-sl63-amg-free-f7a625.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-f7a625e6f5de425e89e84ae2e92cad65",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 1870,
+  "cd": 0.32,
+  "df": 20,
+  "price": 165000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 585,
+   "tq": 800,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "15e5576f4b724f2db357165caed3492b",
+  "name": "Mercedes 190E EVO 1982",
+  "kind": "car",
+  "len": 4.54,
+  "file": "models_real_c/mercedes-190e-evo-1982-3d-model-free-15e557.glb",
+  "license": "CC Attribution",
+  "author": "Betier Models",
+  "source": "https://sketchfab.com/3d-models/none-15e5576f4b724f2db357165caed3492b",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 1200,
+  "cd": 0.32,
+  "df": 20,
+  "price": 40000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 235,
+   "tq": 245,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "39e77243109f4e5cb7134b6f31c8f619",
+  "name": "Mercedes AMG GT3 Evo 2020",
+  "kind": "car",
+  "len": 4.75,
+  "file": "models_real_c/mercedes-amg-gt3-evo-2020-www-vecarz-com-39e772.glb",
+  "license": "CC Attribution",
+  "author": "vecarz",
+  "source": "https://sketchfab.com/3d-models/none-39e77243109f4e5cb7134b6f31c8f619",
+  "brand": "Mercedes-AMG",
+  "real": true,
+  "weight": 1300,
+  "cd": 0.32,
+  "df": 20,
+  "price": 200000,
+  "shape": "super",
+  "eng": {
+   "hp": 550,
+   "tq": 700,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "7b142ea3376e4811a326256c59bbc7a2",
+  "name": "Nissan Skyline GTR r35",
+  "kind": "car",
+  "len": 4.55,
+  "file": "models_real_c/nissan-skyline-gtr-r35-7b142e.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-7b142ea3376e4811a326256c59bbc7a2",
+  "brand": "Nissan",
+  "real": true,
+  "weight": 1450,
+  "cd": 0.32,
+  "df": 20,
+  "price": 40000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 280,
+   "tq": 350,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "ff8fb2251dfa4bb9979e7022c5a6666c",
+  "name": "Nissan Skyline R34 GT-R",
+  "kind": "car",
+  "len": 4.6,
+  "file": "models_real_c/nissan-skyline-r34-gt-r-ff8fb2.glb",
+  "license": "CC Attribution",
+  "author": "Lexyc16",
+  "source": "https://sketchfab.com/3d-models/none-ff8fb2251dfa4bb9979e7022c5a6666c",
+  "brand": "Nissan",
+  "real": true,
+  "weight": 1560,
+  "cd": 0.32,
+  "df": 20,
+  "price": 55000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 276,
+   "tq": 392,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "1a950b81ee274a0eb8014bd84ba047f5",
+  "name": "Nissan Skyline GT-R C110 Kenmeri 73",
+  "kind": "car",
+  "len": 4.46,
+  "file": "models_real_c/nissan-skyline-gt-r-c110-kenmeri-73-1a950b.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-1a950b81ee274a0eb8014bd84ba047f5",
+  "brand": "Nissan",
+  "real": true,
+  "weight": 1300,
+  "cd": 0.32,
+  "df": 20,
+  "price": 32000,
+  "shape": "coupe",
+  "eng": {
+   "hp": 160,
+   "tq": 177,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
   "id": "8568d9d14a994b9cae59499f0dbed21e",
-  "name": "Porsche 911 (930) Turbo",
+  "name": "1975 Porsche 911 Turbo",
   "kind": "car",
   "len": 4.29,
-  "file": "models_real/porsche-911-930.glb",
+  "file": "models_real_c/free-1975-porsche-911-930-turbo-8568d9.glb",
   "license": "CC Attribution",
   "author": "Lionsharp Studios",
   "source": "https://sketchfab.com/3d-models/none-8568d9d14a994b9cae59499f0dbed21e",
   "brand": "Porsche",
   "real": true,
   "weight": 1140,
-  "cd": 0.33,
-  "df": 22,
+  "cd": 0.32,
+  "df": 20,
   "price": 76000,
   "shape": "sports",
   "eng": {
    "hp": 260,
    "tq": 343,
-   "redline": 6800,
+   "redline": 7000,
    "asp": "na"
   },
   "body": [
    "paint",
-   "coat"
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "32495",
-  "name": "Mid-engine Sports",
+  "id": "d01b254483794de3819786d93e0e1ebf",
+  "name": "Porsche 911 Carrera 4S",
   "kind": "car",
-  "len": 4.4,
-  "file": "models3/32495.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1520,
-  "cd": 0.33,
-  "df": 42,
-  "price": 165000,
-  "shape": "super",
-  "eng": {
-   "hp": 480,
-   "tq": 560,
-   "redline": 7800,
-   "asp": "na"
-  },
-  "brand": "Stratos",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32514",
-  "name": "Sports Saloon",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models3/32514.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1740,
-  "cd": 0.29,
-  "df": 12,
-  "price": 78000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 400,
-   "tq": 520,
-   "redline": 7000,
-   "asp": "turbo"
-  },
-  "brand": "Meridian",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32499",
-  "name": "Classic Saloon",
-  "kind": "car",
-  "len": 4.7,
-  "file": "models3/32499.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1480,
-  "cd": 0.34,
-  "df": 5,
-  "price": 38000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 220,
-   "tq": 300,
-   "redline": 6000,
-   "asp": "na"
-  },
-  "brand": "Meridian",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32503",
-  "name": "Seven-seat SUV",
-  "kind": "car",
-  "len": 5.0,
-  "file": "models3/32503.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 2210,
-  "cd": 0.37,
-  "df": 6,
-  "price": 69000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 340,
-   "tq": 500,
-   "redline": 6200,
-   "asp": "turbo"
-  },
-  "brand": "Ridgeback",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32518",
-  "name": "Coupe SUV",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models3/32518.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1980,
-  "cd": 0.33,
-  "df": 10,
-  "price": 74000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 390,
-   "tq": 520,
-   "redline": 6500,
-   "asp": "turbo"
-  },
-  "brand": "Ridgeback",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32515",
-  "name": "Muscle Coupe",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models3/32515.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1760,
-  "cd": 0.35,
-  "df": 8,
-  "price": 71000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 485,
-   "tq": 640,
-   "redline": 6200,
-   "asp": "na"
-  },
-  "brand": "Vandal",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32488",
-  "name": "Grand Touring Coupe",
-  "kind": "car",
-  "len": 4.7,
-  "file": "models3/32488.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1690,
-  "cd": 0.3,
-  "df": 16,
-  "price": 96000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 450,
-   "tq": 560,
-   "redline": 7200,
-   "asp": "turbo"
-  },
-  "brand": "Stratos",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32496",
-  "name": "Electric Hatchback",
-  "kind": "car",
-  "len": 4.0,
-  "file": "models3/32496.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1520,
-  "cd": 0.28,
-  "df": 5,
-  "price": 34000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 230,
-   "tq": 330,
-   "redline": 12000,
-   "asp": "na"
-  },
-  "brand": "Volt",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32502",
-  "name": "Electric SUV",
-  "kind": "car",
-  "len": 4.7,
-  "file": "models3/32502.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 2050,
-  "cd": 0.31,
-  "df": 7,
-  "price": 58000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 320,
-   "tq": 480,
-   "redline": 12000,
-   "asp": "na"
-  },
-  "brand": "Volt",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32501",
-  "name": "Compact Crossover",
-  "kind": "car",
-  "len": 4.3,
-  "file": "models3/32501.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1520,
+  "len": 4.52,
+  "file": "models_real_c/free-porsche-911-carrera-4s-d01b25.glb",
+  "license": "CC Attribution-ShareAlike",
+  "author": "Lionsharp Studios",
+  "source": "https://sketchfab.com/3d-models/none-d01b254483794de3819786d93e0e1ebf",
+  "brand": "Porsche",
+  "real": true,
+  "weight": 1565,
   "cd": 0.32,
-  "df": 5,
-  "price": 31000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 180,
-   "tq": 280,
-   "redline": 6200,
-   "asp": "turbo"
-  },
-  "brand": "Volt",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32493",
-  "name": "Three-door Hatch",
-  "kind": "car",
-  "len": 4.0,
-  "file": "models3/32493.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1280,
-  "cd": 0.3,
-  "df": 6,
-  "price": 27000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 200,
-   "tq": 290,
-   "redline": 6600,
-   "asp": "turbo"
-  },
-  "brand": "Volt",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "32519",
-  "name": "City SUV",
-  "kind": "car",
-  "len": 4.3,
-  "file": "models3/32519.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1610,
-  "cd": 0.33,
-  "df": 5,
-  "price": 39000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 250,
-   "tq": 340,
-   "redline": 6400,
-   "asp": "turbo"
-  },
-  "brand": "Ridgeback",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "28247",
-  "name": "Cargo Truck",
-  "kind": "car",
-  "len": 6.2,
-  "file": "models3/28247.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 3400,
-  "cd": 0.55,
-  "df": 2,
-  "price": 45000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 300,
-   "tq": 800,
-   "redline": 3200,
-   "asp": "turbo"
-  },
-  "brand": "Haul",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18687",
-  "name": "Open Roadster",
-  "kind": "car",
-  "len": 4.1,
-  "file": "models3/18687.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1180,
-  "cd": 0.34,
-  "df": 10,
-  "price": 88000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 320,
-   "tq": 400,
-   "redline": 7200,
-   "asp": "na"
-  },
-  "brand": "Apex",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18684",
-  "name": "Executive Sedan",
-  "kind": "car",
-  "len": 4.9,
-  "file": "models3/18684.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1720,
-  "cd": 0.29,
-  "df": 7,
-  "price": 64000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 330,
-   "tq": 480,
-   "redline": 6600,
-   "asp": "turbo"
-  },
-  "brand": "Meridian",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18696",
-  "name": "Track Coupe",
-  "kind": "car",
-  "len": 4.5,
-  "file": "models3/18696.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1380,
-  "cd": 0.33,
-  "df": 35,
-  "price": 120000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 450,
-   "tq": 520,
-   "redline": 7600,
-   "asp": "na"
-  },
-  "brand": "Apex",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18686",
-  "name": "Touring SUV",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models3/18686.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1980,
-  "cd": 0.35,
-  "df": 6,
-  "price": 57000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 300,
-   "tq": 450,
-   "redline": 6400,
-   "asp": "turbo"
-  },
-  "brand": "Ridgeback",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18681",
-  "name": "GT Coupe",
-  "kind": "car",
-  "len": 4.6,
-  "file": "models3/18681.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1560,
-  "cd": 0.31,
-  "df": 14,
-  "price": 92000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 400,
-   "tq": 520,
-   "redline": 7200,
-   "asp": "na"
-  },
-  "brand": "Stratos",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18680",
-  "name": "Panel Van",
-  "kind": "car",
-  "len": 5.2,
-  "file": "models3/18680.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1900,
-  "cd": 0.38,
-  "df": 3,
-  "price": 32000,
-  "shape": "sedan",
-  "eng": {
-   "hp": 180,
-   "tq": 380,
-   "redline": 5200,
-   "asp": "turbo"
-  },
-  "brand": "Haul",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "14833",
-  "name": "Mid-engine GT Race",
-  "kind": "car",
-  "len": 4.6,
-  "file": "models3/14833.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1240,
-  "cd": 0.34,
-  "df": 80,
-  "price": 210000,
-  "shape": "super",
-  "eng": {
-   "hp": 540,
-   "tq": 620,
-   "redline": 7800,
-   "asp": "na"
-  },
-  "brand": "Stratos",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "14844",
-  "name": "1990s GT1 Coupe",
-  "kind": "car",
-  "len": 4.7,
-  "file": "models3/14844.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1180,
-  "cd": 0.35,
-  "df": 70,
-  "price": 260000,
-  "shape": "super",
-  "eng": {
-   "hp": 600,
-   "tq": 700,
-   "redline": 7600,
-   "asp": "turbo"
-  },
-  "brand": "Stratos",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "14838",
-  "name": "GT4 Sports Coupe",
-  "kind": "car",
-  "len": 4.5,
-  "file": "models3/14838.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1320,
-  "cd": 0.33,
-  "df": 55,
-  "price": 150000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 480,
-   "tq": 560,
-   "redline": 7400,
-   "asp": "na"
-  },
-  "brand": "Apex",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "16898",
-  "name": "Oval Stock Car",
-  "kind": "car",
-  "len": 5.0,
-  "file": "models3/16898.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1500,
-  "cd": 0.4,
   "df": 20,
-  "price": 110000,
-  "shape": "muscle",
+  "price": 120000,
+  "shape": "sports",
   "eng": {
-   "hp": 650,
-   "tq": 780,
+   "hp": 443,
+   "tq": 530,
    "redline": 7000,
    "asp": "na"
   },
-  "brand": "Vandal",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "15177",
-  "name": "2000s Open-wheel",
+  "id": "e738eae819c34d19a31dd066c45e0f3d",
+  "name": "Porsche GT3 RS",
   "kind": "car",
-  "len": 4.8,
-  "file": "models3/15177.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 620,
-  "cd": 0.7,
-  "df": 120,
-  "price": 420000,
-  "shape": "super",
+  "len": 4.57,
+  "file": "models_real_c/porsche-gt3-rs-e738ea.glb",
+  "license": "CC Attribution",
+  "author": "Black Snow",
+  "source": "https://sketchfab.com/3d-models/none-e738eae819c34d19a31dd066c45e0f3d",
+  "brand": "Porsche",
+  "real": true,
+  "weight": 1450,
+  "cd": 0.32,
+  "df": 20,
+  "price": 220000,
+  "shape": "sports",
   "eng": {
-   "hp": 750,
-   "tq": 520,
-   "redline": 15000,
+   "hp": 518,
+   "tq": 465,
+   "redline": 7000,
    "asp": "na"
   },
-  "brand": "Falcon",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "15179",
-  "name": "Ground-effect Racer",
+  "id": "5ef9b845aaf44203b6d04e2c677e444f",
+  "name": "Tesla 2018 Model 3",
   "kind": "car",
-  "len": 5.2,
-  "file": "models3/15179.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 760,
-  "cd": 0.72,
-  "df": 150,
-  "price": 520000,
-  "shape": "super",
+  "len": 4.69,
+  "file": "models_real_c/tesla-2018-model-3-5ef9b8.glb",
+  "license": "CC Attribution",
+  "author": "Ameer Studio",
+  "source": "https://sketchfab.com/3d-models/none-5ef9b845aaf44203b6d04e2c677e444f",
+  "brand": "Tesla",
+  "real": true,
+  "weight": 1611,
+  "cd": 0.32,
+  "df": 20,
+  "price": 42000,
+  "shape": "saloon",
   "eng": {
-   "hp": 900,
-   "tq": 600,
-   "redline": 13000,
+   "hp": 283,
+   "tq": 420,
+   "redline": 7000,
    "asp": "na"
   },
-  "brand": "Falcon",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "30387",
-  "name": "Compact Passenger Car",
+  "id": "3a602469d7874d1397efa67182198705",
+  "name": "Tesla M3 model",
   "kind": "car",
-  "len": 3.9,
-  "file": "models3/30387.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1280,
-  "cd": 0.31,
-  "df": 4,
-  "price": 24000,
+  "len": 4.69,
+  "file": "models_real_c/tesla-m3-model-3a6024.glb",
+  "license": "CC Attribution",
+  "author": "wintrez",
+  "source": "https://sketchfab.com/3d-models/none-3a602469d7874d1397efa67182198705",
+  "brand": "Tesla",
+  "real": true,
+  "weight": 1611,
+  "cd": 0.32,
+  "df": 20,
+  "price": 42000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 283,
+   "tq": 420,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "5af35a4772f240039a6e58c58998555b",
+  "name": "Tesla model 3",
+  "kind": "car",
+  "len": 4.69,
+  "file": "models_real_c/tesla-model-3-5af35a.glb",
+  "license": "CC Attribution",
+  "author": "dannzjs",
+  "source": "https://sketchfab.com/3d-models/none-5af35a4772f240039a6e58c58998555b",
+  "brand": "Tesla",
+  "real": true,
+  "weight": 1611,
+  "cd": 0.32,
+  "df": 20,
+  "price": 42000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 283,
+   "tq": 420,
+   "redline": 7000,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel"
+ },
+ {
+  "id": "a5737bf3cc9b4179a6e5ebe173ff70d9",
+  "name": "Toyota AE86 Sprinter Trueno Zenki",
+  "kind": "car",
+  "len": 4.18,
+  "file": "models_real_c/toyota-ae86-sprinter-trueno-zenki-a5737b.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-a5737bf3cc9b4179a6e5ebe173ff70d9",
+  "brand": "Toyota",
+  "real": true,
+  "weight": 940,
+  "cd": 0.32,
+  "df": 20,
+  "price": 28000,
   "shape": "coupe",
   "eng": {
-   "hp": 160,
-   "tq": 250,
-   "redline": 6200,
+   "hp": 128,
+   "tq": 149,
+   "redline": 7000,
    "asp": "na"
   },
-  "brand": "Volt",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "14957",
-  "name": "Circuit Medical SUV",
+  "id": "80854ba302034431b517f523db328129",
+  "name": "Toyota AE86 Black Limited Kouki",
   "kind": "car",
-  "len": 4.8,
-  "file": "models3/14957.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 1950,
-  "cd": 0.36,
-  "df": 6,
-  "price": 48000,
-  "shape": "sedan",
+  "len": 4.18,
+  "file": "models_real_c/toyota-ae86-black-limited-kouki-80854b.glb",
+  "license": "CC Attribution",
+  "author": "Martin Trafas",
+  "source": "https://sketchfab.com/3d-models/none-80854ba302034431b517f523db328129",
+  "brand": "Toyota",
+  "real": true,
+  "weight": 940,
+  "cd": 0.32,
+  "df": 20,
+  "price": 28000,
+  "shape": "coupe",
   "eng": {
-   "hp": 280,
-   "tq": 420,
-   "redline": 6400,
-   "asp": "turbo"
+   "hp": 128,
+   "tq": 149,
+   "redline": 7000,
+   "asp": "na"
   },
-  "brand": "Ridgeback",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "14958",
-  "name": "Course Ops Pickup",
+  "id": "b7616ec43ecf4ffd8ed810d94f15eea6",
+  "name": "Toyota Supra",
   "kind": "car",
-  "len": 5.3,
-  "file": "models3/14958.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 2100,
-  "cd": 0.4,
-  "df": 5,
-  "price": 52000,
-  "shape": "sedan",
+  "len": 4.51,
+  "file": "models_real_c/toyota-supra-b7616e.glb",
+  "license": "CC Attribution",
+  "author": "Jiaxing",
+  "source": "https://sketchfab.com/3d-models/none-b7616ec43ecf4ffd8ed810d94f15eea6",
+  "brand": "Toyota",
+  "real": true,
+  "weight": 1500,
+  "cd": 0.32,
+  "df": 20,
+  "price": 62000,
+  "shape": "coupe",
   "eng": {
    "hp": 320,
-   "tq": 600,
-   "redline": 6000,
-   "asp": "turbo"
-  },
-  "brand": "Haul",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "18683",
-  "name": "Classic Motorcycle",
-  "kind": "moto",
-  "len": 2.0,
-  "file": "models3/18683.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 195,
-  "cd": 0.56,
-  "df": 3,
-  "price": 8500,
-  "shape": "moto",
-  "eng": {
-   "hp": 68,
-   "tq": 72,
-   "redline": 8000,
+   "tq": 440,
+   "redline": 7000,
    "asp": "na"
   },
-  "brand": "Viper",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "32542",
-  "name": "Road Motorbike",
+  "id": "48919202c90e4a4096714eaadf6769a3",
+  "name": "Yamaha 500 custom motorbike",
   "kind": "moto",
   "len": 2.1,
-  "file": "models3/32542.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 190,
-  "cd": 0.54,
-  "df": 5,
-  "price": 12000,
-  "shape": "moto",
+  "file": "models_real_c/yamaha-500-custom-motorbike-489192.glb",
+  "license": "CC Attribution",
+  "author": "Yakpower",
+  "source": "https://sketchfab.com/3d-models/none-48919202c90e4a4096714eaadf6769a3",
+  "brand": "Yamaha",
+  "real": true,
+  "weight": 160,
+  "cd": 0.6,
+  "df": 0,
+  "price": 9000,
+  "shape": "bike",
   "eng": {
-   "hp": 110,
-   "tq": 88,
+   "hp": 90,
+   "tq": 70,
    "redline": 11000,
    "asp": "na"
   },
-  "brand": "Viper",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "15429",
-  "name": "Cafe Racer",
+  "id": "8a020dc63e3e41139a4d5eea651bdcbc",
+  "name": "Yamaha YZF-R1 RACE",
   "kind": "moto",
-  "len": 2.0,
-  "file": "models3/15429.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 170,
-  "cd": 0.55,
-  "df": 3,
-  "price": 9500,
-  "shape": "moto",
-  "eng": {
-   "hp": 72,
-   "tq": 78,
-   "redline": 8500,
-   "asp": "na"
-  },
-  "brand": "Viper",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "15430",
-  "name": "Scrambler",
-  "kind": "moto",
-  "len": 2.1,
-  "file": "models3/15430.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 180,
-  "cd": 0.57,
-  "df": 3,
-  "price": 8000,
-  "shape": "moto",
-  "eng": {
-   "hp": 65,
-   "tq": 75,
-   "redline": 8000,
-   "asp": "na"
-  },
-  "brand": "Viper",
-  "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "15427",
-  "name": "Long-fork Cruiser",
-  "kind": "moto",
-  "len": 2.3,
-  "file": "models3/15427.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 235,
+  "len": 2.05,
+  "file": "models_real_c/yamaha-yzf-r1-race-8a020d.glb",
+  "license": "CC Attribution",
+  "author": "dragos12_",
+  "source": "https://sketchfab.com/3d-models/none-8a020dc63e3e41139a4d5eea651bdcbc",
+  "brand": "Yamaha",
+  "real": true,
+  "weight": 201,
   "cd": 0.6,
-  "df": 2,
-  "price": 10500,
-  "shape": "moto",
+  "df": 0,
+  "price": 20000,
+  "shape": "bike",
   "eng": {
-   "hp": 58,
-   "tq": 90,
-   "redline": 6500,
+   "hp": 200,
+   "tq": 113,
+   "redline": 11000,
    "asp": "na"
   },
-  "brand": "Viper",
   "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  },
  {
-  "id": "15417",
-  "name": "Trials Bike",
-  "kind": "moto",
-  "len": 1.9,
-  "file": "models3/15417.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 145,
-  "cd": 0.52,
-  "df": 2,
-  "price": 7200,
-  "shape": "moto",
+  "id": "7b3343ad0c0f4cbe94238c734e1b731a",
+  "name": "Yamaha R1",
+  "kind": "car",
+  "len": 2.05,
+  "file": "models_real_c/yamaha-r1-7b3343.glb",
+  "license": "CC Attribution",
+  "author": "ejsnowy",
+  "source": "https://sketchfab.com/3d-models/none-7b3343ad0c0f4cbe94238c734e1b731a",
+  "brand": "Yamaha",
+  "real": true,
+  "weight": 201,
+  "cd": 0.32,
+  "df": 20,
+  "price": 20000,
+  "shape": "bike",
   "eng": {
-   "hp": 45,
-   "tq": 60,
-   "redline": 9000,
+   "hp": 200,
+   "tq": 113,
+   "redline": 7000,
    "asp": "na"
   },
-  "brand": "Viper",
   "body": [
-   "paint"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "28242",
-  "name": "Quad Bike",
-  "kind": "moto",
-  "len": 2.2,
-  "file": "models3/28242.glb",
-  "license": "CC0",
-  "author": "3D Assets",
-  "weight": 280,
-  "cd": 0.62,
-  "df": 2,
-  "price": 9800,
-  "shape": "moto",
-  "eng": {
-   "hp": 80,
-   "tq": 110,
-   "redline": 7500,
-   "asp": "na"
-  },
-  "brand": "Viper",
-  "body": [
-   "paint"
+   "paint",
+   "body"
   ],
   "wheel": "wheel"
  }
