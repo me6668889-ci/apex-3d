@@ -113,7 +113,7 @@
  },
  {
   "id": "b53782a00cc240a191d5d7d005af1423",
-  "name": "BMW M4csl",
+  "name": "BMW M4 CSL",
   "kind": "car",
   "len": 4.8,
   "file": "models_real_c/bmw-m4csl-b53782.glb",
@@ -169,7 +169,7 @@
  },
  {
   "id": "679354c151984747bb74310ec5af8995",
-  "name": "Low Poly Car - Chevrolet C10 Pickup 1963",
+  "name": "Chevrolet C10 Pickup 1963",
   "kind": "car",
   "len": 4.8,
   "file": "models_real_c/low-poly-car-chevrolet-c10-pickup-1963-679354.glb",
@@ -1093,7 +1093,7 @@
  },
  {
   "id": "e5e2a1d2238048a1a494b3df983c16bb",
-  "name": "Mersedes-Benz G63 AMG",
+  "name": "Mercedes-Benz G63 AMG",
   "kind": "car",
   "len": 4.87,
   "file": "models_real_c/mersedes-benz-g63-amg-e5e2a1.glb",
@@ -1121,7 +1121,7 @@
  },
  {
   "id": "f7a625e6f5de425e89e84ae2e92cad65",
-  "name": "Mersedes-Benz SL63 AMG",
+  "name": "Mercedes-Benz SL63 AMG",
   "kind": "car",
   "len": 4.64,
   "file": "models_real_c/mersedes-benz-sl63-amg-free-f7a625.glb",
