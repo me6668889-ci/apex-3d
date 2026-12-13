@@ -89,8 +89,8 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 /* HUD */
 .hud{position:fixed;left:14px;bottom:80px;z-index:16;display:grid;grid-template-columns:repeat(2,132px);gap:8px}
 .g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
-.g .k{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
-.g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px}
+.g .k{font-size:8.5px;letter-spacing:.12em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
 .g .v small{font-size:9px;color:var(--muted);margin-inline-start:3px;font-weight:600}
 
 /* hotspots */
@@ -412,10 +412,11 @@ async function loadModel(entry){
 
   const rad = Math.max(size.x, size.y, size.z) * 0.5;
   const narrow = innerWidth/innerHeight < 0.85;
-  const dist = rad * (narrow ? 6.2 : 3.7);
+  const dist = rad * (narrow ? 6.2 : 4.05);
   controls.target.set(0, size.y*0.42, 0);
   camera.position.set(dist*0.70, size.y*0.42 + rad*0.30, dist*0.70);
   controls.minDistance = rad*1.4; controls.maxDistance = rad*7;
+  applyViewOffset();
   controls.update();
 
   // wheels + body parts
@@ -532,7 +533,7 @@ function renderHud(){
     [d.gauges.top, Math.round(n.top), d.units.top],
     [d.gauges.weight, Math.round(n.wt), d.units.weight],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w]
-  ].map(([k,v,u])=>`<div class="g"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+  ].map(([k,v,u])=>`<div class="g"><div class="k"><bdi>${k}</bdi></div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`).join('');
 }
 
 /* ---------- UI ---------- */
@@ -560,7 +561,7 @@ function opt(id,name,desc,price,key,color,arrKey){
   return `<button class="opt ${on}" data-key="${key}" data-id="${id}">
     <span class="sw" style="background:${color}"></span>
     <span><span class="nm">${name}</span><span class="ds">${desc}</span></span>
-    <span class="pr">${price?'$'+price:'—'}</span></button>`;
+    <span class="pr"><bdi dir="ltr">${price?'$'+price:'—'}</bdi></span></button>`;
 }
 let cat = 'paint';
 function renderSheet(){
@@ -583,6 +584,13 @@ document.getElementById('opts').addEventListener('click', e=>{
   if(k==='wheelSize') v=Number(v);
   state[k]=v; applyBuild(); renderSheet();
 });
+function applyViewOffset(){
+  const w = innerWidth, h = innerHeight;
+  if(w < 900){ camera.clearViewOffset(); return; }
+  const shift = 118;
+  const rtl = document.documentElement.dir === 'rtl';
+  camera.setViewOffset(w, h, rtl ? -shift : shift, 0, w, h);
+}
 function renderCredit(entry){
   if(!entry) return;
   const d = dict();
@@ -668,6 +676,7 @@ function tick(){
   requestAnimationFrame(tick);
 }
 addEventListener('resize', ()=>{
+  applyViewOffset();
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });

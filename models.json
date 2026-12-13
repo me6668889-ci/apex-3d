@@ -168,34 +168,6 @@
   "wheel": "wheel"
  },
  {
-  "id": "679354c151984747bb74310ec5af8995",
-  "name": "Chevrolet C10 Pickup 1963",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models_real_c/low-poly-car-chevrolet-c10-pickup-1963-679354.glb",
-  "license": "CC Attribution",
-  "author": "ROH3D",
-  "source": "https://sketchfab.com/3d-models/none-679354c151984747bb74310ec5af8995",
-  "brand": "Chevrolet",
-  "real": true,
-  "weight": 1650,
-  "cd": 0.32,
-  "df": 20,
-  "price": 58000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 450,
-   "tq": 600,
-   "redline": 7000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
   "id": "2b509d1bce104224b147c81757f6f43a",
   "name": "Chevrolet Corvette",
   "kind": "car",
@@ -784,34 +756,6 @@
   "wheel": "wheel"
  },
  {
-  "id": "f6cc79cd02a34b659c640e96a42f4fe8",
-  "name": "Honda Civic",
-  "kind": "car",
-  "len": 4.3,
-  "file": "models_real_c/honda-civic-free-raw-scan-f6cc79.glb",
-  "license": "CC Attribution",
-  "author": "Renafox",
-  "source": "https://sketchfab.com/3d-models/none-f6cc79cd02a34b659c640e96a42f4fe8",
-  "brand": "Honda",
-  "real": true,
-  "weight": 1200,
-  "cd": 0.32,
-  "df": 20,
-  "price": 18000,
-  "shape": "hatch",
-  "eng": {
-   "hp": 158,
-   "tq": 187,
-   "redline": 7000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
   "id": "4af2b6840b8045a5af5e8df8a85f04fa",
   "name": "Kawasaki ninja ZX-6R",
   "kind": "moto",
@@ -960,34 +904,6 @@
   "license": "CC Attribution",
   "author": "Mpgs.studio3DModels",
   "source": "https://sketchfab.com/3d-models/none-e820cf40821940bcafebf24bec693d16",
-  "brand": "McLaren",
-  "real": true,
-  "weight": 1419,
-  "cd": 0.32,
-  "df": 20,
-  "price": 300000,
-  "shape": "super",
-  "eng": {
-   "hp": 710,
-   "tq": 770,
-   "redline": 7000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "f7bece69400f4640a4a3be746b44998b",
-  "name": "2017 Mclaren 720s",
-  "kind": "car",
-  "len": 4.54,
-  "file": "models_real_c/2017-mclaren-720s-f7bece.glb",
-  "license": "CC Attribution",
-  "author": "_shobh19",
-  "source": "https://sketchfab.com/3d-models/none-f7bece69400f4640a4a3be746b44998b",
   "brand": "McLaren",
   "real": true,
   "weight": 1419,
