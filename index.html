@@ -199,7 +199,7 @@ let MODELS3D = [];   // loaded from models.json (manifest)
 
 
 /* ---------- state ---------- */
-const state = { model:'32495', paint:'rosso', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock',
+const state = { model:'32495', paint:'stock', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock',
   induction:'na', intake:'stock', exhaust:'stock', tune:'stock', tires:'sport', weight:'stock', brakes:'stock', suspension:'stock', spoiler:'none' };
 
 const PAINTS = PALETTE;
@@ -554,7 +554,22 @@ async function loadModel(entry){
     frame.add(tips);
   }
 
-  current = { root, baseY: root.rotation.y, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], entry };
+  // snapshot every material so "Original" can put the model back exactly as authored
+  const origMats = [], seenM = new Set();
+  root.traverse(n=>{
+    if(!n.isMesh || !n.material) return;
+    (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
+      if(!m || seenM.has(m.uuid)) return; seenM.add(m.uuid);
+      origMats.push({ m, color: m.color ? m.color.clone() : null, map: m.map || null,
+        rough: m.roughness, metal: m.metalness, env: ('envMapIntensity' in m) ? m.envMapIntensity : null,
+        op: m.opacity, tr: m.transparent });
+    });
+  });
+
+  current = { root, baseY: root.rotation.y, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  // our own procedural parts never take the body paint
+  wing.traverse(o=>{ o.userData.noPaint = true; });
+  tips.traverse(o=>{ o.userData.noPaint = true; });
   scene.add(root);
   document.getElementById('load').hidden = true;
   const isMoto = entry.kind==='moto';
@@ -566,33 +581,70 @@ async function loadModel(entry){
 }
 
 /* ---------- apply build ---------- */
-const paintHex = () => (PAINTS.find(p=>p.id===state.paint)||PAINTS[0]).hex;
+const paintHex = () => { const p = PAINTS.find(x=>x.id===state.paint) || PAINTS[1]; return p.hex || null; };
 const finObj = () => FIN.find(f=>f.id===state.finish)||FIN[0];
+
+function syncPaintSet(){
+  if(!current) return;
+  const excl = new Set([...(current.glassMats||[]), ...(current.rimMats||[]), ...(current.tyreMats||[]), ...(current.caliperMats||[])]);
+  const orig = current.origMats || (current.origMats = []);
+  const seen = new Set(orig.map(o=>o.m.uuid));
+  const set = new Set(current.paintMats || current.bodyMats || []);
+  const meshList = current.paintMeshes || (current.paintMeshes = []);
+  const knownMesh = new Set(meshList.map(x=>x.n.uuid));
+  current.root.traverse(n=>{
+    if(!n.isMesh || !n.material || (n.userData && n.userData.noPaint)) return;
+    const isPaintable = (Array.isArray(n.material)? n.material : [n.material]).some(m=>m && !excl.has(m) && !(m.userData&&m.userData.noPaint));
+    if(isPaintable && !knownMesh.has(n.uuid)){ knownMesh.add(n.uuid); meshList.push({ n, mat: n.material }); }
+    (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
+      if(!m || excl.has(m) || (m.userData && m.userData.noPaint)) return;
+      if(!seen.has(m.uuid)){
+        seen.add(m.uuid);
+        orig.push({ m, color: m.color ? m.color.clone() : null, map: m.map || null,
+          rough: m.roughness, metal: m.metalness, env: ('envMapIntensity' in m) ? m.envMapIntensity : null,
+          op: m.opacity, tr: m.transparent });
+      }
+      set.add(m);
+    });
+  });
+  current.paintMats = [...set];
+}
 
 function applyBuild(){
   if(!current) return;
-  const col = new THREE.Color(paintHex());
+  syncPaintSet();
+  const stock = state.paint === 'stock';
   const fin = finObj();
   const rough = {gloss:0.12, metallic:0.26, satin:0.45, matte:0.85}[state.finish] ?? .3;
   const metal = {gloss:0.25, metallic:0.55, satin:0.2, matte:0.05}[state.finish] ?? .4;
-  current.bodyMats.forEach(m=>{
-    if(m.color) m.color.copy(col);
-    // textured bodies: a tint multiplies a baked copper map and stays muddy, so drop the map
-    // on painted panels and let the palette colour carry the body (orig kept for restore)
-    if(m.map){ m.userData = m.userData || {}; if(!('origMap' in m.userData)) m.userData.origMap = m.map; m.map = null; }
-    m.roughness = rough; m.metalness = metal;
-    if('envMapIntensity' in m) m.envMapIntensity = 0.45; // warm env was swallowing the palette colour
-    m.needsUpdate = true;
-  });
+  if(stock){
+    // original: put the loaded materials back on every mesh
+    (current.paintMeshes||[]).forEach(x=>{ if(x.mat) x.n.material = x.mat; });
+    (current.origMats||[]).forEach(o=>{ const m=o.m;
+      if(m.color && o.color) m.color.copy(o.color);
+      m.map = o.map; m.roughness = o.rough; m.metalness = o.metal;
+      if(o.env!==null && 'envMapIntensity' in m) m.envMapIntensity = o.env;
+      m.opacity = o.op; m.transparent = o.tr; m.needsUpdate = true;
+    });
+  } else {
+    const key = paintHex()+'|'+state.finish;
+    const cache = current.paintCache || (current.paintCache = {});
+    if(!cache[key]){
+      cache[key] = new THREE.MeshStandardMaterial({ color: new THREE.Color(paintHex() || '#9aa3ad'),
+        roughness: rough, metalness: metal, envMapIntensity: 0.5, side: THREE.DoubleSide });
+    }
+    const pm = cache[key];
+    (current.paintMeshes||[]).forEach(x=>{ if(x.n.material !== pm) x.n.material = pm; });
+  }
 
   const tintA = {clear:0.72,t30:0.82,t15:0.9,t5:0.96}[state.tint] ?? .8;
-  current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
+  if(!stock) current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
 
-  current.trimMats.forEach(m=>{ m.color = new THREE.Color(0x14181e); m.roughness = .78; m.metalness = .25; m.needsUpdate = true; });
+  if(!stock) current.trimMats.forEach(m=>{ m.color = new THREE.Color(0x14181e); m.roughness = .78; m.metalness = .25; m.needsUpdate = true; });
 
   const ws = 1 + (state.wheelSize - 19) * 0.035;
   (current.wheelScaleMeshes || []).forEach(m=> m.scale.setScalar(ws));
-  (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
+  if(!stock) (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
 
   if(current.wing){
     current.wing.visible = false; // TEMP: procedural wing not convincingly mounted yet
@@ -609,11 +661,11 @@ function applyBuild(){
     const k = state.exhaust==='straight' ? 1.35 : state.exhaust==='turboback' ? 1.18 : 1.08;
     current.tips.scale.set(1, k, k);
   }
-  if(current.caliperMats && current.caliperMats.length){
+  if(!stock && current.caliperMats && current.caliperMats.length){
     const bcol = state.brakes==='carbon' ? 0xd9a441 : state.brakes==='sport' ? 0xc0392b : 0x8d939b;
     current.caliperMats.forEach(m=>{ if(m && m.color) m.color.setHex(bcol); m.needsUpdate = true; });
   }
-  if(current.tyreMats && current.tyreMats.length){
+  if(!stock && current.tyreMats && current.tyreMats.length){
     const tc = state.tires==='slick' ? 0x101216 : state.tires==='semi' ? 0x1a1d22 : state.tires==='sport' ? 0x23262b : 0x2b2e33;
     const tr = state.tires==='street' ? .95 : state.tires==='sport' ? .88 : .8;
     current.tyreMats.forEach(m=>{ if(m.color) m.color.setHex(tc); m.roughness = tr; m.needsUpdate = true; });
@@ -663,7 +715,7 @@ function renderHud(){
 /* ---------- UI ---------- */
 const CATS = [
   {id:'paint', render:()=>PAINTS.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex,'PAINTS'))},
-  {id:'finish', render:()=>FIN.map(f=>opt(f.id,f.name,f.desc,f.price,'finish',mixHex(paintHex(),'#ffffff',.2),'FIN'))},
+  {id:'finish', render:()=>FIN.map(f=>opt(f.id,f.name,f.desc,f.price,'finish',mixHex(paintHex()||'#9aa3ad','#ffffff',.2),'FIN'))},
   {id:'glass', render:()=>GLASS.tint.map(o=>opt(o.id,o.name,o.desc,o.price,'tint','#1a2430','GLASS.tint'))},
   {id:'wheels', render:()=>WHEEL_SIZES.map(o=>opt(o.id,o.name,o.desc,o.price,'wheelSize','#2a313b','WHEEL_SIZES'))},
   {id:'stance', render:()=>STANCE.ride.map(o=>opt(o.id,o.name,o.desc,o.price,'ride','#20262f','STANCE.ride'))},

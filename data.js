@@ -5,6 +5,7 @@
    ============================================================ */
 
 const PALETTE = [
+  { id:'stock',    name:'Original',       hex:null,      price:0,    desc:'The model exactly as it was built. No repaint, no tint.' },
   { id:'obsidian', name:'Obsidian Black', hex:'#0d1014', price:0,    desc:'Deep gloss black that hides the body lines until light hits them.' },
   { id:'graphite', name:'Graphite Grey',  hex:'#3c434c', price:900,  desc:'Neutral dark grey that shows every curve and crease in the panel.' },
   { id:'nardo',    name:'Nardo Grey',     hex:'#8e949b', price:1200, desc:'Flat industrial grey, the modern motorsport look.' },
