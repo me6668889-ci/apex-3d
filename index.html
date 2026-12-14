@@ -1235,8 +1235,8 @@ async function loadModel(entry){
        2.04 wide (x), ground at y = -0.70. Scale that frame onto this car's box and the
        parts land where they were mounted on the donor. */
     var kitG = new THREE.Group();
-    kitG.position.set(rcent.x - carC.x, rcent.y - carC.y, rcent.z - carC.z);
-    parts.add(kitG);
+    kitG.position.set(0,0,0);   // holders are placed in the car's own frame, measured per car
+    root.add(kitG);             // ride the car's transform so later moves and the hero rotation carry the kit
     {
       const ctex = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
         g.fillStyle='#12161b'; g.fillRect(0,0,64,64);
@@ -1293,15 +1293,27 @@ async function loadModel(entry){
         });
         if(window.__KITDBG) console.log('conform', kind, 'moved', moved, 'missed', missed);
       };
-      const kl = rsize.x/4.58, kw = rsize.z/2.04, kh = rsize.y/1.40;   // donor frame: 4.58 long, 2.04 wide, 1.40 tall
+      /* Place the cut parts against the car's own measured box instead of assuming the
+         donor's axis convention: some models are authored with the length along z, others
+         along x, and their geometry is not centred on the group origin. Everything here is
+         measured in the parts group's frame (car-space, centred on the car). */
       const kitOn = (currentAnchor && currentAnchor.kit) || {};
+      const boxInParts = (obj)=>{
+        obj.updateMatrixWorld(true); root.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(obj);
+        const mn = new THREE.Vector3(1e9,1e9,1e9), mx = new THREE.Vector3(-1e9,-1e9,-1e9), v = new THREE.Vector3();
+        for(let i=0;i<8;i++){
+          v.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z);
+          root.worldToLocal(v); mn.min(v); mx.max(v);
+        }
+        return {mn, mx};
+      };
       const fitKit = (file, variant, key, grow, off)=>{
         if(!(window.__KIT || (currentAnchor && currentAnchor.kitOn))) return;   // only cars with a checked mount
         if(kitOn[key] === 0) return;
         const holder = new THREE.Group(); holder.userData.kitVariant = variant; kitG.add(holder);
         const ko = (currentAnchor && currentAnchor.kitOff) || {};
         const off2 = ko[key] || [0,0,0];
-        holder.position.set(off2[0]||0, off2[1]||0, off2[2]||0);   // per-car mount, car-space metres
         loadAeroPart(file).then(g=>{
           const wrap = new THREE.Group();
           const r2 = g.scene.clone(true);
@@ -1310,11 +1322,41 @@ async function loadModel(entry){
           if(off) r2.position.set(off[0]||0, off[1]||0, off[2]||0);   // nudge out of the host bumper, donor-frame metres
           wrap.add(r2);
           const gk = grow || 1;
-          wrap.scale.set(kw*gk, kh*gk, kl*gk);
-          wrap.rotation.y = Math.PI/2 + (rearSign > 0 ? Math.PI : 0);
+          const cb = boxInParts(root);                       // this car's box, car-space
+          const csz = new THREE.Vector3().subVectors(cb.mx, cb.mn);
+          const lenAxis = (csz.x >= csz.z) ? 'x' : 'z';
+          const widAxis = (lenAxis === 'x') ? 'z' : 'x';
+          const flip = !!(currentAnchor && currentAnchor.kitFlip);
+          const sH = (csz.y/1.40)*gk;
+          // donor frame: 4.58 long (z), 2.04 wide (x), 1.40 tall
+          wrap.scale.set((csz[widAxis]/2.04)*gk, sH, (csz[lenAxis]/4.58)*gk);
+          // part-local +z is the car's nose, part-local +x its right flank
+          if(lenAxis === 'x') wrap.rotation.y = flip ? -Math.PI/2 : Math.PI/2;
+          else wrap.rotation.y = flip ? Math.PI : 0;
           holder.add(wrap);
+          holder.position.set(0,0,0);
+          const wb = boxInParts(wrap);
+          const d = new THREE.Vector3();
+          const carMidW = (cb.mn[widAxis] + cb.mx[widAxis]) / 2;
+          const carMidL = (cb.mn[lenAxis] + cb.mx[lenAxis]) / 2;
+          if(key === 'skirts'){
+            // skirt_l / skirt_r are told apart by the donor-frame nudge they were called with
+            const ax = new THREE.Vector3(1,0,0).applyEuler(wrap.rotation);
+            const side = (((off && off[0] < 0) ? -1 : 1) * ((ax[widAxis] >= 0) ? 1 : -1));
+            d[widAxis] = (side > 0 ? cb.mx[widAxis] - wb.mx[widAxis] : cb.mn[widAxis] - wb.mn[widAxis]);
+            d[lenAxis] = carMidL - (wb.mn[lenAxis]+wb.mx[lenAxis])/2;
+          } else {
+            const front = (key !== 'diffuser');              // splitter on the nose, diffuser on the tail
+            const atMax = front ? !flip : flip;              // which end of the length axis
+            d[lenAxis] = (atMax ? cb.mx[lenAxis] - wb.mx[lenAxis] : cb.mn[lenAxis] - wb.mn[lenAxis]);
+            d[widAxis] = carMidW - (wb.mn[widAxis]+wb.mx[widAxis])/2;
+          }
+          d.y = (cb.mn.y + (key === 'skirts' ? 0.22 : 0.15)*sH) - wb.mn.y;   // keep the donor's ground clearance, skirts hug the sill
+          holder.position.add(d);
+          holder.position.x += off2[0]||0; holder.position.y += off2[1]||0; holder.position.z += off2[2]||0;
           parts.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
-          conformKit(r2, key);
+          if(window.__KITDBG) console.log('kit place', key, 'lenAxis', lenAxis, 'carLen', csz[lenAxis].toFixed(2), 'carWid', csz[widAxis].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
+          if(!window.__KITNOCONF) conformKit(r2, key);
           applyBuild();
           if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });
         }).catch(e=>console.warn('kit load failed', file, e && e.message));
