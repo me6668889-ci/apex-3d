@@ -302,15 +302,17 @@ html[dir="rtl"] .mcard .mi b{letter-spacing:0}
 #start .wallbar{display:flex;align-items:center;gap:14px;margin:34px 0 6px;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#7f8a9a;font-weight:700}
 #start .wallbar .ln{flex:1;height:1px;background:rgba(255,255,255,.12)}
 .wallgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:34px;align-items:start;margin-top:4px}
-#wallPreview{position:sticky;top:20px;width:100%;min-height:min(78vh,640px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;pointer-events:none;opacity:1;padding:0;border-radius:2px;
-  background:radial-gradient(130% 90% at 50% 46%,#0f151d 0%,#0a0e14 66%,#070a0e 100%);overflow:hidden;
-  transition:opacity .4s ease}
-#wallPreview::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 46% at 50% 88%,rgba(255,90,54,.10),transparent 72%);pointer-events:none}
-#wallPreview img{width:118%;margin-inline:-9%;display:block;background:transparent;opacity:.97;
-  -webkit-mask-image:radial-gradient(86% 86% at 50% 50%,#000 66%,transparent 100%);mask-image:radial-gradient(86% 86% at 50% 50%,#000 66%,transparent 100%);
-  transition:opacity .35s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-#wallPreview.swap img{opacity:0;transform:scale(.985)}
-#wallPreview .cap{margin-top:2px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#8d99a8;text-align:center;position:relative;z-index:2}
+#wallPreview{position:sticky;top:14px;width:100%;height:var(--pvH,620px);pointer-events:none;border-radius:3px;overflow:hidden;background:#0a0e14;isolation:isolate}
+#wallPreview::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 88% at 50% 44%,#111821 0%,#0a0e14 64%,#070a0e 100%)}
+#wallPreview::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(70% 46% at 50% 86%,rgba(255,90,54,.10),transparent 72%),
+             linear-gradient(to bottom,rgba(7,10,14,.62),transparent 16%,transparent 80%,rgba(7,10,14,.72)),
+             linear-gradient(to right,#070a0e,transparent 18%,transparent 82%,#070a0e)}
+#wallPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 54%;display:block;opacity:1;z-index:1;filter:brightness(1.14) contrast(1.04) saturate(1.04);
+  -webkit-mask-image:radial-gradient(112% 100% at 50% 50%,#000 34%,rgba(0,0,0,.42) 64%,transparent 90%);mask-image:radial-gradient(112% 100% at 50% 50%,#000 34%,rgba(0,0,0,.42) 64%,transparent 90%);
+  transition:opacity .4s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+#wallPreview.swap img{opacity:0;transform:scale(1.03)}
+#wallPreview .cap{position:absolute;z-index:3;bottom:16px;inset-inline:0;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#9aa6b4;text-align:center}
 
 /* variant A: index rows */
 #brandWall{display:block;margin-top:4px;border-top:1px solid rgba(255,255,255,.12);max-height:min(78vh,640px);overflow-y:auto;overscroll-behavior:contain;padding-inline-end:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
@@ -320,7 +322,11 @@ html[dir="rtl"] .mcard .mi b{letter-spacing:0}
 #brandWall .bitem .bname{font-size:clamp(19px,2.4vw,30px);font-weight:600;letter-spacing:.01em;color:#c3ccd8;transition:color .3s}
 #brandWall .bitem .namecell{display:flex;align-items:baseline;gap:16px;min-width:0}
 #brandWall .bitem .bcount{font-size:11px;letter-spacing:.18em;color:#5f6a79;font-variant-numeric:tabular-nums;transition:color .3s}
-#brandWall .bitem:hover,#brandWall .bitem:focus-visible{background:linear-gradient(90deg,rgba(255,90,54,.10),transparent 60%);padding-inline-start:16px;outline:none}
+#brandWall .bitem:hover,#brandWall .bitem:focus-visible,#brandWall .bitem.on{background:linear-gradient(90deg,rgba(255,90,54,.10),transparent 60%);padding-inline-start:16px;outline:none}
+#brandWall .bitem.on .bname{color:#fff}
+#brandWall .bitem.on .blogo{color:#fff;transform:scale(1.08)}
+#brandWall .bitem.on .idx{color:#ff5a36}
+#brandWall .bitem.on .bcount{color:#c3ccd8}
 #brandWall .bitem:hover .bname{color:#fff}
 #brandWall .bitem:hover .blogo{color:#fff;transform:scale(1.08)}
 #brandWall .bitem:hover .idx{color:#ff5a36}
@@ -1713,13 +1719,29 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
       el.innerHTML = '<span class="idx">'+String(i+1).padStart(2,'0')+'</span>'
         + '<svg class="blogo" viewBox="0 0 24 24" aria-hidden="true">'+mk+'</svg>'
         + '<span class="namecell"><span class="bname">'+b+'</span><span class="bcount">'+items.length+' '+(ARL()?'موديل':'models')+'</span></span>';
-      el.addEventListener('pointerenter', ()=> preview(b, items));
-      el.addEventListener('focus', ()=> preview(b, items));
+      const mark = ()=>{ wall.querySelectorAll('.bitem.on').forEach(x=>x.classList.remove('on')); el.classList.add('on'); };
+      el.addEventListener('pointerenter', ()=>{ mark(); preview(b, items); });
+      el.addEventListener('focus', ()=>{ mark(); preview(b, items); });
       el.addEventListener('click', ()=> openBrand(b));
       wall.appendChild(el);
     });
-    if(entries.length) preview(entries[0][0], entries[0][1]);
+    if(entries.length){
+      const first = wall.querySelector('.bitem'); if(first) first.classList.add('on');
+      preview(entries[0][0], entries[0][1]);
+    }
+    sizePreview();
   }
+
+  function sizePreview(){
+    const pv = document.getElementById('wallPreview');
+    if(!pv || window.innerWidth < 900) return;
+    const top = pv.getBoundingClientRect().top + window.scrollY;
+    const h = Math.max(360, window.innerHeight - top - 24);
+    pv.style.setProperty('--pvH', h + 'px');
+    const list = document.getElementById('brandWall');
+    if(list) list.style.maxHeight = h + 'px';
+  }
+  window.addEventListener('resize', sizePreview);
 
   function preview(brand, items){
     const pv = document.getElementById('wallPreview');
