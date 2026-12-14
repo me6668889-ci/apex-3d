@@ -833,6 +833,15 @@ let current = null;      // {root, wheels:[], bodyMats:[], glassMats:[], entry, 
 
 function disposeObj(o){ o.traverse(n=>{ if(n.geometry) n.geometry.dispose(); }); }
 
+// --- real aero parts (CC-BY Sketchfab meshes), fitted to the measured car deck
+const partCache = new Map();
+function loadAeroPart(file){
+  if(partCache.has(file)) return partCache.get(file);
+  const pr = new Promise((res, rej)=> loader.load(file, g=>res(g), undefined, rej));
+  partCache.set(file, pr);
+  return pr;
+}
+
 async function loadModel(entry){
   state.model = entry.id;
   document.getElementById('load').hidden = false;
@@ -991,12 +1000,6 @@ async function loadModel(entry){
         prev = [xx, yy];
       }
       if(bestSlope === 0) bootXw = wbox.min.x + wsize.x*0.10;
-      if(window.__WINGDBG){
-        const rows=[]; let pv=null;
-        for(let i=0;i<=26;i++){ const xx=wbox.min.x + wsize.x*(0.015+i*0.011); const yy=surfaceYw(xx,deckZ);
-          rows.push(((xx-wbox.min.x)/wsize.x*100).toFixed(1)+'%:'+yy.toFixed(2)+(pv!==null?'('+((yy-pv)/(wsize.x*0.011)).toFixed(2)+')':'')); pv=yy; }
-        console.log('SCAN box='+[wbox.min.x.toFixed(2),wbox.max.x.toFixed(2),wbox.min.y.toFixed(2),wbox.max.y.toFixed(2),wsize.x.toFixed(2),wsize.y.toFixed(2),wsize.z.toFixed(2)].join(',')+' bootX='+(((bootXw-wbox.min.x)/wsize.x)*100).toFixed(1)+'% :: '+rows.join(' '));
-      }
     }
     const upXw = bootXw;
     // real boot width at the deck, measured on the car itself (bbox width can include mirrors/plates)
@@ -1068,6 +1071,36 @@ async function loadModel(entry){
     lp.rotation.z = -0.24; lp.castShadow = true; lipG.add(lp);
     wing.add(lipG);
 
+    // real GLB aero parts, scaled/anchored on this car's measured deck
+    const fitPart = (spec, variant, procGroup)=>{
+      const holder = new THREE.Group(); holder.userData.variant = variant; wing.add(holder);
+      loadAeroPart(spec.file).then(gltf=>{
+        const root = gltf.scene.clone(true);
+        const wrap = new THREE.Group(); wrap.add(root);
+        root.rotation.y = spec.rotY || 0;
+        let bb = new THREE.Box3().setFromObject(wrap);
+        let sz = bb.getSize(new THREE.Vector3());
+        const k = (deckW * spec.spanFit) / Math.max(1e-6, sz.z);
+        wrap.scale.setScalar(k);
+        bb = new THREE.Box3().setFromObject(wrap);
+        const c = bb.getCenter(new THREE.Vector3());
+        // parts live inside a group already offset by the car's centre, so subtract it here
+        // sit the part on the middle of the boot lid, between the window base and the rear edge
+        const bootMidX = (upXw + (wbox.min.x + wsize.x*0.025)) * 0.5;
+        wrap.position.set(
+          bootMidX + (spec.xShift||0) - c.x - carC.x,
+          deckMax + (spec.lift||0) - bb.min.y - carC.y,
+          deckZ - c.z - carC.z);
+        wrap.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.userData.noPaint = true; } });
+        holder.add(wrap);
+        if(procGroup){ procGroup.visible = false; procGroup.userData.variant = null; }
+        applyBuild();
+      }).catch(e=>{ console.warn('part load failed', spec.file, e && e.message); });
+      return holder;
+    };
+    fitPart({file:'models_parts/universal-spoiler-1-5e118e.glb', rotY:Math.PI/2, spanFit:0.92}, 'gt', gtG);
+    fitPart({file:'models_parts/sport-rear-wing-design-08a4a4.glb', rotY:0, spanFit:0.80, lift:0.004}, 'ducktail', duckG);
+    fitPart({file:'models_parts/universal-spoiler-2-d5ba2a.glb', rotY:Math.PI/2, spanFit:0.55, lift:0.002}, 'lip', lipG);
     parts.add(wing);
   }
 

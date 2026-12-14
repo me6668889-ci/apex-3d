@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;background:#0b0e13;color:#cfd6df;font:12px system-ui}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px}
+figure{margin:0;background:#141922;border-radius:6px;padding:4px}figcaption{font-size:11px;color:#9aa6b4;padding:2px 4px}
+img{width:100%;display:block;border-radius:4px}</style>
+<div id="g"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+const FILES = [
+ ['ultimate-car-spoiler-pack-61834d.glb','Ultimate Spoiler Pack'],
+ ['car-spoiler-98576b.glb','Car Spoiler'],
+ ['universal-spoiler-1-5e118e.glb','Universal Spoiler 1'],
+ ['universal-spoiler-2-d5ba2a.glb','Universal Spoiler 2'],
+ ['big-country-labs-spoiler-wing-a0e040.glb','Big Country Labs'],
+ ['sport-rear-wing-design-08a4a4.glb','Sport Rear Wing'],
+ ['drag-spoiler-d7a8d7.glb','Drag Spoiler'],
+ ['voltex-type-1-9c1212.glb','Voltex Type 1'],
+ ['car-diffuser-holder-89680f.glb','Diffuser'],
+ ['lancer-vi-spoiler-d0946f.glb','Lancer VI Wing'],
+];
+const W=340,H=240;
+const rnd=new THREE.WebGLRenderer({antialias:true,alpha:false});
+rnd.setSize(W,H); rnd.setPixelRatio(1);
+rnd.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1b212a);
+scene.add(new THREE.HemisphereLight(0xffffff,0x223044,2.0));
+const d1=new THREE.DirectionalLight(0xffffff,2.2); d1.position.set(3,5,4); scene.add(d1);
+const d2=new THREE.DirectionalLight(0x9fc2ff,1.0); d2.position.set(-4,2,-3); scene.add(d2);
+const cam=new THREE.PerspectiveCamera(35,W/H,0.01,5000);
+const dl=new DRACOLoader(); dl.setDecoderPath('vendor/addons/libs/draco/');
+const loader=new GLTFLoader(); loader.setDRACOLoader(dl);
+const grid=document.getElementById('g');
+for(const [f,label] of FILES){
+  const fig=document.createElement('figure');
+  const cap=document.createElement('figcaption'); cap.textContent=label; fig.appendChild(cap);
+  const img=new Image(); img.width=W; img.height=H; fig.appendChild(img); grid.appendChild(fig);
+  try{
+    const g=await loader.loadAsync('models_parts/'+f);
+    const root=g.scene;
+    const bb=new THREE.Box3().setFromObject(root);
+    const sz=bb.getSize(new THREE.Vector3()), ctr=bb.getCenter(new THREE.Vector3());
+    root.position.sub(ctr);
+    const r=Math.max(sz.x,sz.y,sz.z);
+    cam.position.set(r*1.1,r*0.75,r*1.25); cam.lookAt(0,0,0);
+    scene.add(root);
+    const ax=new THREE.AxesHelper(r*0.9); scene.add(ax);
+    rnd.render(scene,cam);
+    img.src=rnd.domElement.toDataURL('image/png');
+    cap.textContent=label+'  '+sz.x.toFixed(2)+'x'+sz.y.toFixed(2)+'x'+sz.z.toFixed(2);
+    scene.remove(root); scene.remove(ax);
+  }catch(e){ cap.textContent=label+' ERR '+e.message.slice(0,40); }
+  await new Promise(r=>setTimeout(r,60));
+}
+window.__READY=1;
+</script>
