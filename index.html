@@ -927,7 +927,7 @@ async function loadModel(entry){
   // wheels + body parts
   const wheels = [], bodyParts = [];
   root.children.forEach(ch=>{
-    if(new RegExp('^'+entry.wheel, 'i').test(ch.name)) wheels.push(ch); else bodyParts.push(ch);
+    if(entry.wheel && new RegExp('^'+entry.wheel, 'i').test(ch.name)) wheels.push(ch); else bodyParts.push(ch);
   });
 
   // classify by MESH name (glTF materials are often just PaletteMaterialNNN)
@@ -955,9 +955,12 @@ async function loadModel(entry){
     const solid  = mats.filter(m=>!(m.transparent && m.opacity<0.95));
     glassy.forEach(m=>glassMats.push(m));
     if(!solid.length) return;
-    if(/caliper|brake/.test(nm)){ solid.forEach(m=>caliperMats.push(m)); return; }
-    if(smallPart && /rim|alloy|spoke|wheel_?disk/.test(nm)){ rimMeshes.push(n); solid.forEach(m=>rimMats.push(m)); return; }
-    if(/tire|tyre|rubber/.test(nm)){ tyreMeshes.push(n); solid.forEach(m=>tyreMats.push(m)); return; }
+    // material names count too: plenty of these files call the mesh "Entity24" and the
+    // material "wheel", and a wheel left in the paint set renders as a dark disc
+    const nmAll = nm + ' ' + mats.map(m=>(m.name||'').toLowerCase()).join(' ');
+    if(/caliper|brake/.test(nmAll)){ solid.forEach(m=>caliperMats.push(m)); return; }
+    if(smallPart && /rim|alloy|spoke|wheel_?disk|(^|\W)wheel(\W|$)/.test(nmAll)){ rimMeshes.push(n); solid.forEach(m=>rimMats.push(m)); return; }
+    if(/tire|tyre|rubber/.test(nmAll)){ tyreMeshes.push(n); solid.forEach(m=>tyreMats.push(m)); return; }
     if(/interior|seat|dash|steer/.test(nm)){ solid.forEach(m=>trimMats.push(m)); return; }
     solid.forEach(m=>bodyMats.push(m));
   });
@@ -1354,6 +1357,15 @@ function applyBuild(){
       if(o.env!==null && 'envMapIntensity' in m) m.envMapIntensity = o.env;
       m.opacity = o.op; m.transparent = o.tr; m.needsUpdate = true;
     });
+    // untextured factory paint still has to catch the light like paint, not like plastic
+    const paintSet = new Set(current.paintMats || []);
+    paintSet.forEach(m=>{
+      if(!m || m.map) return;
+      if(m.roughness > 0.34) m.roughness = 0.22;
+      if(m.metalness < 0.18) m.metalness = 0.34;
+      if('envMapIntensity' in m) m.envMapIntensity = Math.max(m.envMapIntensity || 0, 0.95);
+      m.needsUpdate = true;
+    });
   } else {
     const col2 = new THREE.Color(paintHex() || '#9aa3ad');
     const cache = current.paintCache || (current.paintCache = {});
@@ -1733,9 +1745,12 @@ function applyViewOffset(){
 function renderCredit(entry){
   if(!entry) return;
   const d = dict();
-  const via = entry.source && entry.source.includes('sketchfab') ? 'Sketchfab' : '3dassets.dev';
-  const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${entry.author}</a>` : entry.author;
-  document.getElementById('credit').innerHTML = `<b>${entry.name}</b> · ${d.creditBy} ${link} · ${entry.license} · ${via}`;
+  const author = entry.author || 'unlisted author';
+  const lic = entry.license || 'license not listed';
+  const via = entry.source && entry.source.includes('sketchfab') ? 'Sketchfab' : (entry.source ? '3dassets.dev' : '');
+  const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${author}</a>` : author;
+  const name = entry.name || entry.id || '3D model';
+  document.getElementById('credit').innerHTML = `<b>${name}</b> · ${d.creditBy} ${link} · ${lic}${via ? ' · ' + via : ''}`;
 }
 function renderRail(){
   const brands = [...new Set(MODELS3D.map(m=>m.brand))];
