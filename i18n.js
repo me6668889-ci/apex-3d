@@ -1,10 +1,10 @@
-/* APEX STUDIO — strings and catalogue translations (Arabic + English US/UK) */
+/* EL GARAGE — strings and catalogue translations (Arabic + English US/UK) */
 
 const I18N = {
   en: {
     dir: 'ltr',
     htmlLang: 'en',
-    title: 'APEX STUDIO 3D — build your machine',
+    title: 'EL GARAGE · build your machine',
     tag: 'Build your machine',
     models: 'Models',
     env: { studio: 'Studio', workshop: 'Workshop', night: 'Night' },
@@ -46,7 +46,7 @@ const I18N = {
   ar: {
     dir: 'rtl',
     htmlLang: 'ar',
-    title: 'أبيكس ستوديو 3D — صمّم عربيتك',
+    title: 'الجراج — صمّم عربيتك',
     tag: 'صمّم عربيتك',
     models: 'الموديلات',
     env: { studio: 'الاستوديو', workshop: 'الورشة', night: 'ليل' },
