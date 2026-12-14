@@ -206,6 +206,34 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   #spinBtn{display:none}
   .top{gap:5px;padding:9px 10px}
 }
+
+/* ---------- EL GARAGE interactive layer ---------- */
+.rv{position:relative;display:flex;align-items:center}
+.rvbtn{width:36px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--btn);display:grid;place-items:center;cursor:pointer;transition:transform .25s,border-color .25s,background .25s}
+.rvbtn svg{width:22px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;transition:stroke .25s}
+.rv:hover .rvbtn,.rv.open .rvbtn{border-color:var(--accent);background:var(--hover);transform:translateY(-1px)}
+.rv:hover .rvbtn svg,.rv.open .rvbtn svg{stroke:var(--accent)}
+.rvcard{position:absolute;top:calc(100% + 9px);inset-inline-start:0;width:240px;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);box-shadow:0 20px 44px rgba(0,0,0,.3);opacity:0;transform:translateY(-7px) scale(.985);clip-path:inset(0 0 100% 0 round 13px);pointer-events:none;transition:opacity .2s ease,transform .3s cubic-bezier(.2,.8,.2,1),clip-path .42s cubic-bezier(.2,.8,.2,1);z-index:40}
+.rv:hover .rvcard,.rv.open .rvcard{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 13px)}
+.rvcard .t{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.rvcard .n{font-size:15px;font-weight:800;margin-top:4px}
+.rvcard .s{font-size:11px;color:var(--muted);margin-top:5px}
+.rvcard .ln{height:2px;margin-top:10px;border-radius:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+#lock{position:fixed;inset:0;z-index:96;background:#04060a;overflow:hidden;display:none}
+#lock.on{display:block}
+#lock .sl{position:absolute;left:0;right:0;background-repeat:no-repeat;will-change:transform;clip-path:inset(0 0 100% 0)}
+#lock .sl.in{animation:lockIn .72s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes lockIn{to{clip-path:inset(0 0 0 0)}}
+#lock #lockP{position:absolute;inset:0;pointer-events:none}
+#lock .head{position:absolute;inset-inline:0;bottom:8vh;text-align:center;pointer-events:none;mix-blend-mode:difference;opacity:0;animation:lockHead .6s .25s ease forwards}
+@keyframes lockHead{to{opacity:1}}
+#lock .head b{display:block;font-size:clamp(30px,7.4vw,92px);font-weight:800;letter-spacing:.1em;color:#fff;line-height:.94;direction:ltr}
+#lock .head i{display:block;font-style:normal;font-size:clamp(10px,1.3vw,13px);letter-spacing:.38em;color:#fff;opacity:.75;margin-top:12px;text-transform:uppercase}
+#lock .x{position:absolute;top:14px;inset-inline-end:14px;z-index:4;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(6px)}
+#lock .x:hover{background:rgba(255,255,255,.18)}
+.wheelnote{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:20;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;letter-spacing:.06em;display:none;backdrop-filter:blur(12px)}
+.wheelnote.on{display:block}
+@media (max-width:560px){.rvcard{width:210px}}
 </style>
 </head>
 <body>
@@ -231,6 +259,8 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   </div>
   <button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span></button>
   <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
+  <button class="chip" id="lockBtn"><span><span class="k" id="lockK">اقفل</span><span class="v">◧</span></span></button>
+  <button class="chip" id="wheelBtn"><span><span class="k" id="wheelK">الجنط</span><span class="v">◎</span></span></button>
   <button class="chip icon" id="themeBtn" title="Theme"><span id="themeIco">◐</span></button>
   <select class="chip sel" id="langSel" title="Language">
     <option value="ar">العربية</option>
@@ -561,12 +591,18 @@ async function loadModel(entry){
     const mb = new THREE.Box3().setFromObject(n);
     const ms = mb.getSize(new THREE.Vector3());
     const smallPart = Math.max(ms.x, ms.y, ms.z) < Math.max(carSize.x, carSize.z) * 0.42;
-    if(/glass|window|windscreen|_gla|windshield/.test(nm) || mats.some(m=>m.transparent && m.opacity<0.95)){ mats.forEach(m=>glassMats.push(m)); return; }
-    if(/caliper|brake/.test(nm)){ mats.forEach(m=>caliperMats.push(m)); return; }
-    if(smallPart && /rim|alloy|spoke|wheel_?disk/.test(nm)){ rimMeshes.push(n); mats.forEach(m=>rimMats.push(m)); return; }
-    if(/tire|tyre|rubber/.test(nm)){ tyreMeshes.push(n); mats.forEach(m=>tyreMats.push(m)); return; }
-    if(/interior|seat|dash|steer/.test(nm)){ mats.forEach(m=>trimMats.push(m)); return; }
-    mats.forEach(m=>bodyMats.push(m));
+    if(/glass|window|windscreen|_gla|windshield/.test(nm)){ mats.forEach(m=>glassMats.push(m)); return; }
+    /* Judge transparency per material, not per mesh: one see-through decal inside a body
+       mesh used to send the whole shell to the glass tint and make the car invisible. */
+    const glassy = mats.filter(m=>m.transparent && m.opacity<0.95);
+    const solid  = mats.filter(m=>!(m.transparent && m.opacity<0.95));
+    glassy.forEach(m=>glassMats.push(m));
+    if(!solid.length) return;
+    if(/caliper|brake/.test(nm)){ solid.forEach(m=>caliperMats.push(m)); return; }
+    if(smallPart && /rim|alloy|spoke|wheel_?disk/.test(nm)){ rimMeshes.push(n); solid.forEach(m=>rimMats.push(m)); return; }
+    if(/tire|tyre|rubber/.test(nm)){ tyreMeshes.push(n); solid.forEach(m=>tyreMats.push(m)); return; }
+    if(/interior|seat|dash|steer/.test(nm)){ solid.forEach(m=>trimMats.push(m)); return; }
+    solid.forEach(m=>bodyMats.push(m));
   });
   // any big non-glass mesh is a painted panel, whatever it is called
   root.traverse(n=>{
@@ -1245,7 +1281,7 @@ async function boot(){
   applyTheme();
   const res = await fetch('models.json');
   MODELS3D = await res.json();
-  state.model = MODELS3D[0].id;
+  state.model = (MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0]).id;
   applyLang();
   renderRail(); renderSheet(); renderHud();
   try{
@@ -1260,6 +1296,229 @@ boot();
 
 try{ addGarageBtn(); }catch(e){ console.warn(e); }
 window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3D(){return MODELS3D}, buildEnv, camera, scene, renderer, controls};
+
+/* ================= EL GARAGE interactive layer ================= */
+(function(){
+  const ARL = ()=> (document.documentElement.lang||'en').toLowerCase().startsWith('ar');
+
+  /* ---- 1. header hover / tap reveal ---- */
+  const rv = document.createElement('div');
+  rv.className='rv'; rv.id='rvWrap';
+  rv.innerHTML = '<button class="rvbtn" id="rvBtn" aria-label="EL GARAGE">'
+    + '<svg viewBox="0 0 44 18"><path d="M3 13.6h3.6l1.9-3.1h9.2l2.8-3.6h6.4l3.2 3.6h6.1a3 3 0 0 1 3 3v.1h-2.6"/><circle cx="10.6" cy="13.9" r="2.5"/><circle cx="32.4" cy="13.9" r="2.5"/></svg>'
+    + '</button><div class="rvcard"><div class="t">EL GARAGE · الجراج</div><div class="n" id="rvName">—</div><div class="s" id="rvSpec">—</div><div class="ln"></div></div>';
+  const topEl = document.querySelector('.top');
+  const spinEl = document.getElementById('spinBtn');
+  if(topEl && spinEl) topEl.insertBefore(rv, spinEl);
+
+  function syncReveal(){
+    try{
+      const A = window.APP, list = A.MODELS3D || [];
+      const m = list.find(x=>x.id===A.state.model) || list[0]; if(!m) return;
+      document.getElementById('rvName').textContent = m.name || '';
+      const bits = [];
+      if(m.hp) bits.push(Math.round(m.hp)+' hp');
+      if(m.weight) bits.push(Math.round(m.weight)+' kg');
+      if(!bits.length && m.brand) bits.push(m.brand);
+      document.getElementById('rvSpec').textContent = bits.join(' · ');
+    }catch(e){}
+  }
+  syncReveal();
+  rv.addEventListener('pointerenter', syncReveal);
+  rv.querySelector('#rvBtn').addEventListener('click', function(e){
+    e.stopPropagation(); syncReveal(); rv.classList.toggle('open');
+  });
+  document.addEventListener('click', function(){ rv.classList.remove('open'); });
+
+  /* ---- 2. lock mode: sliced image, pointer parallax, particles ---- */
+  let lockEl=null, lockRAF=0, px=0, py=0, tx=0, ty=0, parts=null, pctx=null, lastPt=0;
+  function lockFrame(){
+    try{ renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png'); }
+    catch(e){ return ''; }
+  }
+  function openLock(){
+    if(lockEl) return;
+    const url = lockFrame();
+    const wrap = document.createElement('div'); wrap.id='lock';
+    const N = window.innerWidth < 760 ? 14 : 20;
+    const step = 100/N;
+    for(let i=0;i<N;i++){
+      const d = document.createElement('div');
+      d.className='sl';
+      d.style.top = (i*step)+'vh';
+      d.style.height = step+'vh';
+      d.style.backgroundImage = 'url('+url+')';
+      d.style.backgroundSize = '100vw 100vh';
+      d.style.backgroundPosition = '0 '+(-i*step)+'vh';
+      d.style.animationDelay = (i*24)+'ms';
+      wrap.appendChild(d);
+    }
+    const cv = document.createElement('canvas'); cv.id='lockP'; wrap.appendChild(cv);
+    const head = document.createElement('div'); head.className='head';
+    head.innerHTML = '<b>EL GARAGE</b><i>'+(ARL()?'اسحب بإيدك · حرّك الماوس':'DRAG · MOVE THE MOUSE')+'</i>';
+    wrap.appendChild(head);
+    const xb = document.createElement('button'); xb.className='x'; xb.textContent='✕';
+    xb.addEventListener('click', closeLock); wrap.appendChild(xb);
+    document.body.appendChild(wrap); lockEl = wrap;
+    requestAnimationFrame(()=> wrap.querySelectorAll('.sl').forEach(el=>el.classList.add('in')));
+    const onMove = (e)=>{
+      const w = window.innerWidth, h = window.innerHeight;
+      tx = ((e.clientX/w)-0.5)*2; ty = ((e.clientY/h)-0.5)*2; lastPt = performance.now();
+    };
+    wrap.addEventListener('pointermove', onMove);
+    wrap.addEventListener('touchmove', (e)=>{ if(e.touches[0]) onMove(e.touches[0]); }, {passive:true});
+    document.addEventListener('keydown', onKey);
+    initParts(cv);
+    loopLock();
+  }
+  function initParts(cv){
+    cv.width = window.innerWidth; cv.height = window.innerHeight;
+    pctx = cv.getContext('2d'); parts = [];
+    const n = window.innerWidth < 760 ? 46 : 90;
+    for(let i=0;i<n;i++){
+      parts.push({x:Math.random()*cv.width, y:Math.random()*cv.height,
+        vx:(Math.random()-0.5)*0.5, vy:-0.25-Math.random()*0.6,
+        r:0.7+Math.random()*1.9, a:0.12+Math.random()*0.4});
+    }
+  }
+  function loopLock(){
+    px += (tx-px)*0.09; py += (ty-py)*0.09;
+    if(performance.now()-lastPt > 2200){ tx = Math.sin(performance.now()/2600)*0.42; ty = Math.cos(performance.now()/3400)*0.22; }
+    if(lockEl){
+      const sl = lockEl.querySelectorAll('.sl');
+      for(let i=0;i<sl.length;i++){
+        const f = (i%2 ? -1 : 1) * (0.5 + i*0.055);
+        const sc = 1 + Math.abs(px)*0.018;
+        sl[i].style.transform = 'translate3d('+(px*f*18).toFixed(2)+'px,'+(py*f*5).toFixed(2)+'px,0) scale('+sc.toFixed(4)+')';
+      }
+      if(pctx && parts){
+        const c = pctx.canvas; pctx.clearRect(0,0,c.width,c.height);
+        pctx.fillStyle = '#ff5a36';
+        for(const p of parts){
+          p.x += p.vx + px*0.6; p.y += p.vy - Math.abs(py)*0.3;
+          if(p.y < -6){ p.y = c.height+6; p.x = Math.random()*c.width; }
+          if(p.x < -6) p.x = c.width+6; if(p.x > c.width+6) p.x = -6;
+          pctx.globalAlpha = p.a; pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,6.283); pctx.fill();
+        }
+        pctx.globalAlpha = 1;
+      }
+    }
+    lockRAF = requestAnimationFrame(loopLock);
+  }
+  function onKey(e){ if(e.key==='Escape') closeLock(); }
+  function closeLock(){
+    if(!lockEl) return;
+    cancelAnimationFrame(lockRAF); lockRAF = 0;
+    document.removeEventListener('keydown', onKey);
+    lockEl.remove(); lockEl = null; parts = null; pctx = null; px = py = tx = ty = 0;
+  }
+
+  /* ---- 3. wheel studio: procedural rim, drag to spin, real reflections ---- */
+  let wheelGrp=null, wheelOn=false, camSaved=null, tgtSaved=null, wRAF=0, wvx=0.02, wvy=0, dragW=null, noteEl=null;
+  function buildWheel(){
+    const g = new THREE.Group();
+    const rubber = new THREE.MeshStandardMaterial({color:0x101318, roughness:0.95, metalness:0.02});
+    const chrome = new THREE.MeshStandardMaterial({color:0xdfe4ea, roughness:0.14, metalness:1.0, envMapIntensity:1.6});
+    const dark   = new THREE.MeshStandardMaterial({color:0x2b3038, roughness:0.42, metalness:0.9, envMapIntensity:1.15});
+    const red    = new THREE.MeshStandardMaterial({color:0xd8402a, roughness:0.34, metalness:0.45, envMapIntensity:1.0});
+    const tyre = new THREE.Mesh(new THREE.TorusGeometry(0.78,0.21,30,120), rubber);
+    tyre.scale.z = 0.86;
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.44,72,1,true), dark);
+    barrel.rotation.x = Math.PI/2;
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.7,0.045,20,120), chrome);
+    lip.position.z = 0.21;
+    const lip2 = lip.clone(); lip2.position.z = -0.21;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.17,0.16,40), chrome);
+    hub.rotation.x = Math.PI/2; hub.position.z = 0.19;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.56,0.56,0.05,72), dark);
+    disc.rotation.x = Math.PI/2; disc.position.z = -0.02;
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.3,0.14), red);
+    cal.position.set(0.3,0.3,0.02);
+    g.add(tyre,barrel,lip,lip2,hub,disc,cal);
+    for(let i=0;i<5;i++){
+      const a = i*Math.PI*2/5;
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.115,0.62,0.085), chrome);
+      sp.position.set(Math.cos(a)*0.33, Math.sin(a)*0.33, 0.2);
+      sp.rotation.z = a - Math.PI/2;
+      g.add(sp);
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.09,12), dark);
+      nut.rotation.x = Math.PI/2;
+      nut.position.set(Math.cos(a)*0.1, Math.sin(a)*0.1, 0.25);
+      g.add(nut);
+    }
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
+    return g;
+  }
+  function enterWheel(){
+    if(!wheelGrp){ wheelGrp = buildWheel(); scene.add(wheelGrp); }
+    camSaved = camera.position.clone(); tgtSaved = controls.target.clone();
+    if(current && current.root) current.root.visible = false;
+    wheelGrp.visible = true; wheelGrp.rotation.set(0.16,-0.42,0);
+    wheelGrp.scale.setScalar(1);
+    camera.position.set(0.15,0.35,3.1); controls.target.set(0,0,0);
+    camera.lookAt(0,0,0); controls.enabled = false;
+    wheelOn = true; wvx = 0.02; wvy = 0;
+    if(!noteEl){ noteEl = document.createElement('div'); noteEl.className='wheelnote'; document.body.appendChild(noteEl); }
+    noteEl.textContent = ARL() ? 'اسحب الجنط يلف · اضغط تاني للرجوع للعربية' : 'Drag the wheel to spin · tap again to go back';
+    noteEl.classList.add('on');
+    const el = renderer.domElement;
+    el.style.cursor = 'grab';
+    dragW = {x:0,y:0,on:false};
+    el.addEventListener('pointerdown', wDown);
+    el.addEventListener('pointermove', wMove);
+    el.addEventListener('pointerup', wUp);
+    el.addEventListener('pointercancel', wUp);
+    wLoop();
+  }
+  function wDown(e){ if(!dragW) return; dragW.on = true; dragW.x = e.clientX; dragW.y = e.clientY; renderer.domElement.style.cursor='grabbing'; }
+  function wMove(e){
+    if(!dragW || !dragW.on || !wheelGrp) return;
+    const dx = e.clientX - dragW.x, dy = e.clientY - dragW.y;
+    dragW.x = e.clientX; dragW.y = e.clientY;
+    wheelGrp.rotation.y += dx*0.011; wheelGrp.rotation.x += dy*0.008;
+    wvx = dx*0.0016; wvy = dy*0.0009;
+  }
+  function wUp(){ if(dragW) dragW.on = false; if(renderer.domElement) renderer.domElement.style.cursor='grab'; }
+  function wLoop(){
+    if(!wheelOn) return;
+    if(wheelGrp && (!dragW || !dragW.on)){
+      wvx *= 0.985; wvy *= 0.985;
+      wheelGrp.rotation.y += wvx + 0.0035;
+      wheelGrp.rotation.x += wvy;
+    }
+    wRAF = requestAnimationFrame(wLoop);
+  }
+  function exitWheel(){
+    wheelOn = false; cancelAnimationFrame(wRAF); wRAF = 0;
+    const el = renderer.domElement;
+    el.removeEventListener('pointerdown', wDown); el.removeEventListener('pointermove', wMove);
+    el.removeEventListener('pointerup', wUp); el.removeEventListener('pointercancel', wUp);
+    el.style.cursor = '';
+    if(wheelGrp) wheelGrp.visible = false;
+    if(current && current.root) current.root.visible = true;
+    if(camSaved) camera.position.copy(camSaved);
+    if(tgtSaved) controls.target.copy(tgtSaved);
+    controls.enabled = true; camera.lookAt(controls.target);
+    if(noteEl) noteEl.classList.remove('on');
+    dragW = null;
+  }
+  function toggleWheel(){ if(wheelOn) exitWheel(); else enterWheel(); }
+
+  const lockBtn = document.getElementById('lockBtn');
+  const wheelBtn = document.getElementById('wheelBtn');
+  if(lockBtn) lockBtn.addEventListener('click', openLock);
+  if(wheelBtn) wheelBtn.addEventListener('click', toggleWheel);
+
+  function labels(){
+    const ar = ARL();
+    const lk = document.getElementById('lockK'), wk = document.getElementById('wheelK');
+    if(lk) lk.textContent = ar ? 'اقفل' : 'Lock';
+    if(wk) wk.textContent = ar ? 'الجنط' : 'Wheel';
+    if(noteEl) noteEl.textContent = ar ? 'اسحب الجنط يلف · اضغط تاني للرجوع للعربية' : 'Drag the wheel to spin · tap again to go back';
+  }
+  labels();
+  new MutationObserver(labels).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+})();
 </script>
 </body>
 </html>
