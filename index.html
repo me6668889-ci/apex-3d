@@ -46,7 +46,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 /* model rail */
 .rail{position:fixed;left:14px;top:76px;bottom:150px;width:236px;display:flex;flex-direction:column;gap:7px;overflow:auto;z-index:15;padding-right:4px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.brandrow{direction:ltr;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 6px 3px;font-weight:700}
+.brandrow{color:#cdd6e2!important;direction:ltr;display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding:10px 6px 3px;font-weight:700}
 .brandrow span{font-family:var(--mono);letter-spacing:0;color:var(--dim)}
 body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:none}
 .mcard{font-family:inherit;display:flex;align-items:center;gap:10px;padding:9px 11px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);cursor:pointer;text-align:left;color:var(--txt);transition:.18s;flex:none}
@@ -55,7 +55,7 @@ body.moto #dock button[data-cat="aero"],body.moto .hs[data-hs="aero"]{display:no
 .mcard .ic{width:26px;height:26px;border-radius:8px;background:var(--hover);display:grid;place-items:center;color:var(--muted);flex:none}
 .mcard.on .ic{color:var(--accent)}
 .mcard>span:last-child{min-width:0;overflow:hidden}
-#rail .mcard .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:11.5px;line-height:1.3;color:var(--txt);font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate}
+#rail .mcard .nm{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;white-space:normal!important;font-size:11px;line-height:1.28;color:var(--txt);font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate}
 #rail .mcard .kd{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:isolate}
 
 html[dir="rtl"] .top{padding-left:18px;padding-right:26px}
@@ -190,7 +190,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .chip.sel{padding:7px 8px;font-size:11px}
   .rail{top:64px;bottom:auto;left:10px;right:10px;width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:flex-start;gap:8px;padding:2px 0}
   html[dir="rtl"] .rail{bottom:auto;left:10px;right:10px;top:64px;width:auto}
-  .brandrow{display:none}
+  .brandrow{color:#cdd6e2!important;display:none}
   .mcard{overflow:hidden;max-width:calc(100vw - 44px)}
   .mcard{flex:0 0 auto}
   .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
@@ -629,7 +629,7 @@ function buildEnv(kind){
     disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
 
     // painted bay lines
-    const bayMat = new THREE.MeshStandardMaterial({color:0xd8a13a, roughness:.8, metalness:.05});
+    const bayMat = new THREE.MeshStandardMaterial({color:0x8f6f2c, roughness:.92, metalness:.02, transparent:true, opacity:.55});
     [-2.6, 2.6].forEach(x=>{
       const l = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 6.4), bayMat);
       l.rotation.x = -Math.PI/2; l.position.set(x, 0.012, 0.2); add(l);
@@ -647,19 +647,48 @@ function buildEnv(kind){
     skirt.position.set(0,0.25,-8.94); add(skirt);
 
     // pegboard + tools on the back wall
-    const peg = new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.4), new THREE.MeshStandardMaterial({color:0x24282d, roughness:.95}));
+    const peg = new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.4), new THREE.MeshStandardMaterial({color:0x6a5c4a, roughness:.86, metalness:.04}));
     peg.position.set(-3.4,2.55,-8.2); add(peg);
-    const pegFrame = new THREE.Mesh(new THREE.BoxGeometry(6.7,2.7,0.07), new THREE.MeshStandardMaterial({color:0x14171a, roughness:.8, metalness:.3}));
-    pegFrame.position.set(-3.4,2.55,-8.24); add(pegFrame);
-    const toolMat = new THREE.MeshStandardMaterial({color:0x9aa2ab, roughness:.42, metalness:.75});
-    for(let i=0;i<7;i++){
-      const w = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42+Math.random()*0.3, 0.04), toolMat);
-      w.position.set(-6.0 + i*0.72, 2.7, -8.16); add(w);
-    }
+    const pegFrame = new THREE.Mesh(new THREE.BoxGeometry(6.8,2.8,0.09), new THREE.MeshStandardMaterial({color:0x3a3128, roughness:.75, metalness:.25}));
+    pegFrame.position.set(-3.4,2.55,-8.26); add(pegFrame);
+    // pegboard lighting so the tools read warm and lit
+    const pgl = new THREE.PointLight(0xffc98c, 16, 7, 2); pgl.position.set(-3.4,3.4,-6.4); add(pgl);
+
+    const steel = new THREE.MeshStandardMaterial({color:0xc3cad2, roughness:.28, metalness:.9});
+    const darkSteel = new THREE.MeshStandardMaterial({color:0x6b727a, roughness:.4, metalness:.8});
+    const handleMat = new THREE.MeshStandardMaterial({color:0x1f2429, roughness:.6, metalness:.2});
+    const gripMat = new THREE.MeshStandardMaterial({color:0xc2402c, roughness:.7, metalness:.1});
+
+    // combination wrenches, graduated sizes
     for(let i=0;i<5;i++){
-      const h = new THREE.Mesh(new THREE.TorusGeometry(0.13,0.028,8,16,Math.PI), toolMat);
-      h.position.set(-5.85 + i*0.9, 2.12, -8.16); h.rotation.z = Math.PI; add(h);
+      const L = 0.62 - i*0.06;
+      const wr = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.075, L, 0.028), steel); wr.add(shaft);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075,0.026,8,18), steel); ring.position.y = L/2; wr.add(ring);
+      const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.075,0.026,8,18,Math.PI*1.25), steel); jaw.position.y = -L/2; jaw.rotation.z = Math.PI*0.75; wr.add(jaw);
+      wr.position.set(-6.0 + i*0.42, 3.05, -8.14); wr.rotation.z = 0.02*(i-2); add(wr);
     }
+    // socket rail
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.5,0.05,0.03), darkSteel); rail.position.set(-2.55,3.15,-8.14); add(rail);
+    for(let i=0;i<8;i++){
+      const so = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.1,14), steel);
+      so.rotation.x = Math.PI/2; so.position.set(-3.2 + i*0.185, 3.02, -8.12); add(so);
+    }
+    // screwdrivers on a holder
+    for(let i=0;i<4;i++){
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.34,8), steel);
+      sh.position.set(-1.75 + i*0.14, 2.85, -8.12); add(sh);
+      const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.2,12), i%2?gripMat:handleMat);
+      gr.position.set(-1.75 + i*0.14, 3.1, -8.12); add(gr);
+    }
+    // hammer
+    const hh = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.035,0.6,10), new THREE.MeshStandardMaterial({color:0x8a6a45, roughness:.85}));
+    hh.position.set(-0.95,2.95,-8.12); add(hh);
+    const hhead = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.11,0.11), darkSteel);
+    hhead.position.set(-0.95,3.26,-8.12); add(hhead);
+    // pliers
+    const pl1 = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.42,0.025), darkSteel); pl1.position.set(-0.45,2.95,-8.12); pl1.rotation.z = 0.13; add(pl1);
+    const pl2 = pl1.clone(); pl2.rotation.z = -0.13; pl2.position.x = -0.38; add(pl2);
 
     // workbench under the pegboard
     const benchTop = new THREE.Mesh(new THREE.BoxGeometry(6.6,0.14,1.1), new THREE.MeshStandardMaterial({color:0x6b5a44, roughness:.85}));
@@ -683,7 +712,7 @@ function buildEnv(kind){
       const hd = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.03,0.03), new THREE.MeshStandardMaterial({color:0xcfd6de, roughness:.3, metalness:.85}));
       hd.position.set(0, 0.24+i*0.3, 0.4); chest.add(hd);
     }
-    chest.position.set(4.2,0,-7.4); add(chest);
+    chest.position.set(-6.9,0,-5.6); add(chest);
 
     // tyre stack
     const tyreMat = new THREE.MeshStandardMaterial({color:0x14161a, roughness:.95});
@@ -701,15 +730,15 @@ function buildEnv(kind){
       shade.position.set(x,4.72,0.6); add(shade);
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14,16,16), new THREE.MeshBasicMaterial({color:0xffe6bd}));
       bulb.position.set(x,4.56,0.6); add(bulb);
-      const pl = new THREE.PointLight(0xffcf96, 36, 17, 2); pl.position.set(x,4.45,0.6); add(pl);
+      const pl = new THREE.PointLight(0xffc07a, 52, 16, 2); pl.position.set(x,4.35,0.6); add(pl);
     });
 
     // warm key with shadows + cool bounce
-    const kd = new THREE.DirectionalLight(0xffe3c2, 1.9); kd.position.set(3.5,7.5,4.5); kd.castShadow = true;
+    const kd = new THREE.DirectionalLight(0xffdcb4, 2.7); kd.position.set(3.5,7.5,4.5); kd.castShadow = true;
     kd.shadow.mapSize.set(2048,2048); kd.shadow.camera.left=-11; kd.shadow.camera.right=11; kd.shadow.camera.top=11; kd.shadow.camera.bottom=-11; kd.shadow.bias=-0.0006;
     add(kd);
-    const fill2 = new THREE.DirectionalLight(0x9fb6d6, 0.55); fill2.position.set(-7,3.4,3.5); add(fill2);
-    scene.environmentIntensity = 0.32;
+    const fill2 = new THREE.DirectionalLight(0x8fb0d8, 0.42); fill2.position.set(-7,3.4,3.5); add(fill2);
+    scene.environmentIntensity = 0.18;
   }
 
   if(kind==='night'){
