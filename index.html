@@ -581,7 +581,7 @@ async function loadModel(entry){
     for(let i=0;i<nTip;i++){
       const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * fsize.z*0.125;
       const y = fbox.min.y + fsize.y*0.245;      // level with the car's own outlets
-      const len = fsize.x*0.10, out = fsize.x*0.045;
+      const len = fsize.x*0.060, out = fsize.x*0.016;
       const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r*0.96, len, 20), tipMat);
       t.rotation.z = Math.PI/2;
       t.position.set(tailX + len*0.5 - out, y, z);
