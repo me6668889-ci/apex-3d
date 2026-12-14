@@ -638,7 +638,7 @@ function buildEnv(kind){
     // walls + ceiling
     const blockTex = (()=>{
       const c=document.createElement('canvas'); c.width=256; c.height=256; const g=c.getContext('2d');
-      g.fillStyle='#4d545e'; g.fillRect(0,0,256,256);
+      g.fillStyle='#454b54'; g.fillRect(0,0,256,256);
       const grd=g.createLinearGradient(0,0,0,256); grd.addColorStop(0,'rgba(10,12,16,.35)'); grd.addColorStop(0.55,'rgba(10,12,16,0)'); grd.addColorStop(1,'rgba(10,12,16,.22)');
       g.fillStyle=grd; g.fillRect(0,0,256,256);
       for(let i=0;i<1400;i++){ g.fillStyle='rgba(28,32,38,'+(0.03+Math.random()*0.06).toFixed(3)+')'; g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*4,2+Math.random()*4); }
@@ -647,12 +647,26 @@ function buildEnv(kind){
         const off=(r%2)?0:32; for(let x=off;x<256;x+=64){ g.beginPath(); g.moveTo(x+0.5,y); g.lineTo(x+0.5,y+32); g.stroke(); } }
       const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(7,2.6); return t;
     })();
-    const wallMat = new THREE.MeshStandardMaterial({color:0xffffff, map:blockTex, roughness:.96, metalness:.02});
+    const wallMat = new THREE.MeshStandardMaterial({color:0xe8ebef, map:blockTex, roughness:.96, metalness:.02});
     const back = new THREE.Mesh(new THREE.PlaneGeometry(40,13), wallMat); back.position.set(0,6.5,-9); back.receiveShadow = true; add(back);
     // wall wash: keeps the back wall reading as a lit surface instead of a void
-    const wash = new THREE.PointLight(0xb9cde6, 17, 18, 2); wash.position.set(-2.6,4.2,-6.4); add(wash);
-    const left = new THREE.Mesh(new THREE.PlaneGeometry(26,13), new THREE.MeshStandardMaterial({color:0x30343a, roughness:.95}));
-    left.position.set(-13,6.5,-2); left.rotation.y = Math.PI/2; left.receiveShadow = true; add(left);
+    const wash = new THREE.PointLight(0xb9cde6, 12, 18, 2); wash.position.set(-2.6,4.2,-6.4); add(wash);
+    const washL = new THREE.PointLight(0xa9bdd6, 9, 16, 2); washL.position.set(-6.6,4.6,-3.4); add(washL);
+    const leftTex = blockTex.clone(); leftTex.needsUpdate = true; leftTex.repeat.set(5,2.6);
+    const leftMat = new THREE.MeshStandardMaterial({color:0xdfe3e8, map:leftTex, roughness:.96, metalness:.02});
+    const left = new THREE.Mesh(new THREE.PlaneGeometry(26,13), leftMat);
+    left.position.set(-8.4,6.5,-2); left.rotation.y = Math.PI/2; left.receiveShadow = true; add(left);
+    // corner post where the two walls meet, so the room reads as closed
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.34,13,0.34), new THREE.MeshStandardMaterial({color:0x2f353c, roughness:.9}));
+    post.position.set(-8.4,6.5,-8.9); add(post);
+    // warm hanging lamp on the left bay so that side is not a black void
+    const lampCord = new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1.6,6), new THREE.MeshStandardMaterial({color:0x1b1f24, roughness:.8}));
+    lampCord.position.set(-6.2,7.6,-5.2); add(lampCord);
+    const leftShade = new THREE.Mesh(new THREE.ConeGeometry(0.62,0.5,20,1,true), new THREE.MeshStandardMaterial({color:0x23282e, roughness:.45, metalness:.55, side:THREE.DoubleSide}));
+    leftShade.position.set(-6.2,6.65,-5.2); add(leftShade);
+    const leftBulb = new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10), new THREE.MeshBasicMaterial({color:0xfff2d8}));
+    leftBulb.position.set(-6.2,6.55,-5.2); add(leftBulb);
+    const leftLamp = new THREE.PointLight(0xffcf9a, 26, 12, 2); leftLamp.position.set(-6.2,6.4,-5.2); add(leftLamp);
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(40,26), new THREE.MeshStandardMaterial({color:0x1a1d21, roughness:1}));
     ceil.rotation.x = Math.PI/2; ceil.position.set(0,8.4,-2); add(ceil);
     // skirting
