@@ -866,6 +866,19 @@ async function loadModel(entry){
   const root = gltf.scene.clone(true);
   root.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.receiveShadow = true; if(n.material) n.material = n.material.clone(); } });
 
+  // some downloads ship a studio floor or shadow catcher: strip flat slabs that are
+  // far wider than they are tall, they wreck both the scale and the mount maths
+  {
+    const list=[]; root.traverse(n=>{ if(n.isMesh && n.visible){ const b=new THREE.Box3().setFromObject(n);
+      if(isFinite(b.min.x)) list.push({n, s:b.getSize(new THREE.Vector3())}); } });
+    if(list.length>3){
+      const dims=list.map(o=>Math.max(o.s.x,o.s.z)).sort((a,b)=>a-b);
+      const med=dims[Math.floor(dims.length/2)];
+      list.forEach(o=>{ const big=Math.max(o.s.x,o.s.z);
+        if(big > med*1.6 && o.s.y < big*0.03){ o.junk=true; } });
+      list.filter(o=>o.junk).forEach(o=>{ if(o.n.parent) o.n.parent.remove(o.n); });
+    }
+  }
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = new THREE.Box3().setFromObject(root);
   let size = box.getSize(new THREE.Vector3());
@@ -979,6 +992,16 @@ async function loadModel(entry){
     return best;
   };
   const midZw = carC.z;
+  // Which end of the body is the boot? On nearly every car the nose sits lower at
+  // the very tip than the tail does, so the higher tip is the rear. This keeps aero
+  // on the right end even when the glTF was authored facing +x.
+  const rearSign = (()=>{
+    const a = surfaceYw(wbox.min.x + wsize.x*0.03, midZw);
+    const b = surfaceYw(wbox.max.x - wsize.x*0.03, midZw);
+    if(!isFinite(a) || !isFinite(b)) return -1;
+    if(Math.abs(a - b) < wsize.y*0.045) return -1;   // too close to call: keep the min.x convention
+    return a > b ? -1 : 1;                            // -1 = rear at min.x, +1 = rear at max.x
+  })();
 
   const wing = new THREE.Group();
   {
@@ -1101,7 +1124,7 @@ async function loadModel(entry){
       loadAeroPart(spec.file).then(gltf=>{
         const root = gltf.scene.clone(true);
         const wrap = new THREE.Group(); wrap.add(root);
-        root.rotation.y = spec.rotY || 0;
+        root.rotation.y = (spec.rotY || 0) + (rearSign > 0 ? Math.PI : 0);
         let bb = new THREE.Box3().setFromObject(wrap);
         let sz = bb.getSize(new THREE.Vector3());
         const mountW = (anchor && anchor.width) ? anchor.width : deckW;
@@ -1143,10 +1166,11 @@ async function loadModel(entry){
         });
       });
       const roofCap = wbox.min.y + wsize.y*0.68;
-      let x = wbox.min.x + wsize.x*0.09;
+      const rearEdgeX = rearSign < 0 ? wbox.min.x : wbox.max.x;
+      let x = rearEdgeX - rearSign*wsize.x*0.09;
       let y = surfaceYw(x, midZw);
       for(let k=0;k<4 && (!isFinite(y) || y > roofCap); k++){
-        x -= wsize.x*0.045;
+        x -= rearSign*wsize.x*0.045;
         y = surfaceYw(x, midZw);
       }
       if(!isFinite(y) || y > roofCap) y = wbox.min.y + wsize.y*0.60;
@@ -1221,7 +1245,7 @@ async function loadModel(entry){
     if(window.__WINGDBG) console.log('STOCKWING', stockWing.length, stockWing.map(n=>{const b=new THREE.Box3().setFromObject(n);const s2=b.getSize(new THREE.Vector3());return s2.x.toFixed(2)+'x'+s2.y.toFixed(2)+'x'+s2.z.toFixed(2);}).join(' | '));
   }
 
-  current = { root, baseY: root.rotation.y, parts, wing, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { rearSign, root, baseY: root.rotation.y, parts, wing, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
