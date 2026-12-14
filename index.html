@@ -1298,14 +1298,48 @@ async function loadModel(entry){
          along x, and their geometry is not centred on the group origin. Everything here is
          measured in the parts group's frame (car-space, centred on the car). */
       const kitOn = (currentAnchor && currentAnchor.kit) || {};
-      const boxInParts = (obj)=>{
-        obj.updateMatrixWorld(true); root.updateMatrixWorld(true);
-        const b = new THREE.Box3().setFromObject(obj);
-        const mn = new THREE.Vector3(1e9,1e9,1e9), mx = new THREE.Vector3(-1e9,-1e9,-1e9), v = new THREE.Vector3();
-        for(let i=0;i<8;i++){
-          v.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z);
-          root.worldToLocal(v); mn.min(v); mx.max(v);
+      /* The car's own frame. A model can sit at an angle inside its own file (the E30 does),
+         so its axis-aligned box lies about the length and the width. Sample the body, sweep the
+         yaw and keep the angle whose horizontal box is tightest; that angle is the car's frame. */
+      let _fr = null;
+      const carFrame = ()=>{
+        if(_fr) return _fr;
+        root.updateMatrixWorld(true);
+        const pts = [], v = new THREE.Vector3();
+        root.traverse(o=>{ if(o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position && !o.userData.noPaint){
+          const pa = o.geometry.attributes.position, step = Math.max(1, Math.floor(pa.count/200));
+          for(let i=0;i<pa.count;i+=step){ v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld); root.worldToLocal(v); pts.push([v.x, v.y, v.z]); }
+        }});
+        let fr = null;
+        for(let deg=0; deg<180; deg+=3){
+          const a = deg*Math.PI/180, ca = Math.cos(a), sa = Math.sin(a);
+          let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9,mny=1e9,mxy=-1e9;
+          for(const q of pts){
+            const x = q[0]*ca + q[2]*sa, z = -q[0]*sa + q[2]*ca;
+            if(x<mnx)mnx=x; if(x>mxx)mxx=x; if(z<mnz)mnz=z; if(z>mxz)mxz=z;
+            if(q[1]<mny)mny=q[1]; if(q[1]>mxy)mxy=q[1];
+          }
+          const area = (mxx-mnx)*(mxz-mnz);
+          if(!fr || area < fr.area) fr = {area, a, ca, sa, mnx, mxx, mnz, mxz, mny, mxy};
         }
+        if(window.__KITDBG) console.log('car frame yaw', (fr.a*180/Math.PI).toFixed(0), 'len', Math.max(fr.mxx-fr.mnx, fr.mxz-fr.mnz).toFixed(2), 'wid', Math.min(fr.mxx-fr.mnx, fr.mxz-fr.mnz).toFixed(2));
+        _fr = fr; return fr;
+      };
+      // box of an object measured inside the car's frame: [x, y, z] with x/z in frame axes
+      const boxInCar = (obj)=>{
+        const fr = carFrame();
+        obj.updateMatrixWorld(true);
+        const mn = [1e9,1e9,1e9], mx = [-1e9,-1e9,-1e9], v = new THREE.Vector3();
+        obj.traverse(o=>{ if(o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.position){
+          const pa = o.geometry.attributes.position, step = Math.max(1, Math.floor(pa.count/220));
+          for(let i=0;i<pa.count;i+=step){
+            v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld); root.worldToLocal(v);
+            const x = v.x*fr.ca + v.z*fr.sa, z = -v.x*fr.sa + v.z*fr.ca;
+            if(x<mn[0])mn[0]=x; if(x>mx[0])mx[0]=x;
+            if(v.y<mn[1])mn[1]=v.y; if(v.y>mx[1])mx[1]=v.y;
+            if(z<mn[2])mn[2]=z; if(z>mx[2])mx[2]=z;
+          }
+        }});
         return {mn, mx};
       };
       const fitKit = (file, variant, key, grow, off)=>{
@@ -1322,40 +1356,43 @@ async function loadModel(entry){
           if(off) r2.position.set(off[0]||0, off[1]||0, off[2]||0);   // nudge out of the host bumper, donor-frame metres
           wrap.add(r2);
           const gk = grow || 1;
-          const cb = boxInParts(root);                       // this car's box, car-space
-          const csz = new THREE.Vector3().subVectors(cb.mx, cb.mn);
-          const lenAxis = (csz.x >= csz.z) ? 'x' : 'z';
-          const widAxis = (lenAxis === 'x') ? 'z' : 'x';
           const flip = !!(currentAnchor && currentAnchor.kitFlip);
-          const sH = (csz.y/1.40)*gk;
+          const fr = carFrame();
+          const cb = {mn:[fr.mnx, fr.mny, fr.mnz], mx:[fr.mxx, fr.mxy, fr.mxz]};
+          const csz = [cb.mx[0]-cb.mn[0], cb.mx[1]-cb.mn[1], cb.mx[2]-cb.mn[2]];
+          const lenIdx = (csz[0] >= csz[2]) ? 0 : 2;      // 0 = frame x, 2 = frame z
+          const widIdx = (lenIdx === 0) ? 2 : 0;
+          const sH = (csz[1]/1.40)*gk;
           // donor frame: 4.58 long (z), 2.04 wide (x), 1.40 tall
-          wrap.scale.set((csz[widAxis]/2.04)*gk, sH, (csz[lenAxis]/4.58)*gk);
-          // part-local +z is the car's nose, part-local +x its right flank
-          if(lenAxis === 'x') wrap.rotation.y = flip ? -Math.PI/2 : Math.PI/2;
-          else wrap.rotation.y = flip ? Math.PI : 0;
+          wrap.scale.set((csz[widIdx]/2.04)*gk, sH, (csz[lenIdx]/4.58)*gk);
+          // part-local +z is the nose: put it on the car's length axis inside the car's frame
+          const partRot = (lenIdx === 0) ? (flip ? -Math.PI/2 : Math.PI/2) : (flip ? Math.PI : 0);
+          wrap.rotation.y = fr.a + partRot;
           holder.add(wrap);
           holder.position.set(0,0,0);
-          const wb = boxInParts(wrap);
-          const d = new THREE.Vector3();
-          const carMidW = (cb.mn[widAxis] + cb.mx[widAxis]) / 2;
-          const carMidL = (cb.mn[lenAxis] + cb.mx[lenAxis]) / 2;
+          const wb = boxInCar(wrap);
+          const d = [0,0,0];
+          const carMidW = (cb.mn[widIdx] + cb.mx[widIdx]) / 2;
+          const carMidL = (cb.mn[lenIdx] + cb.mx[lenIdx]) / 2;
           if(key === 'skirts'){
             // skirt_l / skirt_r are told apart by the donor-frame nudge they were called with
-            const ax = new THREE.Vector3(1,0,0).applyEuler(wrap.rotation);
-            const side = (((off && off[0] < 0) ? -1 : 1) * ((ax[widAxis] >= 0) ? 1 : -1));
-            d[widAxis] = (side > 0 ? cb.mx[widAxis] - wb.mx[widAxis] : cb.mn[widAxis] - wb.mn[widAxis]);
-            d[lenAxis] = carMidL - (wb.mn[lenAxis]+wb.mx[lenAxis])/2;
+            const dx = Math.cos(wrap.rotation.y), dz = -Math.sin(wrap.rotation.y);   // donor +x in car-local
+            const wComp = (widIdx === 0) ? (dx*fr.ca + dz*fr.sa) : (-dx*fr.sa + dz*fr.ca);
+            const side = (((off && off[0] < 0) ? -1 : 1) * (wComp >= 0 ? 1 : -1));
+            // the widest point of a car is its wheels and the sill sits inboard of them
+            d[widIdx] = (side > 0 ? cb.mx[widIdx] - wb.mx[widIdx] : cb.mn[widIdx] - wb.mn[widIdx]) - side*0.045;
+            d[lenIdx] = carMidL - (wb.mn[lenIdx]+wb.mx[lenIdx])/2;
           } else {
-            const front = (key !== 'diffuser');              // splitter on the nose, diffuser on the tail
-            const atMax = front ? !flip : flip;              // which end of the length axis
-            d[lenAxis] = (atMax ? cb.mx[lenAxis] - wb.mx[lenAxis] : cb.mn[lenAxis] - wb.mn[lenAxis]);
-            d[widAxis] = carMidW - (wb.mn[widAxis]+wb.mx[widAxis])/2;
+            const front = (key !== 'diffuser');             // splitter on the nose, diffuser on the tail
+            const atMax = front ? !flip : flip;             // which end of the length axis
+            d[lenIdx] = (atMax ? cb.mx[lenIdx] - wb.mx[lenIdx] : cb.mn[lenIdx] - wb.mn[lenIdx]);
+            d[widIdx] = carMidW - (wb.mn[widIdx]+wb.mx[widIdx])/2;
           }
-          d.y = (cb.mn.y + (key === 'skirts' ? 0.22 : 0.15)*sH) - wb.mn.y;   // keep the donor's ground clearance, skirts hug the sill
-          holder.position.add(d);
-          holder.position.x += off2[0]||0; holder.position.y += off2[1]||0; holder.position.z += off2[2]||0;
+          d[1] = (cb.mn[1] + (key === 'skirts' ? 0.32 : 0.15)*sH) - wb.mn[1];
+          // back from the car's frame into the root's local space
+          holder.position.set(d[0]*fr.ca - d[2]*fr.sa + (off2[0]||0), d[1] + (off2[1]||0), d[0]*fr.sa + d[2]*fr.ca + (off2[2]||0));
           parts.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
-          if(window.__KITDBG) console.log('kit place', key, 'lenAxis', lenAxis, 'carLen', csz[lenAxis].toFixed(2), 'carWid', csz[widAxis].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
+          if(window.__KITDBG) console.log('kit place', key, 'lenIdx', lenIdx, 'carLen', csz[lenIdx].toFixed(2), 'carWid', csz[widIdx].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
           if(!window.__KITNOCONF) conformKit(r2, key);
           applyBuild();
           if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });

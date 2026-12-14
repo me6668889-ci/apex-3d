@@ -5,13 +5,19 @@
   "y": 0.83,
   "z": 0.0,
   "width": 1.45,
-  "label": "Nissan Skyline R34 GT-R"
+  "label": "Nissan Skyline R34 GT-R",
+  "kitOn": true
  },
  "ac3c7013434e403e8faff87948caf422": {
   "x": -1.788,
   "y": 0.879,
   "z": 0.0,
   "width": 1.395,
-  "label": "BMW M3 E30"
+  "label": "BMW M3 E30",
+  "kit": {
+   "splitter": 0,
+   "skirts": 0,
+   "diffuser": 0
+  }
  }
 }
