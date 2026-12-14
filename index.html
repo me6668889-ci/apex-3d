@@ -492,72 +492,106 @@ async function loadModel(entry){
   frame.rotation.y = -root.rotation.y;
   mount.add(frame);
 
-  // deck height as a fraction of the car's own height above its floor
-  const midZ = (box.min.z + box.max.z)/2 - off.z;
-  const topY = box.max.y - off.y;
-  const floorY = -off.y;
-  const rearX = box.min.x - off.x + size.x*0.055;
+  // --- everything below is authored in frame-local space ---
+  // the frame cancels the model's own rotation, so frame-local axes are world axes and a part
+  // placed at a frame-local point lands exactly there on the car. Heights come from raycasts
+  // against the car itself, not from guessed fractions.
   root.updateMatrixWorld(true);
+  const wbox = new THREE.Box3().setFromObject(root);
+  const fbox = new THREE.Box3();
+  for(const px of [wbox.min.x, wbox.max.x])
+    for(const py of [wbox.min.y, wbox.max.y])
+      for(const pz of [wbox.min.z, wbox.max.z])
+        fbox.expandByPoint(frame.worldToLocal(new THREE.Vector3(px, py, pz)));
+  const fsize = fbox.getSize(new THREE.Vector3());
+  const midZ = (fbox.min.z + fbox.max.z) / 2;
   const fw = new THREE.Vector3(); frame.getWorldPosition(fw);
-  const deckY = size.y*0.66 - fw.y;   // deck height in frame coords
-  const tipY2 = size.y*0.22 - fw.y;
+  const ray = new THREE.Raycaster();
+  const partMeshes = []; root.traverse(n=>{ if(n.isMesh) partMeshes.push(n); });
+  const surfaceY = (x, z) => {
+    ray.set(new THREE.Vector3(x + fw.x, fbox.max.y + fw.y + fsize.y, z + fw.z), new THREE.Vector3(0,-1,0));
+    const hit = ray.intersectObjects(partMeshes, false)[0];
+    return hit ? hit.point.y - fw.y : fbox.min.y + fsize.y*0.62;
+  };
+  const tailEdgeY = (z) => {
+    for(let k=0;k<26;k++){
+      const y = fbox.min.y + fsize.y*(0.06 + k*0.012);
+      ray.set(new THREE.Vector3(fbox.min.x - fsize.x*0.30 + fw.x, y + fw.y, z + fw.z), new THREE.Vector3(1,0,0));
+      if(ray.intersectObjects(partMeshes, false).length) return y;
+    }
+    return fbox.min.y + fsize.y*0.22;
+  };
+  const tailX = fbox.min.x;
 
   const wing = new THREE.Group();
   {
     const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.4, metalness:.5});
-    const span = size.z*0.60;
-    const chord = size.x*0.105, th = Math.max(.022, size.y*0.020);
-    const yGt = deckY + size.y*0.19, yDuck = deckY + size.y*0.035, yLip = deckY + size.y*0.010;
-    const bootX = box.min.x - off.x + size.x*0.095;
+    const span = fsize.z*0.50;
+    const chord = fsize.x*0.115, th = Math.max(.026, fsize.y*0.030);
+    const footZ = span*0.28;
+    const upX = tailX + fsize.x*0.085;
+    const deckC = surfaceY(upX, midZ);
+    const deckL = surfaceY(upX, midZ - footZ);
+    const deckR = surfaceY(upX, midZ + footZ);
+    const yGt = Math.max(deckC, deckL, deckR) + fsize.y*0.105;
+    const yDuck = deckC + fsize.y*0.030, yLip = deckC + fsize.y*0.010;
 
-    // main element with a slight angle of attack
-    const el = new THREE.Mesh(new THREE.BoxGeometry(chord, th, span), carbon);
-    el.position.set(bootX, yGt, midZ);
-    el.rotation.z = 0.13;
+    const af = new THREE.Shape();
+    const c = chord, t = th;
+    af.moveTo(0, 0);
+    af.bezierCurveTo(c*0.18, t*0.55, c*0.62, t*0.52, c, t*0.06);
+    af.bezierCurveTo(c*0.66, -t*0.16, c*0.22, -t*0.22, 0, 0);
+    const el = new THREE.Mesh(new THREE.ExtrudeGeometry(af, {depth: span, bevelEnabled:false, curveSegments:14}), carbon);
+    el.position.set(upX - chord*0.45, yGt, midZ - span/2);
+    el.rotation.z = -0.10;
+    el.castShadow = true;
 
-    // swan-neck uprights + feet on the boot lid
-    const upH = yGt - deckY;
-    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.34, upH, th*1.4), carbon);
-    up1.position.set(bootX + chord*0.10, deckY + upH*0.5, midZ - span*0.30);
-    const up2 = up1.clone(); up2.position.z = midZ + span*0.30;
-    const footH = Math.max(.02, size.y*0.018);
-    const ft1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.70, footH, th*3.2), carbon);
-    ft1.position.set(bootX + chord*0.06, deckY + footH*0.5, midZ - span*0.30);
-    const ft2 = ft1.clone(); ft2.position.z = midZ + span*0.30;
+    const mk = (z, deck) => {
+      const upH = Math.max(.02, yGt - deck);
+      const up = new THREE.Mesh(new THREE.BoxGeometry(chord*0.26, upH, th*1.6), carbon);
+      up.position.set(upX + chord*0.10, deck + upH*0.5, z);
+      const footH = Math.max(.016, fsize.y*0.014);
+      const ft = new THREE.Mesh(new THREE.BoxGeometry(chord*0.60, footH, th*3.6), carbon);
+      ft.position.set(upX + chord*0.10, deck + footH*0.5, z);
+      up.userData.wingOnly = true; ft.userData.wingOnly = true;
+      up.castShadow = true; ft.castShadow = true;
+      return [up, ft];
+    };
+    const p1 = mk(midZ - footZ, deckL), p2 = mk(midZ + footZ, deckR);
+    const up1 = p1[0], ft1 = p1[1], up2 = p2[0], ft2 = p2[1];
 
-    // end plates
-    const epH = size.y*0.115;
-    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.25, epH, th*1.6), carbon);
-    ep1.position.set(bootX, yGt - epH*0.05, midZ - span*0.5);
-    const ep2 = ep1.clone(); ep2.position.z = midZ + span*0.5;
+    const epH = fsize.y*0.072;
+    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.05, epH, th*1.5), carbon);
+    ep1.position.set(upX + chord*0.12, yGt + epH*0.12, midZ - span/2);
+    const ep2 = ep1.clone(); ep2.position.z = midZ + span/2;
+    [ep1, ep2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
 
-    [up1,up2,ep1,ep2,ft1,ft2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
     wing.userData.lip = el; wing.userData.yGt = yGt; wing.userData.yDuck = yDuck; wing.userData.yLip = yLip;
-    wing.add(el, up1, up2, ep1, ep2, ft1, ft2);
+    wing.add(el, up1, up2, ft1, ft2, ep1, ep2);
     frame.add(wing);
-    // TEMP probe: second wing at the other end of the box so we can see which end is the boot
-
   }
 
-  // --- exhaust: pipes that start inside the body and exit under the rear bumper ---
+  // --- exhaust: two tips tucked just under the bumper edge, running back out of the body ---
   const tips = new THREE.Group();
   {
-    const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.25, metalness:.95});
+    const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.22, metalness:.95});
     const darkMat = new THREE.MeshStandardMaterial({color:0x0a0c0f, roughness:.9, metalness:.1});
     const nTip = entry.kind==='moto' ? 1 : 2;
-    const r = size.y*0.042, len = size.x*0.14;
+    const r = fsize.y*0.030;
     for(let i=0;i<nTip;i++){
-      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * size.z*0.17;
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), tipMat);
+      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * fsize.z*0.125;
+      const edgeY = tailEdgeY(z);
+      const y = edgeY - r*0.35;
+      const len = fsize.x*0.075;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r*0.96, len, 20), tipMat);
       t.rotation.z = Math.PI/2;
-      t.position.set(box.min.x - off.x + len*0.5 - size.x*0.02, tipY2, z);
+      t.position.set(tailX + len*0.5 - fsize.x*0.012, y, z);
       t.castShadow = true;
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.82, r*0.82, r*0.2, 18), darkMat);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.74, r*0.74, r*0.16, 18), darkMat);
       inner.rotation.z = Math.PI/2;
-      inner.position.set(box.min.x - off.x - size.x*0.018, tipY2, z);
+      inner.position.set(tailX + len - fsize.x*0.012 + r*0.04, y, z);
       tips.add(t, inner);
     }
-    tips.visible = false;
     frame.add(tips);
   }
 
@@ -693,7 +727,6 @@ function applyBuild(){
   if(!stock) (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
 
   if(current.wing){
-    current.wing.visible = false; // TEMP: procedural wing not convincingly mounted yet
     const gt = state.spoiler === 'gt';
     current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
     const lip = current.wing.userData.lip, ud = current.wing.userData;
@@ -703,7 +736,7 @@ function applyBuild(){
     }
   }
   if(current.tips){
-    current.tips.visible = false; // TEMP: procedural exhaust not convincingly mounted yet
+    current.tips.visible = state.exhaust !== 'stock';
     const k = state.exhaust==='straight' ? 1.35 : state.exhaust==='turboback' ? 1.18 : 1.08;
     current.tips.scale.set(1, k, k);
   }
