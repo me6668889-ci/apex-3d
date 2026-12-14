@@ -893,13 +893,36 @@ async function loadModel(entry){
   root.position.x -= c.x; root.position.z -= c.z; root.position.y -= box.min.y;
 
   const rad = Math.max(size.x, size.y, size.z) * 0.5;
-  const narrow = innerWidth/innerHeight < 0.85;
-  const dist = rad * (narrow ? 5.0 : 3.30);
-  controls.target.set(0, size.y*0.36, 0);
-  camera.position.set(dist*0.72, size.y*0.36 + rad*0.16, dist*0.72);
-  controls.minDistance = rad*1.4; controls.maxDistance = rad*7;
-  applyViewOffset();
-  controls.update();
+  // Frame the car inside the free area: screen minus the model rail, minus the
+  // numbers strip and the dock. All four corners stay inside, as large as fits.
+  const fitCarView = ()=>{
+    const A = availRect(), W = innerWidth, H = innerHeight;
+    camera.setViewOffset(W, H, Math.round(W/2 - A.cx), Math.round(H/2 - A.cy), W, H);
+    camera.updateProjectionMatrix();
+    const C = new THREE.Vector3(0, size.y*0.46, 0);
+    const dir = new THREE.Vector3(0.70, 0.26, 0.70).normalize();
+    const corners = [];
+    for(const x of [-size.x/2, size.x/2]) for(const y of [0, size.y]) for(const z of [-size.z/2, size.z/2])
+      corners.push(new THREE.Vector3(x, y, z));
+    let d = rad * 3.4;
+    for(let it=0; it<9; it++){
+      camera.position.copy(C).addScaledVector(dir, d);
+      camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+      let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+      corners.forEach(p=>{ const q=p.clone().project(camera);
+        const px=(q.x+1)/2*W, py=(1-q.y)/2*H;
+        mnx=Math.min(mnx,px); mxx=Math.max(mxx,px); mny=Math.min(mny,py); mxy=Math.max(mxy,py); });
+      const k = Math.max((mxx-mnx)/(A.w*0.94), (mxy-mny)/(A.h*0.94));
+      d *= k;
+      if(Math.abs(k-1) < 0.01) break;
+    }
+    controls.target.copy(C);
+    controls.minDistance = rad*1.2; controls.maxDistance = rad*9;
+    controls.update();
+  };
+  // the numbers strip and the dock are laid out after the model lands, so measure
+  // the free area on the next frame, not during the load
+  requestAnimationFrame(()=>{ try{ fitCarView(); }catch(e){} });
 
   // wheels + body parts
   const wheels = [], bodyParts = [];
@@ -1142,6 +1165,7 @@ async function loadModel(entry){
         holder.add(wrap);
         if(procGroup){ procGroup.visible = false; procGroup.userData.variant = null; }
         applyBuild();
+        if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });
       }).catch(e=>{ console.warn('part load failed', spec.file, e && e.message); });
       return holder;
     };
@@ -1245,7 +1269,7 @@ async function loadModel(entry){
     if(window.__WINGDBG) console.log('STOCKWING', stockWing.length, stockWing.map(n=>{const b=new THREE.Box3().setFromObject(n);const s2=b.getSize(new THREE.Vector3());return s2.x.toFixed(2)+'x'+s2.y.toFixed(2)+'x'+s2.z.toFixed(2);}).join(' | '));
   }
 
-  current = { rearSign, root, baseY: root.rotation.y, parts, wing, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { rearSign, fitCarView, root, baseY: root.rotation.y, parts, wing, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -1679,6 +1703,26 @@ document.getElementById('opts').addEventListener('click', e=>{
   state[k]=v; applyBuild(); renderSheet();
   document.getElementById('sheet').classList.remove('on');
 });
+function availRect(){
+  const w = innerWidth, h = innerHeight;
+  let x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
+  const rl = document.getElementById('rail');
+  if(rl){
+    const r = rl.getBoundingClientRect();
+    if(r.width > 40){ if(r.left > w*0.5) x1 = Math.min(x1, r.left - 10); else x0 = Math.max(x0, r.right + 10); }
+  }
+  const top = document.getElementById('top');
+  if(top){ const r = top.getBoundingClientRect(); if(r.height > 10) y0 = Math.max(y0, r.bottom + 8); }
+  ['hud','dock'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    if(r.height > 10 && r.top > h*0.30) y1 = Math.min(y1, r.top - 10);
+  });
+  if(x1 - x0 < w*0.3) x1 = w - 14;
+  if(y1 - y0 < h*0.3) y1 = h - 14;
+  return {x0, y0, x1, y1, w:x1-x0, h:y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2};
+}
 function applyViewOffset(){
   const w = innerWidth, h = innerHeight;
   if(w < 900){ camera.clearViewOffset(); return; }
@@ -1782,6 +1826,7 @@ function tick(){
 }
 addEventListener('resize', ()=>{
   applyViewOffset();
+  if(current && current.fitCarView) current.fitCarView();
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
