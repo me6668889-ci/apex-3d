@@ -1206,7 +1206,8 @@ async function boot(){
   applyTheme();
   const res = await fetch('models.json');
   MODELS3D = await res.json();
-  state.model = MODELS3D[0].id;
+  const DEF = 'b53782a00cc240a191d5d7d005af1423';   // M4 CSL: the only car whose wheels sit in the arches
+  state.model = MODELS3D.some(m=>m.id===DEF) ? DEF : MODELS3D[0].id;
   applyLang();
   renderRail(); renderSheet(); renderHud();
   try{
