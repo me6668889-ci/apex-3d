@@ -322,9 +322,11 @@ html[dir="rtl"] .mcard .mi b{letter-spacing:0}
 #brandWall .bitem .bname{font-size:clamp(19px,2.4vw,30px);font-weight:600;letter-spacing:.01em;color:#c3ccd8;transition:color .3s}
 #brandWall .bitem .namecell{display:flex;align-items:baseline;gap:16px;min-width:0}
 #brandWall .bitem .bcount{font-size:11px;letter-spacing:.18em;color:#5f6a79;font-variant-numeric:tabular-nums;transition:color .3s}
-#brandWall .bitem:hover,#brandWall .bitem:focus-visible,#brandWall .bitem.on{background:linear-gradient(90deg,rgba(255,90,54,.10),transparent 60%);padding-inline-start:16px;outline:none}
+#brandWall .bitem{position:relative}
+#brandWall .bitem:hover,#brandWall .bitem:focus-visible,#brandWall .bitem.on{background:rgba(255,255,255,.022);padding-inline-start:14px;outline:none}
+#brandWall .bitem.on::after{content:"";position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:2px;border-radius:2px;background:#ff5a36}
 #brandWall .bitem.on .bname{color:#fff}
-#brandWall .bitem.on .blogo{color:#fff;transform:scale(1.08)}
+#brandWall .bitem.on .blogo{color:#fff;transform:scale(1.06)}
 #brandWall .bitem.on .idx{color:#ff5a36}
 #brandWall .bitem.on .bcount{color:#c3ccd8}
 #brandWall .bitem:hover .bname{color:#fff}
@@ -1719,14 +1721,15 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
       el.innerHTML = '<span class="idx">'+String(i+1).padStart(2,'0')+'</span>'
         + '<svg class="blogo" viewBox="0 0 24 24" aria-hidden="true">'+mk+'</svg>'
         + '<span class="namecell"><span class="bname">'+b+'</span><span class="bcount">'+items.length+' '+(ARL()?'موديل':'models')+'</span></span>';
-      const mark = ()=>{ wall.querySelectorAll('.bitem.on').forEach(x=>x.classList.remove('on')); el.classList.add('on'); };
+      const mark = ()=>{ wall.querySelectorAll('.bitem').forEach(x=>x.classList.toggle('on', x===el)); };
       el.addEventListener('pointerenter', ()=>{ mark(); preview(b, items); });
       el.addEventListener('focus', ()=>{ mark(); preview(b, items); });
       el.addEventListener('click', ()=> openBrand(b));
       wall.appendChild(el);
     });
     if(entries.length){
-      const first = wall.querySelector('.bitem'); if(first) first.classList.add('on');
+      const first = wall.querySelector('.bitem');
+      if(first) wall.querySelectorAll('.bitem').forEach(x=>x.classList.toggle('on', x===first));
       preview(entries[0][0], entries[0][1]);
     }
     sizePreview();

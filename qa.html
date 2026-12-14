@@ -29,8 +29,8 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const DARK = /bg=dark/.test(location.search);
-scene.background = new THREE.Color(DARK ? 0x0d1219 : 0xeef2f7);
-if(DARK){ document.documentElement.style.background='#0d1219'; document.body.style.background='#0d1219'; }
+scene.background = new THREE.Color(DARK ? 0x070a0f : 0xeef2f7);
+if(DARK){ document.documentElement.style.background='#070a0f'; document.body.style.background='#070a0f'; }
 const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 200);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -59,7 +59,8 @@ key.shadow.bias=-0.0006; scene.add(key);
 const fill = new THREE.DirectionalLight(0x9fc3ff, 0.9); fill.position.set(-6,4,-5); scene.add(fill);
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(30,64),
-  new THREE.MeshStandardMaterial({color:(DARK?0x0a0e14:0xf2f5fa), roughness:(DARK?0.86:0.55), metalness:(DARK?0.06:0.15)}));
+  DARK ? new THREE.ShadowMaterial({color:0x000000, opacity:0.55})
+       : new THREE.MeshStandardMaterial({color:0xf2f5fa, roughness:0.55, metalness:0.15}));
 floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
 
 const loader = new GLTFLoader();
