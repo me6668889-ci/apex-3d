@@ -522,7 +522,8 @@ function applyLang(){
   const ld = document.getElementById('load');
   if(ld) ld.textContent = d.loading + '\u2026';
   renderRail(); renderDock(); renderSheet(); renderHud();
-  if(typeof current !== 'undefined' && current) renderCredit(current.entry);
+  const selEntry = (typeof MODELS3D !== 'undefined' && MODELS3D.find && MODELS3D.find(m=>m.id===state.model)) || (typeof current !== 'undefined' && current && current.entry);
+  if(selEntry) renderCredit(selEntry);
   hsEls.forEach((el,i)=>{ el.innerHTML = `<b>+</b>${d.hotspots[HS[i].cat] || HS[i].label}`; });
 }
 
