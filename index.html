@@ -492,106 +492,111 @@ async function loadModel(entry){
   frame.rotation.y = -root.rotation.y;
   mount.add(frame);
 
-  // --- everything below is authored in frame-local space ---
-  // the frame cancels the model's own rotation, so frame-local axes are world axes and a part
-  // placed at a frame-local point lands exactly there on the car. Heights come from raycasts
-  // against the car itself, not from guessed fractions.
+  // --- wing and exhaust live in the SCENE, positioned from the car's world box ---
   root.updateMatrixWorld(true);
   const wbox = new THREE.Box3().setFromObject(root);
-  const fbox = new THREE.Box3();
-  for(const px of [wbox.min.x, wbox.max.x])
-    for(const py of [wbox.min.y, wbox.max.y])
-      for(const pz of [wbox.min.z, wbox.max.z])
-        fbox.expandByPoint(frame.worldToLocal(new THREE.Vector3(px, py, pz)));
-  const fsize = fbox.getSize(new THREE.Vector3());
-  const midZ = (fbox.min.z + fbox.max.z) / 2;
-  const fw = new THREE.Vector3(); frame.getWorldPosition(fw);
+  const wsize = wbox.getSize(new THREE.Vector3());
+  const carC = wbox.getCenter(new THREE.Vector3());
+  const pa = root.worldToLocal(new THREE.Vector3(wbox.min.x, carC.y, carC.z));
+  const pb = root.worldToLocal(new THREE.Vector3(wbox.max.x, carC.y, carC.z));
+  const P = 1;   // parts live in the scene, so their units are world metres
+  const parts = new THREE.Group();
+  parts.position.copy(carC);
+  scene.add(parts);
+  const P3 = (wx, wy, wz) => new THREE.Vector3(wx - carC.x, wy - carC.y, wz - carC.z);
   const ray = new THREE.Raycaster();
   const partMeshes = []; root.traverse(n=>{ if(n.isMesh) partMeshes.push(n); });
-  const surfaceY = (x, z) => {
-    ray.set(new THREE.Vector3(x + fw.x, fbox.max.y + fw.y + fsize.y, z + fw.z), new THREE.Vector3(0,-1,0));
-    const hit = ray.intersectObjects(partMeshes, false)[0];
-    return hit ? hit.point.y - fw.y : fbox.min.y + fsize.y*0.62;
+  const castW = (from, dir) => { ray.set(from, dir); const h = ray.intersectObjects(partMeshes, false)[0]; return h ? h.point.clone() : null; };
+  const surfaceYw = (wx, wz) => {
+    const h = castW(new THREE.Vector3(wx, wbox.max.y + 1, wz), new THREE.Vector3(0,-1,0));
+    return h ? h.y : wbox.min.y + wsize.y*0.62;
   };
-  const tailEdgeY = (z) => {
-    for(let k=0;k<26;k++){
-      const y = fbox.min.y + fsize.y*(0.06 + k*0.012);
-      ray.set(new THREE.Vector3(fbox.min.x - fsize.x*0.30 + fw.x, y + fw.y, z + fw.z), new THREE.Vector3(1,0,0));
-      if(ray.intersectObjects(partMeshes, false).length) return y;
+  const surfaceXw = (wy, wz) => {
+    const h = castW(new THREE.Vector3(wbox.min.x - 1, wy, wz), new THREE.Vector3(1,0,0));
+    return h ? h.x : wbox.min.x;
+  };
+  const rearmostAt = (zw) => {
+    let best = { y: wbox.min.y + wsize.y*0.245, x: Infinity };
+    for(let k=0;k<=26;k++){
+      const y = wbox.min.y + wsize.y*(0.10 + k*0.0115);
+      const sx = surfaceXw(y, zw);
+      if(sx < best.x) best = { y, x: sx };
     }
-    return fbox.min.y + fsize.y*0.22;
+    return best;
   };
-  const tailX = fbox.min.x;
+  const midZw = carC.z;
 
   const wing = new THREE.Group();
   {
     const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.4, metalness:.5});
-    const span = fsize.z*0.50;
-    const chord = fsize.x*0.115, th = Math.max(.026, fsize.y*0.030);
-    const footZ = span*0.28;
-    const upX = tailX + fsize.x*0.085;
-    const deckC = surfaceY(upX, midZ);
-    const deckL = surfaceY(upX, midZ - footZ);
-    const deckR = surfaceY(upX, midZ + footZ);
-    const yGt = Math.max(deckC, deckL, deckR) + fsize.y*0.105;
-    const yDuck = deckC + fsize.y*0.030, yLip = deckC + fsize.y*0.010;
+    const upXw = wbox.min.x + wsize.x*0.0975;
+    const spanW = wsize.z*0.62;
+    const chordW = wsize.x*0.090, thW = Math.max(.05, wsize.y*0.040);
+    const footZw = spanW*0.33;
+    const deckCw = surfaceYw(upXw, midZw);
+    const deckLw = surfaceYw(upXw, midZw - footZw);
+    const deckRw = surfaceYw(upXw, midZw + footZw);
+    const yGtw = Math.max(deckCw, deckLw, deckRw) + wsize.y*0.11;
 
     const af = new THREE.Shape();
-    const c = chord, t = th;
+    const c = chordW*P, t = thW*P;
     af.moveTo(0, 0);
     af.bezierCurveTo(c*0.18, t*0.55, c*0.62, t*0.52, c, t*0.06);
     af.bezierCurveTo(c*0.66, -t*0.16, c*0.22, -t*0.22, 0, 0);
-    const el = new THREE.Mesh(new THREE.ExtrudeGeometry(af, {depth: span, bevelEnabled:false, curveSegments:14}), carbon);
-    el.position.set(upX - chord*0.45, yGt, midZ - span/2);
-    el.rotation.z = -0.10;
+    const el = new THREE.Mesh(new THREE.ExtrudeGeometry(af, {depth: spanW*P, bevelEnabled:false, curveSegments:14}), carbon);
+    el.position.copy(P3(upXw - chordW*0.45, yGtw, midZw - spanW/2));
     el.castShadow = true;
 
-    const mk = (z, deck) => {
-      const upH = Math.max(.02, yGt - deck);
-      const up = new THREE.Mesh(new THREE.BoxGeometry(chord*0.26, upH, th*1.6), carbon);
-      up.position.set(upX + chord*0.10, deck + upH*0.5, z);
-      const footH = Math.max(.016, fsize.y*0.014);
-      const ft = new THREE.Mesh(new THREE.BoxGeometry(chord*0.60, footH, th*3.6), carbon);
-      ft.position.set(upX + chord*0.10, deck + footH*0.5, z);
+    const mk = (zw, deckYw) => {
+      const upHw = Math.max(.02, yGtw - deckYw);
+      const up = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.26*P, upHw*P, thW*1.9*P), carbon);
+      up.position.copy(P3(upXw + chordW*0.10, deckYw + upHw*0.5, zw));
+      const footHw = Math.max(.02, wsize.y*0.014);
+      const ft = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.62*P, footHw*P, thW*3.6*P), carbon);
+      ft.position.copy(P3(upXw + chordW*0.10, deckYw + footHw*0.5, zw));
       up.userData.wingOnly = true; ft.userData.wingOnly = true;
       up.castShadow = true; ft.castShadow = true;
       return [up, ft];
     };
-    const p1 = mk(midZ - footZ, deckL), p2 = mk(midZ + footZ, deckR);
-    const up1 = p1[0], ft1 = p1[1], up2 = p2[0], ft2 = p2[1];
+    const q1 = mk(midZw - footZw, deckLw), q2 = mk(midZw + footZw, deckRw);
+    const up1 = q1[0], ft1 = q1[1], up2 = q2[0], ft2 = q2[1];
 
-    const epH = fsize.y*0.072;
-    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.05, epH, th*1.5), carbon);
-    ep1.position.set(upX + chord*0.12, yGt + epH*0.12, midZ - span/2);
-    const ep2 = ep1.clone(); ep2.position.z = midZ + span/2;
+    const epHw = wsize.y*0.075;
+    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chordW*1.05*P, epHw*P, thW*1.4*P), carbon);
+    ep1.position.copy(P3(upXw + chordW*0.12, yGtw + epHw*0.10, midZw - spanW/2));
+    const ep2 = ep1.clone(); ep2.position.copy(P3(upXw + chordW*0.12, yGtw + epHw*0.10, midZw + spanW/2));
     [ep1, ep2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
 
-    wing.userData.lip = el; wing.userData.yGt = yGt; wing.userData.yDuck = yDuck; wing.userData.yLip = yLip;
+    wing.userData.lip = el;
+    wing.userData.yGt = yGtw - carC.y;
+    wing.userData.yDuck = deckCw + wsize.y*0.030 - carC.y;
+    wing.userData.yLip  = deckCw + wsize.y*0.010 - carC.y;
     wing.add(el, up1, up2, ft1, ft2, ep1, ep2);
-    frame.add(wing);
+    parts.add(wing);
   }
 
-  // --- exhaust: two tips tucked just under the bumper edge, running back out of the body ---
   const tips = new THREE.Group();
   {
     const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.22, metalness:.95});
     const darkMat = new THREE.MeshStandardMaterial({color:0x0a0c0f, roughness:.9, metalness:.1});
     const nTip = entry.kind==='moto' ? 1 : 2;
-    const r = fsize.y*0.034;
+    const rW = wsize.y*0.032;
     for(let i=0;i<nTip;i++){
-      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * fsize.z*0.125;
-      const y = fbox.min.y + fsize.y*0.245;      // level with the car's own outlets
-      const len = fsize.x*0.060, out = fsize.x*0.016;
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r*0.96, len, 20), tipMat);
+      const zw = nTip===1 ? midZw : midZw + (i ? 1 : -1) * wsize.z*0.14;
+      const rm = rearmostAt(zw);
+      const yw = rm.y;
+      const lenW = wsize.x*0.090;
+      const tipXw = rm.x - wsize.x*0.006;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(rW*P, rW*0.96*P, lenW*P, 20), tipMat);
       t.rotation.z = Math.PI/2;
-      t.position.set(tailX + len*0.5 - out, y, z);
+      t.position.copy(P3(tipXw + lenW*0.5, yw, zw));
       t.castShadow = true;
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.74, r*0.74, r*0.16, 18), darkMat);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(rW*0.74*P, rW*0.74*P, rW*0.18*P, 18), darkMat);
       inner.rotation.z = Math.PI/2;
-      inner.position.set(tailX + len - out + r*0.03, y, z);
+      inner.position.copy(P3(tipXw + rW*0.05, yw, zw));
       tips.add(t, inner);
     }
-    frame.add(tips);
+    tips.visible = false;   // procedural exhaust never sat convincingly in the bumper
   }
 
   // snapshot every material so "Original" can put the model back exactly as authored
@@ -606,7 +611,7 @@ async function loadModel(entry){
     });
   });
 
-  current = { root, baseY: root.rotation.y, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { root, baseY: root.rotation.y, parts, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -797,9 +802,9 @@ const CATS = [
   {id:'glass', render:()=>GLASS.tint.map(o=>opt(o.id,o.name,o.desc,o.price,'tint','#1a2430','GLASS.tint'))},
   {id:'wheels', render:()=>WHEEL_SIZES.map(o=>opt(o.id,o.name,o.desc,o.price,'wheelSize','#2a313b','WHEEL_SIZES'))},
   {id:'stance', render:()=>STANCE.ride.map(o=>opt(o.id,o.name,o.desc,o.price,'ride','#20262f','STANCE.ride'))},
-  {id:'engine', render:()=>[...ENGINE.induction,...ENGINE.intake,...ENGINE.exhaust,...ENGINE.tune].map(o=>{
-      const key = ENGINE.induction.includes(o)?'induction':ENGINE.intake.includes(o)?'intake':ENGINE.exhaust.includes(o)?'exhaust':'tune';
-      const ak = key==='induction'?'ENGINE.induction':key==='intake'?'ENGINE.intake':key==='exhaust'?'ENGINE.exhaust':'ENGINE.tune';
+  {id:'engine', render:()=>[...ENGINE.induction,...ENGINE.intake,...ENGINE.tune].map(o=>{
+      const key = ENGINE.induction.includes(o)?'induction':ENGINE.intake.includes(o)?'intake':'tune';
+      const ak = key==='induction'?'ENGINE.induction':key==='intake'?'ENGINE.intake':'ENGINE.tune';
       return opt(o.id,o.name,o.desc,o.price,key,'#2a1f1c',ak); })},
   {id:'chassis', render:()=>[...CHASSIS.tires,...CHASSIS.weight,...CHASSIS.brakes,...CHASSIS.suspension].map(o=>{
       const key = CHASSIS.tires.includes(o)?'tires':CHASSIS.weight.includes(o)?'weight':CHASSIS.brakes.includes(o)?'brakes':'suspension';
@@ -924,6 +929,7 @@ let t0 = performance.now();
 function tick(){
   const t = (performance.now()-t0)/1000;
   if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*0.5; }
+  if(current && current.parts){ current.parts.rotation.y = current.root.rotation.y - current.baseY; }
   controls.update();
   updateHotspots();
   renderer.render(scene, camera);
