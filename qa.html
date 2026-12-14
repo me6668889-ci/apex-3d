@@ -50,16 +50,16 @@ function studioEnv(){
   return t;
 }
 scene.environment = studioEnv();
-scene.environmentIntensity = 0.85;
+scene.environmentIntensity = DARK?0.62:0.85;
 
-const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4,8,5); key.castShadow = true;
+const key = new THREE.DirectionalLight(0xffffff, DARK?1.55:2.2); key.position.set(4,8,5); key.castShadow = true;
 key.shadow.mapSize.set(2048,2048);
 key.shadow.camera.left=-6; key.shadow.camera.right=6; key.shadow.camera.top=6; key.shadow.camera.bottom=-6;
 key.shadow.bias=-0.0006; scene.add(key);
 const fill = new THREE.DirectionalLight(0x9fc3ff, 0.9); fill.position.set(-6,4,-5); scene.add(fill);
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(30,64),
-  new THREE.MeshStandardMaterial({color:(DARK?0x131a22:0xf2f5fa), roughness:(DARK?0.42:0.55), metalness:(DARK?0.35:0.15)}));
+  new THREE.MeshStandardMaterial({color:(DARK?0x0a0e14:0xf2f5fa), roughness:(DARK?0.86:0.55), metalness:(DARK?0.06:0.15)}));
 floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
 
 const loader = new GLTFLoader();
