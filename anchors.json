@@ -19,5 +19,13 @@
    "skirts": 0,
    "diffuser": 0
   }
+ },
+ "5817fe245b472cc4d3a1e8ba367de86f": {
+  "x": -2.0,
+  "y": 0.75,
+  "z": 0.0,
+  "width": 1.4,
+  "label": "Mitsubishi Lancer Cedia 2003",
+  "kitOn": true
  }
 }

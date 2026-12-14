@@ -1,22 +1,19 @@
-# Body kit QA - 15 Dec 01:37
+# Body kit + catalogue QA - 15 Dec 01:39
 
-The kit is ON for the Nissan Skyline R34 in the live build. Every other car keeps it off.
+The kit is ON for the Nissan Skyline R34 and for the Mitsubishi Lancer Cedia (Booma). The Booma is now in the catalogue, so its kit can actually show.
 
 | Car | State |
 | --- | --- |
 | Nissan Skyline R34 | ON. Splitter under the bumper, skirts on both flanks meeting the sill, diffuser at the tail. r34-kit.png |
-| Mitsubishi Lancer Booma (Cedia) | Mounts cleanly (booma-kit.png) but the car is not in models.json yet, so the kit cannot show until it is added. |
+| Mitsubishi Lancer Cedia 2003 (Booma) | ON and in the catalogue. Loads with its own numbers: 100 hp, 148 Nm, 1250 kg, 176 km/h. booma-catalogue.png and booma-kit.png |
+| Mitsubishi Lancer Evo X (Shark) | Added to the catalogue (4.57 m, 291 hp, 1600 kg). No kit yet, no anchor beyond the default. |
 | BMW M2 (donor) | Reference only, not in the catalogue. Close fit; the diffuser has a flap standing out at the rear corner. donor-m2-kit.png |
-| BMW M3 E30 | OFF. The model sits at an angle inside its own file and the parts still scatter, so the kit is disabled for this car. m3-e30-kit-off.png |
-
-## How the fit works now
-The car's own body is sampled, the yaw that gives the tightest horizontal box is found (that is the car's real frame, which matters for models authored at an angle), the donor frame (4.58 long, 2.04 wide, 1.40 tall) is scaled onto it, and each part is slid onto the face it belongs to: splitter to the nose, diffuser to the tail, skirts to each flank 4.5 cm inboard of the widest point. The kit rides the car root, so it moves and rotates with the car.
-
-Production check on the real page: no console errors, all 8 kit meshes visible on the R34. The kit uses the same dark carbon material as the other aero parts, so on a dark car it reads as a subtle lip rather than a bright one. The bright orange screenshots were a debug material.
+| BMW M3 E30 | OFF. The model sits at an angle inside its own file and the parts still scatter. m3-e30-kit-off.png |
 
 ## Decisions for you
-1. The M3 E30 stays without a kit unless you want me to hand-tune its mount (the model is authored at an angle). Default: stays off.
-2. Kit colour: dark carbon by default. Say if you want the splitter/skirts/diffuser in body colour instead.
+1. M3 E30 stays without a kit unless you want me to hand-tune its mount. Default: stays off.
+2. Kit colour: dark carbon by default, same as the other aero parts. Say if you want it in body colour.
+3. The Lancer Cedia's engine figures (100 hp, 148 Nm, 1.6) are the real 4G18 numbers. Tell me if the Booma you have in mind is the 1.6 or the 1.8.
 
-## Next in the queue
-Booma and Shark into models.json (so the kit can show on the Booma), Shark EVO X retexture, Booma grille and lights by material, then the anchors for the four new cars.
+## Next
+Shark EVO X retexture (does it have a separate livery texture or is it baked in), Booma grille and lights by material, then the remaining two cars (G30, F10) and anchors for all four.
