@@ -1149,7 +1149,7 @@ async function loadModel(entry){
         x -= wsize.x*0.045;
         y = surfaceYw(x, midZw);
       }
-      if(!isFinite(y)) y = wbox.min.y + wsize.y*0.60;
+      if(!isFinite(y) || y > roofCap) y = wbox.min.y + wsize.y*0.60;
       const width = Math.min(wsize.x*0.32, wsize.z*0.86);
       return {x:+x.toFixed(3), y:+y.toFixed(3), z:+carC.z.toFixed(3), width:+width.toFixed(3)};
     };
