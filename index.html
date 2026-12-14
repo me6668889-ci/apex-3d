@@ -833,6 +833,16 @@ let current = null;      // {root, wheels:[], bodyMats:[], glassMats:[], entry, 
 
 function disposeObj(o){ o.traverse(n=>{ if(n.geometry) n.geometry.dispose(); }); }
 
+// --- per-model aero anchors (see anchors.json). No entry means aero is disabled for that model.
+let AERO_ANCHORS = null, AERO_ANCHORS_READY = null, currentAnchor = null;
+function aeroAnchorFor(id){
+  if(!AERO_ANCHORS_READY){
+    AERO_ANCHORS_READY = fetch('anchors.json').then(r=>r.json()).then(j=>{ AERO_ANCHORS = j; return j; })
+      .catch(()=>{ AERO_ANCHORS = {}; return AERO_ANCHORS; });
+  }
+  return AERO_ANCHORS_READY.then(a=> (a && a[id]) ? a[id] : null);
+}
+
 // --- real aero parts (CC-BY Sketchfab meshes), fitted to the measured car deck
 const partCache = new Map();
 function loadAeroPart(file){
@@ -844,6 +854,7 @@ function loadAeroPart(file){
 
 async function loadModel(entry){
   state.model = entry.id;
+  currentAnchor = await aeroAnchorFor(entry.id);
   document.getElementById('load').hidden = false;
   let gltf = cache.get(entry.id);
   if(!gltf){
@@ -1083,7 +1094,8 @@ async function loadModel(entry){
     });
     wing.userData.extraStock = extraStock;
 
-    // real GLB aero parts, scaled/anchored on this car's measured deck
+    // real GLB aero parts: only placed when this model has a stored anchor
+    const anchor = currentAnchor;
     const fitPart = (spec, variant, procGroup)=>{
       const holder = new THREE.Group(); holder.userData.variant = variant; wing.add(holder);
       loadAeroPart(spec.file).then(gltf=>{
@@ -1092,17 +1104,17 @@ async function loadModel(entry){
         root.rotation.y = spec.rotY || 0;
         let bb = new THREE.Box3().setFromObject(wrap);
         let sz = bb.getSize(new THREE.Vector3());
-        const k = (deckW * spec.spanFit) / Math.max(1e-6, sz.z);
+        const mountW = (anchor && anchor.width) ? anchor.width : deckW;
+        const k = (mountW * spec.spanFit) / Math.max(1e-6, sz.z);
         wrap.scale.setScalar(k);
         bb = new THREE.Box3().setFromObject(wrap);
         const c = bb.getCenter(new THREE.Vector3());
         // parts live inside a group already offset by the car's centre, so subtract it here
-        // sit the part on the middle of the boot lid, between the window base and the rear edge
-        const bootMidX = (upXw + (wbox.min.x + wsize.x*0.025)) * 0.5;
-        wrap.position.set(
-          bootMidX + (spec.xShift||0) - c.x - carC.x,
-          deckMax + (spec.lift||0) - bb.min.y - carC.y,
-          deckZ - c.z - carC.z);
+        // place on the model's own stored anchor (x along the car, y base height, z centre)
+        const ax = (anchor && isFinite(anchor.x)) ? anchor.x : deckZ*0 + upXw;
+        const ay = (anchor && isFinite(anchor.y)) ? anchor.y : deckMax;
+        const az = (anchor && isFinite(anchor.z)) ? anchor.z : deckZ;
+        wrap.position.set(ax - c.x - carC.x, ay + (spec.lift||0) - bb.min.y - carC.y, az - c.z - carC.z);
         wrap.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.userData.noPaint = true; } });
         holder.add(wrap);
         if(procGroup){ procGroup.visible = false; procGroup.userData.variant = null; }
@@ -1110,9 +1122,15 @@ async function loadModel(entry){
       }).catch(e=>{ console.warn('part load failed', spec.file, e && e.message); });
       return holder;
     };
+    if(!anchor){
+      // no calibrated mount for this model: no aero at all rather than a wing in the air
+      wing.visible = false;
+      wing.userData.noAnchor = true;
+    } else {
     fitPart({file:'models_parts/universal-spoiler-1-5e118e.glb', rotY:Math.PI/2, spanFit:0.92}, 'gt', gtG);
     fitPart({file:'models_parts/sport-rear-wing-design-08a4a4.glb', rotY:0, spanFit:0.80, lift:0.004}, 'ducktail', duckG);
     fitPart({file:'models_parts/universal-spoiler-2-d5ba2a.glb', rotY:Math.PI/2, spanFit:0.55, lift:0.002}, 'lip', lipG);
+    }
     parts.add(wing);
   }
 
@@ -1303,7 +1321,7 @@ function applyBuild(){
   if(current.wing){
     /* one slot, one part: each choice is its own geometry, "none" removes the whole wing */
     const sp = state.spoiler;
-    current.wing.visible = sp !== 'none';
+    current.wing.visible = (sp !== 'none') && !current.wing.userData.noAnchor;
     current.wing.traverse(o=>{ const v = o.userData.variant; if(v) o.visible = (v === sp); });
     (current.stockWing||[]).forEach(m=>{ m.visible = (sp === 'none'); });
   }
