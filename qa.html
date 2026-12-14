@@ -28,7 +28,9 @@ renderer.toneMappingExposure = 1.0;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef2f7);
+const DARK = /bg=dark/.test(location.search);
+scene.background = new THREE.Color(DARK ? 0x0d1219 : 0xeef2f7);
+if(DARK){ document.documentElement.style.background='#0d1219'; document.body.style.background='#0d1219'; }
 const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 200);
 
 const pmrem = new THREE.PMREMGenerator(renderer);

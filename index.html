@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="fonts/cairo.css"><link rel="stylesheet" href="fonts/cairo.css">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EL GARAGE · الجراج — Build your machine</title>
 <meta name="description" content="EL GARAGE · الجراج — build, tune and drive your dream car in 3D. By Mohamed Esam.">
@@ -239,16 +239,18 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 #start{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 90% at 50% -10%,#1b2431 0%,#0a0e14 58%,#05070a 100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#eef2f8;transition:opacity .45s ease,visibility .45s}
 #start.gone{opacity:0;visibility:hidden;pointer-events:none}
 #start .wrap{max-width:1180px;margin:0 auto;padding:44px 26px 70px}
-#start .eyebrow{font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:#7f8a9a;font-weight:700}
-#start h1{margin:14px 0 6px;font-size:clamp(30px,5.4vw,58px);font-weight:800;letter-spacing:.02em;line-height:1.02}
+#start .eyebrow{font-size:10px;letter-spacing:0;text-transform:uppercase;color:#7f8a9a;font-weight:700}
+#start h1{margin:14px 0 6px;font-size:clamp(30px,5.4vw,58px);font-weight:800;letter-spacing:0;line-height:1.06}
 #start h1 em{font-style:normal;color:#ff5a36}
-#start .sub{color:#9aa5b4;font-size:14px;max-width:52ch;line-height:1.7}
+#start .sub{color:#9aa5b4;font-size:14.5px;max-width:56ch;line-height:1.85;letter-spacing:0}
 #start .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-#start .ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#dfe6ef;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:10px 16px;border-radius:11px;cursor:pointer;transition:.18s}
+#start .ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#dfe6ef;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;padding:10px 16px;border-radius:11px;cursor:pointer;transition:.18s}
 #start .ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
 #brandWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:34px}
 .btile{position:relative;text-align:start;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:16px;padding:20px 18px 18px;cursor:pointer;color:#eef2f8;font:inherit;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,background .28s}
 .btile:hover{transform:translateY(-3px);border-color:rgba(255,90,54,.55);background:linear-gradient(160deg,rgba(255,90,54,.12),rgba(255,255,255,.02))}
+.btile .bmark{width:30px;height:30px;display:block;margin-bottom:12px;color:#ff5a36;opacity:.92}
+.btile:hover .bmark{color:#ffb03a}
 .btile .bm{font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .btile .bc{margin-top:7px;font-size:10.5px;letter-spacing:.2em;color:#8d99a8;text-transform:uppercase}
 .btile::after{content:'';position:absolute;inset-inline-start:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#ff5a36,#ffb03a);transition:width .34s ease}
@@ -272,7 +274,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 .mcard .mi b{display:block;font-size:14px;font-weight:800}
 .mcard .mi i{display:block;font-style:normal;font-size:11px;color:#8d99a8;margin-top:4px}
 #menuBtn{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
-#menu{position:fixed;inset-inline-end:12px;top:60px;z-index:130;width:290px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(13,17,24,.94);backdrop-filter:blur(22px);box-shadow:0 26px 70px rgba(0,0,0,.55);padding:10px;display:none;color:#e9eef6}
+#menu{position:fixed;inset-inline-start:12px;top:60px;z-index:130;width:290px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(13,17,24,.94);backdrop-filter:blur(22px);box-shadow:0 26px 70px rgba(0,0,0,.55);padding:10px;display:none;color:#e9eef6}
 #menu.on{display:block;animation:menuIn .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes menuIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
 #menu .mh{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:800;padding:8px 10px 6px}
@@ -284,6 +286,11 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 #menu .segm button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
 #menu .hr{height:1px;background:rgba(255,255,255,.1);margin:7px 4px}
 @media (max-width:560px){#start .wrap{padding:26px 15px 60px}#brandWall{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}#modelGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.btile{padding:15px 13px 13px}.btile .bm{font-size:16px}#menu{inset-inline:10px;width:auto}}
+
+/* Arabic keeps its joins: no tracking on Arabic text, ever */
+html[dir="rtl"] #start h1,html[dir="rtl"] #start .sub,html[dir="rtl"] #start .eyebrow,
+html[dir="rtl"] .btile .bm,html[dir="rtl"] #start .ghost,html[dir="rtl"] #menu,
+html[dir="rtl"] .mcard .mi b{letter-spacing:0}
 </style>
 </head>
 <body>
@@ -321,6 +328,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 
 <div class="top">
   <div class="brand" id="brandMark" dir="ltr"><span class="dot"></span><span class="bname">EL<i>/</i>GARAGE</span> <span class="b3d">3D</span></div>
+  <button class="chip icon" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
   <div class="spacer"></div>
   <div class="seg" id="envSeg">
     <button data-env="studio" class="on" data-i18n="env.studio">Studio</button>
@@ -331,7 +339,6 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
   <button class="chip" id="lockBtn"><span><span class="k" id="lockK">اقفل</span><span class="v">◧</span></span></button>
   <button class="chip" id="wheelBtn"><span><span class="k" id="wheelK">الجنط</span><span class="v">◎</span></span></button>
-  <button class="chip icon" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
   <button class="chip icon" id="themeBtn" title="Theme"><span id="themeIco">◐</span></button>
   <select class="chip sel" id="langSel" title="Language">
     <option value="ar">العربية</option>
@@ -1605,6 +1612,28 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
 
   function models(){ return (window.APP && window.APP.MODELS3D) || []; }
 
+  const MARK = {
+    'Audi':'<g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="12" r="3.6"/><circle cx="10" cy="12" r="3.6"/><circle cx="15" cy="12" r="3.6"/><circle cx="20" cy="12" r="3.6"/></g>',
+    'BMW':'<g><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 6.6h5.4V12H12z" fill="currentColor" opacity=".85"/><path d="M6.6 12H12v5.4H6.6z" fill="currentColor" opacity=".85"/></g>',
+    'Mercedes-AMG':'<g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4V12l-6.6 6.2M12 12l6.6 6.2"/></g>',
+    'Toyota':'<g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="12" rx="9" ry="5.6"/><ellipse cx="12" cy="12" rx="5.6" ry="9"/><ellipse cx="12" cy="12" rx="3.4" ry="2.2"/></g>',
+    'Honda':'<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.4" y="5.6" width="17.2" height="12.8" rx="3.4"/><path d="M8.4 9v6M15.6 9v6M8.4 12h7.2"/></g>',
+    'Nissan':'<g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/></g>',
+    'Chevrolet':'<path d="M4 9.4h4.6l1.4 2.6h4l1.4-2.6H20v5.2h-4.6l-1.4-2.6h-4L8.6 14.6H4z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+    'Ford':'<g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="9.2" ry="6"/><path d="M7.6 10.4h3.2c1 0 1.5.5 1.5 1.2s-.5 1.2-1.5 1.2H7.6v2.2"/></g>',
+    'Ferrari':'<path d="M7 3.6h10v6.6c0 4.6-3 8-5 9.6-2-1.6-5-5-5-9.6z" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+    'Lamborghini':'<path d="M12 3.2l7.4 3.4v6.2c0 4.2-4.4 7-7.4 8.4-3-1.4-7.4-4.2-7.4-8.4V6.6z" fill="none" stroke="currentColor" stroke-width="1.7"/>',
+    'Porsche':'<path d="M6.6 3.6h10.8v7.2c0 4.8-4.2 8.2-5.4 9-1.2-.8-5.4-4.2-5.4-9z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.6v16.2M6.6 11h10.8" stroke="currentColor" stroke-width="1.1" opacity=".7"/>',
+    'Dodge':'<g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 16.4L12 6.6M12 16.4l6-9.8"/></g>',
+    'Tesla':'<path d="M12 5.2v13.6M6.4 5.6c3.6-1.4 7.6-1.4 11.2 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    'Bugatti':'<g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="9" ry="6.2"/><path d="M9 9.2v5.6M9 12h2.4M15 9.2v5.6M15 12h-2.4"/></g>',
+    'McLaren':'<path d="M3.6 15.4c4-6 12.8-8.4 16.8-6.6-3 1-5.4 3-7.2 5.6-3-1-6.4-.4-9.6 1z" fill="currentColor" opacity=".9"/>',
+    'Kawasaki':'<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.6"/><path d="M9 8.4v7.2M14.6 8.4l-3.4 3.6 3.6 3.6"/></g>',
+    'Yamaha':'<g stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M12 4.6v14.8"/><path d="M12 11.4L6.4 19M12 11.4L17.6 19"/></g>',
+    'Harley-Davidson':'<g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3.6h8l1.6 5.2c0 5-3.4 9.2-5.6 11-2.2-1.8-5.6-6-5.6-11z"/><path d="M8.6 11.2h6.8"/></g>'
+  };
+
+
   function buildWall(){
     const list = models(); if(!list.length) return;
     const byBrand = new Map();
@@ -1613,7 +1642,9 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
     [...byBrand.entries()].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).forEach(([b, items])=>{
       const el = document.createElement('button');
       el.className = 'btile';
-      el.innerHTML = '<div class="bm">'+b+'</div><div class="bc">'+items.length+(ARL()?' موديل':' models')+'</div>';
+      const mk = MARK[b] || ('<text x="12" y="16.4" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor">'+b.slice(0,2).toUpperCase()+'</text>');
+      el.innerHTML = '<svg class="bmark" viewBox="0 0 24 24" aria-hidden="true">'+mk+'</svg>'
+        + '<div class="bm">'+b+'</div><div class="bc">'+items.length+(ARL()?' موديل':' models')+'</div>';
       el.addEventListener('click', ()=> openBrand(b));
       wall.appendChild(el);
     });
@@ -1630,7 +1661,7 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
       const wt = m.weight ? Math.round(m.weight)+' kg' : '';
       card.innerHTML = '<div class="ph"><span>'+brand+'</span>'
         + '<img loading="lazy" alt="" src="thumbs/'+m.id+'.jpg" onerror="this.style.display=\'none\'">'
-        + '</div><div class="mi"><b>'+m.name+'</b><i>'+[hp,wt].filter(Boolean).join(' · ')+'</i></div>';
+        + '</div><div class="mi"><b>'+m.name+'</b><i><bdi dir="ltr">'+[hp,wt].filter(Boolean).join(' · ')+'</bdi></i></div>';
       card.addEventListener('click', ()=> pick(m));
       grid.appendChild(card);
     });
@@ -1658,9 +1689,9 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
         + '<button data-t="light">'+(ar?'فاتح':'Light')+'</button><button data-t="dark">'+(ar?'غامق':'Dark')+'</button>'
       + '</span></div>'
       + '<div class="hr"></div>'
-      + '<div class="mrow" id="mStart"><span>'+(ar?'شاشة البداية':'Start screen')+'</span><span class="k">⌂</span></div>'
-      + '<div class="mrow" id="mGarage"><span>'+(ar?'الجراج المحفوظ':'Saved builds')+'</span><span class="k">▤</span></div>'
-      + '<div class="mrow" id="mReset"><span>'+(ar?'رجّع كل حاجة (إعادة تحميل)':'Reset everything (reload)')+'</span><span class="k">↺</span></div>'
+      + '<div class="mrow" id="mStart"><span>'+(ar?'شاشة البداية':'Start screen')+'</span></div>'
+      + '<div class="mrow" id="mGarage"><span>'+(ar?'الجراج المحفوظ':'Saved builds')+'</span></div>'
+      + '<div class="mrow" id="mReset"><span>'+(ar?'رجّع كل حاجة (إعادة تحميل)':'Reset everything (reload)')+'</span></div>'
       + '<div class="hr"></div>'
       + '<div class="mrow"><span class="k">EL GARAGE · By Mohamed Esam</span></div>';
     const curLang = (document.documentElement.lang||'ar');
