@@ -62,7 +62,7 @@ html[dir="rtl"] .top{padding-left:18px;padding-right:26px}
 html[dir="rtl"] .rail{left:auto;right:26px}
 html[dir="rtl"] .sheet{left:50%;right:auto}
 html[dir="rtl"] .sheet.hide{transform:translateX(-120%)}
-html[dir="rtl"] .credit{right:auto;left:26px;text-align:left}
+html[dir="rtl"] .credit{right:auto;left:16px;text-align:right}
 html[dir="rtl"] .hud{left:50%;right:auto;transform:translateX(-50%)}
 html[dir="rtl"] .rail{bottom:150px}
 html[dir="rtl"] .mcard:hover{transform:translateX(-3px)}
@@ -103,7 +103,9 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
 
 /* HUD */
-.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:16;display:flex;align-items:center;gap:4px;max-width:calc(100vw - 28px);overflow:visible;padding-bottom:2px;transition:opacity .25s,transform .3s}
+.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:16;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;row-gap:6px;max-width:min(900px,calc(100vw - 24px));overflow:visible;padding-bottom:2px;transition:opacity .25s,transform .3s}
+.hud .g.dyno{order:2;flex:0 0 250px;max-width:250px;padding:6px 8px}
+.hud .g.dyno canvas{max-height:92px}
 .hud::-webkit-scrollbar{display:none}
 .hud .g{min-width:74px;display:flex;flex-direction:column;justify-content:center;padding:5px 9px}
 .hud .g .v{font-size:13px}
@@ -168,7 +170,7 @@ body.nohud .hud .g.dyno{display:none}
 .loadbox i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
 .toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:var(--txt);color:var(--bg);font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.credit{position:fixed;right:14px;bottom:74px;z-index:14;font-size:10px;color:var(--muted);text-align:right;line-height:1.5;max-width:320px}
+.credit{position:fixed;right:auto;bottom:6px;inset-inline-start:16px;z-index:14;font-size:9px;color:var(--muted);text-align:start;line-height:1.4;max-width:44vw;opacity:.62}
 .credit b{color:var(--muted);font-weight:600}
 .sitefoot{position:fixed;left:16px;bottom:12px;z-index:13;display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none;direction:ltr}
 .sitefoot b{color:var(--muted);font-weight:800;letter-spacing:.2em}
@@ -283,6 +285,9 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 #modelGrid .mcard .mi{padding:11px 13px 13px;width:100%;box-sizing:border-box}
 #modelGrid .mcard .mi b{display:block;font-size:14px;font-weight:800}
 #modelGrid .mcard .mi i{display:block;font-style:normal;font-size:11px;color:#8d99a8;margin-top:4px}
+.top .chip:not(.sel){display:none!important}
+.top .chip.sel{display:inline-flex!important}
+.top #menuBtn{display:grid!important}
 #menuBtn{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
 #menu{position:fixed;inset-inline-start:12px;top:60px;z-index:130;width:290px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(13,17,24,.94);backdrop-filter:blur(22px);box-shadow:0 26px 70px rgba(0,0,0,.55);padding:10px;display:none;color:#e9eef6}
 #menu.on{display:block;animation:menuIn .24s cubic-bezier(.2,.8,.2,1)}
@@ -290,6 +295,9 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 #menu .mh{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:800;padding:8px 10px 6px}
 #menu .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;font-size:12.5px;cursor:pointer;transition:.15s}
 #menu .mrow:hover{background:rgba(255,255,255,.07)}
+#menu .tray{display:flex;flex-wrap:wrap;gap:6px;padding:10px 6px 6px;border-top:1px solid rgba(255,255,255,.08);margin-top:6px}
+#menu .tray .chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);font-size:11px;padding:7px 10px}
+#menu .tray .chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 #menu .mrow .k{color:#8d99a8}
 #menu .segm{display:flex;gap:4px}
 #menu .segm button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#a9b4c2;font:inherit;font-size:11px;padding:5px 9px;border-radius:8px;cursor:pointer}
@@ -389,6 +397,7 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 </div>
 <div id="menu"></div>
 
+
 <div id="splash"><div class="sp"><div class="mark"><span class="dot"></span>EL<i>/</i>GARAGE</div><div class="ar">الجراج</div><div class="by">By Mohamed Esam</div><div class="bar"></div></div></div>
 <script>
 (function(){
@@ -410,7 +419,7 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
     <button data-env="workshop" data-i18n="env.workshop">Workshop</button>
     <button data-env="night" data-i18n="env.night">Night</button>
   </div>
-  <button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span></button>
+<button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span></button>
   <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
   <button class="chip" id="lockBtn"><span><span class="k" id="lockK">اقفل</span><span class="v">◧</span></span></button>
   <button class="chip" id="wheelBtn"><span><span class="k" id="wheelK">الجنط</span><span class="v">◎</span></span></button>
@@ -462,7 +471,7 @@ const FIN = FINISHES;
 
 /* ---------- language + theme ---------- */
 let LANG = localStorage.getItem('apex.lang') || 'ar';
-let THEME = localStorage.getItem('apex.theme') || 'light';
+let THEME = localStorage.getItem('apex.theme') || 'dark';
 function dict(){
   const base = I18N.en;
   const raw = I18N[LANG] || {};
@@ -1181,7 +1190,11 @@ function chips(o){
   if(o.df) a.push('+'+o.df+(A?' دفع':' df'));
   if(o.stab) a.push((o.stab>0?'+':'')+o.stab+(A?' ثبات':' stab'));
   if(o.cool) a.push('+'+o.cool+(A?' تبريد':' cool'));
-  return a.slice(0,3).map(t=>`<i class="chipx">${t}</i>`).join('');
+  return a.slice(0,3).map(t=>{
+    const sp = String(t).indexOf(' ');
+    const num = sp<0 ? t : t.slice(0,sp), unit = sp<0 ? '' : t.slice(sp+1);
+    return `<i class="chipx"><bdi dir="ltr">${num}</bdi>${unit?' '+unit:''}</i>`;
+  }).join('');
 }
 function optx(o,key,color,arrKey){
   const tr = arrKey ? catText(arrKey, o.id) : null;
@@ -1837,6 +1850,17 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
     menu.querySelector('#mStart').addEventListener('click', ()=>{ menu.classList.remove('on'); openStart(); });
     menu.querySelector('#mGarage').addEventListener('click', ()=>{ menu.classList.remove('on'); try{ window.APP.openGarage(); }catch(e){} });
     menu.querySelector('#mReset').addEventListener('click', ()=> location.reload());
+    const tray = document.createElement('div');
+    tray.className = 'tray';
+    [['spinBtn',ar?'الدوران':'Turntable'],['shotBtn',ar?'صورة PNG':'Snapshot'],['lockBtn',ar?'قفل الكاميرا':'Lock camera'],
+     ['wheelBtn',ar?'استوديو الجنط':'Wheel studio'],['hudBtn',ar?'إخفاء الأرقام':'Numbers'],['themeBtn',ar?'الوضع':'Theme']]
+      .forEach(([id,label])=>{
+        const b = document.createElement('button');
+        b.className = 'chip'; b.textContent = label;
+        b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=document.getElementById(id); if(t) t.click(); });
+        tray.appendChild(b);
+      });
+    menu.appendChild(tray);
   }
   const mb = document.getElementById('menuBtn');
   if(mb) mb.addEventListener('click', (e)=>{ e.stopPropagation(); buildMenu(); menu.classList.toggle('on'); });
