@@ -1,0 +1,106 @@
+/* ============================================================
+   APEX STUDIO — mechanics catalog (mech.js)
+   Every part carries a price, a weight and a measured effect.
+   effect keys: hpPct hpFlat tqPct tqFlat wt grip drag df accelF brake stab cool nos elec
+   The couplings live in computeNums() in index.html: boost needs
+   forged internals and cooling, a race map needs forged parts,
+   nitrous without forged pistons only lands at 55%.
+   ============================================================ */
+
+const MECH = {
+  internals: { title:['Inside the engine','المحرك من جوه'], opts:[
+    { id:'stock',   n:'Stock internals',  a:'محرك ستوك',        price:0,    wt:0,   d:'Factory pistons, rods and head. Reliable, and the ceiling on everything you add later.', ad:'البساتم والذراعات زي ما نزلت من المصنع. موثوق، وهو السقف اللي أي تعديل بعده بيقف عنده.' },
+    { id:'forged',  n:'Forged pistons',   a:'بساتم فورج',       price:6500, wt:-4,  hpPct:4, d:'Forged pistons and rods take real boost without letting go. Unlocks the full gain from turbo and nitrous.', ad:'بساتم وذراعات فورج بتستحمل البوست من غير ما تفتح. بتفتح كل مكسب التيربو والنيتروز.' },
+    { id:'injectors',n:'Big injectors',   a:'بخاخات كبيرة',     price:1800, wt:0,   hpPct:2, d:'Bigger injectors and a stronger pump so the fuel keeps up with the air.', ad:'بخاخات أكبر وطرمبة أقوى عشان البنزين يلحق الهوا.' },
+    { id:'head',    n:'Ported head',      a:'هيد بورتد',        price:5200, wt:-3,  hpPct:6, tqPct:2, d:'Ported and polished ports with bigger valves. The engine breathes properly.', ad:'تنعيم وتوسيع الممرات مع صبابات أكبر. المحرك بيتنفس صح.' },
+    { id:'stroker', n:'Stroker kit',      a:'كيت ستروكر',       price:9000, wt:2,   hpPct:3, tqPct:9, d:'Longer stroke: more torque everywhere, lower redline.', ad:'شوط أطول: عزم أكتر في كل النطاق، لكن لفات أقل.' }
+  ]},
+  nos: { title:['Nitrous','النيتروز'], opts:[
+    { id:'none',   n:'No nitrous',       a:'بدون نيتروز',      price:0,    wt:0,   d:'Nothing to refill, nothing to break.', ad:'مفيش حاجة تتعبّى ومفيش حاجة تبوظ.' },
+    { id:'dry50',  n:'Dry shot +50 hp',  a:'نيتروز جاف +50',   price:1800, wt:6,   hpFlat:50,  tqFlat:60,  nos:50,  d:'Small dry shot. Cheap power for a few seconds at a time.', ad:'شوت جاف صغير. قدرة رخيصة لثواني بس.' },
+    { id:'wet100', n:'Wet shot +100 hp', a:'نيتروز مبلل +100', price:3200, wt:9,   hpFlat:100, tqFlat:130, nos:100, d:'Wet kit adds fuel with the gas: a safe 100 hp on demand.', ad:'كيت مبلل بيضيف بنزين مع الغاز: ١٠٠ حصان عند الطلب بأمان.' },
+    { id:'direct', n:'Direct port +200', a:'نيتروز مباشر +200',price:6500, wt:14,  hpFlat:200, tqFlat:240, nos:200, d:'One nozzle per cylinder. Race-only, and it needs forged internals.', ad:'بخاخ لكل سلندر. للحلبة بس، ومحتاج بساتم فورج.' }
+  ]},
+  cool: { title:['Cooling','التبريد'], opts:[
+    { id:'stock',  n:'Stock cooling',    a:'تبريد ستوك',       price:0,    wt:0,   d:'Factory radiator and fan. Fine until you add boost.', ad:'رادياتير ومروحة المصنع. تمام لحد ما تضيف بوست.' },
+    { id:'rad',    n:'Sport radiator',   a:'رادياتير رياضي',   price:900,  wt:3,   hpFlat:4, cool:1, d:'Bigger aluminium core: coolant stays down a lap longer.', ad:'قلب ألومنيوم أكبر: المية تفضل باردة لفة أطول.' },
+    { id:'fan',    n:'Electric fan kit', a:'مروحة كهربائية',   price:400,  wt:1,   cool:1, d:'Pulls more air through the core at low speed and in traffic.', ad:'بشفط هوا أكتر على السرعات الواطية وفي الزحمة.' },
+    { id:'oil',    n:'Oil cooler',       a:'كولر زيت',         price:1400, wt:5,   hpFlat:3, cool:1, d:'Oil temperature is what actually kills a boosted engine. This keeps it down.', ad:'حرارة الزيت هي اللي بتقتل المحرك المتيربو. ده بينزلها.' },
+    { id:'full',   n:'Full cooling pack',a:'باكدج تبريد كامل', price:2600, wt:7,   hpFlat:9, cool:2, d:'Radiator, fan, oil cooler and ducting. Sustained power, not one pull.', ad:'رادياتير ومروحة وكولر زيت ومسارات هوا. قدرة مستمرة مش سحبة واحدة.' }
+  ]},
+  trans: { title:['Gearbox','الفتيس'], opts:[
+    { id:'stock',  n:'Stock gearbox',    a:'فتيس ستوك',        price:0,    wt:0,   accelF:1,    d:'Whatever the car came with. Smooth and cheap to live with.', ad:'زي ما نزل من المصنع. ناعم ورخيص في الصيانة.' },
+    { id:'dct',    n:'Dual-clutch (DCT)',a:'فتيس DCT',         price:7000, wt:14,  accelF:0.94, d:'Two clutches, shifts in milliseconds: every gear change costs you almost nothing.', ad:'كلتشين وتبديل في أجزاء من الثانية: كل نقلة بتكلفك حاجة بسيطة.' },
+    { id:'seq',    n:'Sequential',       a:'فتيس سيكوينشال',   price:9500, wt:-6,  accelF:0.90, d:'Dog-box sequential with a flat-shift. Brutal, loud, and the fastest way through the gears.', ad:'سيكوينشال بدون سنكرو مع فلاشيفت. عنيف وصوته عالي وأسرع طريقة تعدي الغيارات.' },
+    { id:'clutch', n:'Sport clutch',     a:'كلاتش رياضي',      price:2600, wt:-3,  accelF:0.97, d:'Stronger clutch that bites harder: less slip off the line.', ad:'كلاتش أقوى بيعض أسرع: انزلاق أقل في الانطلاقة.' },
+    { id:'fly',    n:'Light flywheel',   a:'فلاي ويل خفيف',    price:1600, wt:-7,  accelF:0.98, d:'The engine revs and drops instantly. Sharper response, easier to stall.', ad:'المحرك يطلع وينزل في اللفات فورًا. استجابة أحد، وأسهل إنه يطفي.' }
+  ]},
+  susp: { title:['Suspension','التعليق'], opts:[
+    { id:'stock',  n:'Stock suspension', a:'تعليق ستوك',       price:0,    wt:0,   d:'Comfort springs and dampers. Soaks up everything.', ad:'سوست ومساعدين للمريحة. بيبلع كل حاجة.' },
+    { id:'coil',   n:'Coilovers',        a:'كويل أوفر',        price:1800, wt:-4,  grip:5,  stab:2, d:'Adjustable height and damping: flatter cornering, still usable daily.', ad:'ارتفاع وتربية قابلة للتظبيط: ميل أقل في المنحنيات ولسه تنفع كل يوم.' },
+    { id:'air',    n:'Air suspension',   a:'سبنشن هوائي',      price:4200, wt:6,   grip:-2, stab:1, d:'Lifts and drops at a button. Great for speed bumps and photos, softer on track.', ad:'بيطلع وينزل بزرار. ممتاز للمطبات والصور، أطرى على الحلبة.' },
+    { id:'race',   n:'Race dampers',     a:'مساعدين حلبة',     price:4800, wt:-6,  grip:9,  stab:6, d:'Two-way adjustable race units. Track sharp, road harsh.', ad:'مساعدين حلبة بتظبيط اتجاهين. حاد على الحلبة وناشف على الطريق.' },
+    { id:'diff',   n:'Limited-slip diff',a:'دفتر لوك',         price:3400, wt:4,   grip:6,  stab:3, d:'Locks the rear axle so both wheels pull: the car rotates instead of spinning one tyre.', ad:'بيقفل المحور الخلفي فالعجلتين بيشدوا: العربية بتلف بدل ما عجلة تلف في الهوا.' },
+    { id:'sway',   n:'Anti-roll bars',   a:'ستب بار',          price:900,  wt:2,   grip:4,  stab:4, d:'Thicker bars tie the two sides together: much less body roll.', ad:'قضبان أتخن بتربط الناحيتين: ميل جسم أقل بكتير.' }
+  ]},
+  brakes: { title:['Brakes','الفرامل'], opts:[
+    { id:'stock',  n:'Stock brakes',     a:'فرامل ستوك',       price:0,    wt:0,   d:'Steel discs and soft pads. Fine once, then they fade.', ad:'أقراص حديد وتيل ناعم. تمام مرة واحدة وبعدها بيسخن.' },
+    { id:'bbk',    n:'Big brake kit',    a:'بيج بريك كيت',     price:3200, wt:-2,  brake:10, grip:2, d:'Six-piston calipers and bigger discs: shorter stops, no fade.', ad:'كالبرات ٦ مكابس وأقراص أكبر: مسافة وقوف أقصر ومن غير سخونة.' },
+    { id:'ceramic',n:'Carbon ceramic',   a:'فرامل سيراميك',    price:7500, wt:-9,  brake:16, grip:2, d:'Carbon-ceramic discs: massive stopping power and nine kilos saved.', ad:'أقراص سيراميك كربون: قوة وقوف جبارة و٩ كيلو أقل.' },
+    { id:'lines',  n:'Braided lines',    a:'خطوط فرامل',       price:500,  wt:0,   brake:5, d:'Braided hoses stop the pedal going soft when the fluid gets hot.', ad:'خراطيم مجدولة بتمنع الدواسة إنها تطرى لما السايل يسخن.' },
+    { id:'fluid',  n:'High-temp fluid',  a:'سايل عالي الحرارة', price:220,  wt:0,   brake:3, d:'Race fluid with a much higher boiling point. Cheap insurance.', ad:'سايل حلبة بنقطة غليان أعلى بكتير. تأمين رخيص.' }
+  ]},
+  body: { title:['Carbon & body','كربون وبودي'], opts:[
+    { id:'stock',  n:'Stock panels',     a:'بودي ستوك',        price:0,    wt:0,   d:'Steel and aluminium as it left the factory.', ad:'صاج وألومنيوم زي ما خرج من المصنع.' },
+    { id:'hood',   n:'Carbon hood',      a:'كابوت كربون',      price:2200, wt:-9,  stab:1, d:'Carbon bonnet: nine kilos off the nose, which is where you feel it most.', ad:'كابوت كربون: ٩ كيلو أقل من قدام، وده المكان اللي بتحسه.' },
+    { id:'doors',  n:'Carbon doors',     a:'أبواب كربون',      price:3800, wt:-16, d:'Carbon door skins with the standard hinges and trim.', ad:'جلد أبواب كربون بالمفصلات والفرش الأصلي.' },
+    { id:'roof',   n:'Carbon roof',      a:'سقف كربون',        price:2400, wt:-8,  stab:2, d:'Carbon roof drops the centre of gravity more than the kilos suggest.', ad:'سقف كربون بينزّل مركز الثقل أكتر من الأرقام.' },
+    { id:'wide',   n:'Widebody kit',     a:'وايد بودي',        price:8500, wt:12,  grip:5, df:10, d:'Wider arches and bigger track: more mechanical grip, more drag.', ad:'رفارف أعرض ومحور أعرض: تماسك ميكانيكي أكتر ومقاومة هوا أكتر.' },
+    { id:'full',   n:'Full carbon body', a:'بودي كربون كامل',  price:16000,wt:-48, grip:2, stab:2, d:'Every panel in carbon. The single biggest weight change you can buy.', ad:'كل قطعة في العربية كربون. أكبر تغيير في الوزن تقدر تشتريه.' }
+  ]},
+  tyres: { title:['Tyres','الإطارات'], opts:[
+    { id:'street', n:'Street tyres',     a:'إطارات طريق',      price:0,    wt:0,   d:'All-round road tyre. Quiet, lasts long, average grip.', ad:'إطار طريق لكل الاستخدامات. هادي وبعيش ومتوسط التماسك.' },
+    { id:'sport',  n:'Sport tyres',      a:'إطارات سبورت',     price:900,  wt:0,   grip:6,  d:'Softer compound: much more grip, wears faster.', ad:'خلطة أطرى: تماسك أكتر بكتير وبيتأكل أسرع.' },
+    { id:'drift',  n:'Drift tyres',      a:'إطارات دريفت',     price:1200, wt:-2,  grip:-1, stab:-6, accelF:0.99, d:'Hard, narrow and happy to slide. Built to smoke, not to grip.', ad:'ناشفة وضيقة وبتحب التزحلق. معمولة للدخان مش للتماسك.' },
+    { id:'semi',   n:'Semi-slicks',      a:'سيمي سليك',        price:2400, wt:-2,  grip:11, d:'Track-day tyre with road legality. Huge dry grip, scary in rain.', ad:'إطار حلبة مرخّص للطريق. تماسك جاف رهيب ومخيف في المطر.' },
+    { id:'slick',  n:'Race slicks',      a:'سليك حلبة',        price:3800, wt:-4,  grip:16, d:'No tread at all. Maximum dry grip, useless on a wet road.', ad:'من غير نقشة خالص. أقصى تماسك جاف وبلا فايدة في المطر.' },
+    { id:'drag',   n:'Drag radials',     a:'إطارات دراج',      price:3000, wt:-3,  grip:8, accelF:0.96, drag:0.02, d:'Sticky and tall for the launch: huge off the line, and it costs top speed.', ad:'ناشفة وطويلة للانطلاقة: خرجة جبارة، وبتخسر سرعة قصوى.' }
+  ]},
+  elec: { title:['Electronics','إلكترونيات'], opts:[
+    { id:'stock',  n:'Stock electronics',a:'إلكترونيات ستوك',  price:0,    wt:0,   d:'Factory computers and driver aids. Safe and slow to react.', ad:'كمبيوترات وأنظمة المصنع. آمنة وبتتفاعل ببطء.' },
+    { id:'launch', n:'Launch control',   a:'لانش كنترول',      price:1500, wt:3,   accelF:0.95, stab:1, d:'Holds the revs and feeds the power in: a repeatable launch every time.', ad:'بيثبّت اللفات ويدخل القدرة بالتدريج: انطلاقة متكررة كل مرة.' },
+    { id:'drift',  n:'Drift mode',       a:'دريفت مود',        price:900,  wt:0,   grip:2, stab:-3, d:'Loosens the rear so it steps out when you ask. Not for the school run.', ad:'بيرخي الخلف عشان يفلت لما تطلب. مش للاستخدام اليومي.' },
+    { id:'stand',  n:'Standalone ECU',   a:'ECU مستقل',        price:4200, wt:-1,  hpPct:5, stab:1, d:'Full control of fuel and spark: the key to making a big build drivable.', ad:'تحكم كامل في البنزين والشرارة: مفتاح إن البناء الكبير يبقى سهل السواقة.' },
+    { id:'tc',     n:'Traction control', a:'تراكشن كنترول',    price:1200, wt:2,   accelF:0.97, stab:5, d:'Cuts power the moment a wheel spins: fewer wheelspin launches, more consistency.', ad:'بيقطع القدرة أول ما عجلة تلف: انطلاقات أقل فرفرة وثبات أعلى.' }
+  ]},
+  safety: { title:['Bracing & safety','تقوية وحماية'], opts:[
+    { id:'stock',  n:'No bracing',       a:'بدون تقوية',       price:0,    wt:0,   d:'The shell as it came.', ad:'الهيكل زي ما هو.' },
+    { id:'strut',  n:'Strut brace',      a:'ستب بار',          price:450,  wt:3,   grip:2, stab:2, d:'Ties the front towers together so the shell flexes less in corners.', ad:'بيربط قواعد المساعدين قدام عشان الهيكل يلتوي أقل في المنحنيات.' },
+    { id:'rollbar',n:'Roll bar',         a:'رول بار',          price:1800, wt:22,  grip:4, stab:6, d:'A proper bar behind the seats: stiffens the car and keeps the roof up if it goes wrong.', ad:'بار حقيقي ورا الكراسي: بيشد العربية وبيحافظ على السقف لو حصل حاجة.' },
+    { id:'cage',   n:'Full roll cage',   a:'قفص حماية كامل',   price:3200, wt:38,  grip:7, stab:9, d:'Welded cage through the shell. The stiffest and heaviest thing you can bolt in.', ad:'قفص ملحوم في الهيكل. أشد وأتقل حاجة تقدر تركّبها.' }
+  ]},
+  lights: { title:['Lights','الإضاءة'], opts:[
+    { id:'stock',  n:'Stock lights',     a:'إضاءة ستوك',       price:0,    wt:0,   d:'Halogen as the car came. Warm, cheap, dim.', ad:'هالوجين زي ما العربية نزلت. دافي ورخيص وضعيف.' },
+    { id:'led',    n:'LED upgrade',      a:'إضاءة LED',        price:600,  wt:0,   d:'White, crisp and cheap to run. The sensible upgrade.', ad:'أبيض ونضيف ورخيص. الترقية المعقولة.' },
+    { id:'xenon',  n:'Xenon HID',        a:'زينون',            price:900,  wt:1,   d:'Bright blue-white beam with a long reach on a dark road.', ad:'شعاع أزرق أبيض قوي ومدى طويل على طريق مظلم.' },
+    { id:'laser',  n:'Laser headlights', a:'إضاءة ليزر',       price:2400, wt:0,   d:'Laser high beam: daylight at 600 metres. The most expensive way to see.', ad:'نور عالي ليزر: نهار على ٦٠٠ متر. أغلى طريقة تشوف بيها.' }
+  ]},
+  audio: { title:['Sound','الصوت'], opts:[
+    { id:'stock',  n:'Stock audio',      a:'صوت ستوك',         price:0,    wt:0,   d:'Factory speakers and head unit.', ad:'سماعات وكاسيت المصنع.' },
+    { id:'prem',   n:'Premium system',   a:'نظام بريميوم',     price:1800, wt:12,  d:'Amps, a sub and sound deadening: the cabin you want on a long drive.', ad:'أمبليفاير وصب وود وعزل صوت: كابينة مريحة في المشاوير الطويلة.' },
+    { id:'strip',  n:'Strip the audio',  a:'شيل الصوت',        price:0,    wt:-14, d:'Speakers, wiring and deadening out: fourteen kilos gone, and you hear the engine instead.', ad:'السماعات والضفيرة والعزل بره: ١٤ كيلو أقل، وتسمع المحرك بدالها.' }
+  ]}
+};
+
+/* full titanium system slots in after the existing exhaust options */
+const MECH_EXHAUST = ENGINE.exhaust.concat([
+  { id:'titanium', name:'Full titanium', price:4200, hpFlat:22, tqFlat:18, wt:-16, airflow:20,
+    desc:'Titanium from the manifold back: lighter than steel, better flow, and it sings.',
+    ar:'عادم تيتانيوم كامل', arDesc:'تيتانيوم من المانيفولد لورا: أخف من الصاج وتدفق أحسن وصوته بيرن.' }
+]);
+
+/* two more finishes so matte and chrome are real choices, not labels */
+FINISHES.push(
+  { id:'chrome', name:'Chrome', price:3600, spec:1, flake:0, sat:1, ar:'كروم', arDesc:'مرايا حقيقية: بيوريك كل انعكاس في الاستوديو.', desc:'Real mirror finish: every reflection in the studio shows in the panel.' },
+  { id:'matte',  name:'Matte wrap', price:2400, spec:0.08, flake:0, sat:.85, ar:'لف مطفي', arDesc:'مطفي ناعم من غير لمعة خالص. بيخفي الخطوط وبيبرز الشكل.', desc:'Flat and soft with no shine at all. Hides scratches, shows shape.' }
+);
