@@ -459,26 +459,52 @@ async function loadModel(entry){
     });
   });
 
+  // ---- procedural parts in world-metre space, mounted so root scale/rotation still apply ----
+  const sh = new THREE.Vector3(c.x, box.min.y, c.z);   // car floor-centre in pre-shift world coords
+  const off = root.position.clone();                    // root offset after centring the model
+  const mount = new THREE.Group();
+  mount.scale.setScalar(1/s);
+  root.add(mount);
+  const rearX = box.min.x - off.x + size.x*0.055;      // tail end (front grille sits at +x)
+  const midZ  = (box.min.z + box.max.z)/2 - off.z;
   const wing = new THREE.Group();
   {
-    const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.34, metalness:.62});
-    const span = size.z*0.70, chord = size.x*0.085, th = Math.max(0.025, size.y*0.022);
+    const carbon = new THREE.MeshStandardMaterial({color:0x14181e, roughness:.36, metalness:.6});
+    const span = size.z*0.66, chord = size.x*0.075, th = Math.max(0.02, size.y*0.018);
+    const yGt = size.y*0.82 - off.y, yDuck = size.y*0.70 - off.y, yLip = size.y*0.60 - off.y;
     const el = new THREE.Mesh(new THREE.BoxGeometry(chord, th, span), carbon);
-    el.position.y = size.y*0.66; el.castShadow = true;
-    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.5, size.y*0.20, th*1.6), carbon);
-    up1.position.set(0, size.y*0.58, -span*0.28);
-    const up2 = up1.clone(); up2.position.z = span*0.30;
-    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.1, size.y*0.10, th*1.2), carbon);
-    ep1.position.set(0, size.y*0.66, -span*0.5);
-    const ep2 = ep1.clone(); ep2.position.z = span*0.5;
-    up1.userData.wingOnly = up2.userData.wingOnly = ep1.userData.wingOnly = ep2.userData.wingOnly = true;
-    wing.userData.lip = el;
+    el.position.set(rearX, yGt, midZ);
+    const upH = size.y*0.22;
+    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.45, upH, th*1.6), carbon);
+    up1.position.set(rearX, yGt - upH*0.5 - th*0.5, midZ - span*0.30);
+    const up2 = up1.clone(); up2.position.z = midZ + span*0.30;
+    const epH = size.y*0.15;
+    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.15, epH, th*1.5), carbon);
+    ep1.position.set(rearX, yGt, midZ - span*0.5);
+    const ep2 = ep1.clone(); ep2.position.z = midZ + span*0.5;
+    [up1,up2,ep1,ep2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
+    wing.userData.lip = el; wing.userData.yGt = yGt; wing.userData.yDuck = yDuck; wing.userData.yLip = yLip;
     wing.add(el, up1, up2, ep1, ep2);
-    wing.position.set(-size.x*0.37, 0, 0);
-    root.add(wing);
+    mount.add(wing);
+  }
+  // exhaust tips (appear when an exhaust is fitted)
+  const tips = new THREE.Group();
+  {
+    const tipMat = new THREE.MeshStandardMaterial({color:0xc2c8d0, roughness:.22, metalness:.96});
+    const nTip = entry.kind==='moto' ? 1 : 2;
+    for(let i=0;i<nTip;i++){
+      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * size.z*0.16;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(size.y*0.055, size.y*0.055, size.x*0.10, 18), tipMat);
+      t.rotation.z = Math.PI/2;
+      t.position.set(box.min.x - off.x - size.x*0.004, size.y*0.21 - off.y, z);
+      t.castShadow = true;
+      tips.add(t);
+    }
+    tips.visible = false;
+    mount.add(tips);
   }
 
-  current = { root, baseY: root.rotation.y, wing, wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], entry };
+  current = { root, baseY: root.rotation.y, wing, tips, wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], entry };
   scene.add(root);
   document.getElementById('load').hidden = true;
   const isMoto = entry.kind==='moto';
@@ -513,7 +539,17 @@ function applyBuild(){
     current.wing.visible = state.spoiler !== 'none';
     const gt = state.spoiler === 'gt';
     current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
-    if(current.wing.userData.lip) current.wing.userData.lip.scale.y = gt ? 1 : (state.spoiler==='ducktail' ? .9 : .55);
+    const lip = current.wing.userData.lip;
+    if(lip){
+      const ud = current.wing.userData;
+      lip.position.y = gt ? ud.yGt : (state.spoiler==='ducktail' ? ud.yDuck : ud.yLip);
+      lip.scale.set(gt?1:(state.spoiler==='ducktail'?1.22:0.88), gt?1:(state.spoiler==='ducktail'?1.7:0.7), gt?1:(state.spoiler==='ducktail'?1.06:0.95));
+    }
+  }
+  if(current.tips){
+    current.tips.visible = state.exhaust !== 'stock';
+    const k = state.exhaust==='straight' ? 1.28 : state.exhaust==='turboback' ? 1.14 : 1.06;
+    current.tips.scale.set(1, k, k);
   }
   const drop = {stock:0, sport:0.035, track:0.06, rally:-0.03}[state.ride] || 0;
   current.bodyParts.forEach(p=> p.position.y = -drop);
