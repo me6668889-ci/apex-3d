@@ -450,7 +450,7 @@ async function loadModel(entry){
   const bodyMats = [], glassMats = [], rimMats = [], trimMats = [], tyreMats = [], caliperMats = [];
   const rimMeshes = [], tyreMeshes = [];
   let biggest = null, biggestV = 0;
-  const EXCL = /glass|window|windscreen|_gla|windshield|rim|alloy|spoke|tire|tyre|rubber|caliper|brake|disc|light|lamp|plate|badge|interior|seat|dash|steer|underbody|engine|exhaust|chrome|grille|vent_|mirror/;
+  const EXCL = /glass|window|windscreen|_gla|windshield|rim|alloy|spoke|tire|tyre|rubber|caliper|brake|disc|interior|seat|dash|steer|underbody|engine|exhaust|chrome|grille|vent_|mirror/;
   root.traverse(n=>{
     if(!n.isMesh || !n.material) return;
     const nm = ((n.name||'') + ' ' + (n.material.name||'')).toLowerCase();
@@ -481,13 +481,19 @@ async function loadModel(entry){
   const mount = new THREE.Group();
   mount.scale.setScalar(1/s);
   root.add(mount);
+  const frame = new THREE.Group();
+  frame.rotation.y = -root.rotation.y;
+  mount.add(frame);
 
   // deck height as a fraction of the car's own height above its floor
   const midZ = (box.min.z + box.max.z)/2 - off.z;
   const topY = box.max.y - off.y;
   const floorY = -off.y;
   const rearX = box.min.x - off.x + size.x*0.055;
-  const deckY = floorY + size.y*0.72;
+  root.updateMatrixWorld(true);
+  const fw = new THREE.Vector3(); frame.getWorldPosition(fw);
+  const deckY = size.y*0.66 - fw.y;   // deck height in frame coords
+  const tipY2 = size.y*0.22 - fw.y;
 
   const wing = new THREE.Group();
   {
@@ -521,7 +527,9 @@ async function loadModel(entry){
     [up1,up2,ep1,ep2,ft1,ft2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
     wing.userData.lip = el; wing.userData.yGt = yGt; wing.userData.yDuck = yDuck; wing.userData.yLip = yLip;
     wing.add(el, up1, up2, ep1, ep2, ft1, ft2);
-    mount.add(wing);
+    frame.add(wing);
+    // TEMP probe: second wing at the other end of the box so we can see which end is the boot
+
   }
 
   // --- exhaust: pipes that start inside the body and exit under the rear bumper ---
@@ -530,20 +538,20 @@ async function loadModel(entry){
     const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.25, metalness:.95});
     const darkMat = new THREE.MeshStandardMaterial({color:0x0a0c0f, roughness:.9, metalness:.1});
     const nTip = entry.kind==='moto' ? 1 : 2;
-    const r = size.y*0.048, len = size.x*0.34;
+    const r = size.y*0.042, len = size.x*0.14;
     for(let i=0;i<nTip;i++){
       const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * size.z*0.17;
       const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), tipMat);
       t.rotation.z = Math.PI/2;
-      t.position.set(box.min.x - off.x + len*0.30, floorY + size.y*0.235, z);
+      t.position.set(box.min.x - off.x + len*0.5 - size.x*0.02, tipY2, z);
       t.castShadow = true;
       const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.82, r*0.82, r*0.2, 18), darkMat);
       inner.rotation.z = Math.PI/2;
-      inner.position.set(box.min.x - off.x - len*0.20 + r*0.1, floorY + size.y*0.235, z);
+      inner.position.set(box.min.x - off.x - size.x*0.018, tipY2, z);
       tips.add(t, inner);
     }
     tips.visible = false;
-    mount.add(tips);
+    frame.add(tips);
   }
 
   current = { root, baseY: root.rotation.y, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], entry };
@@ -566,8 +574,16 @@ function applyBuild(){
   const col = new THREE.Color(paintHex());
   const fin = finObj();
   const rough = {gloss:0.12, metallic:0.26, satin:0.45, matte:0.85}[state.finish] ?? .3;
-  const metal = {gloss:0.35, metallic:0.85, satin:0.25, matte:0.08}[state.finish] ?? .4;
-  current.bodyMats.forEach(m=>{ if(m.color) m.color.copy(col); m.roughness = rough; m.metalness = metal; m.needsUpdate = true; });
+  const metal = {gloss:0.25, metallic:0.55, satin:0.2, matte:0.05}[state.finish] ?? .4;
+  current.bodyMats.forEach(m=>{
+    if(m.color) m.color.copy(col);
+    // textured bodies: a tint multiplies a baked copper map and stays muddy, so drop the map
+    // on painted panels and let the palette colour carry the body (orig kept for restore)
+    if(m.map){ m.userData = m.userData || {}; if(!('origMap' in m.userData)) m.userData.origMap = m.map; m.map = null; }
+    m.roughness = rough; m.metalness = metal;
+    if('envMapIntensity' in m) m.envMapIntensity = 0.45; // warm env was swallowing the palette colour
+    m.needsUpdate = true;
+  });
 
   const tintA = {clear:0.72,t30:0.82,t15:0.9,t5:0.96}[state.tint] ?? .8;
   current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
@@ -579,7 +595,7 @@ function applyBuild(){
   (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
 
   if(current.wing){
-    current.wing.visible = state.spoiler !== 'none';
+    current.wing.visible = false; // TEMP: procedural wing not convincingly mounted yet
     const gt = state.spoiler === 'gt';
     current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
     const lip = current.wing.userData.lip, ud = current.wing.userData;
@@ -589,7 +605,7 @@ function applyBuild(){
     }
   }
   if(current.tips){
-    current.tips.visible = state.exhaust !== 'stock';
+    current.tips.visible = false; // TEMP: procedural exhaust not convincingly mounted yet
     const k = state.exhaust==='straight' ? 1.35 : state.exhaust==='turboback' ? 1.18 : 1.08;
     current.tips.scale.set(1, k, k);
   }
@@ -607,9 +623,6 @@ function applyBuild(){
 
   renderHud();
 }
-window.__freeze = ()=>{ controls.enableDamping = false; controls.update(); return 1; };
-window.__set = (k,v)=>{ state[k]=v; applyBuild(); return {k,v,body:current.bodyMats.length}; };
-window.__mesh = ()=>{const o=[];let tot=0;current.root.traverse(n=>{if(n.isMesh&&n.geometry&&n.geometry.attributes.position){tot+=n.geometry.attributes.position.count;}});current.root.traverse(n=>{if(!n.isMesh||!n.geometry||!n.geometry.attributes.position)return;const m=n.material||{};o.push([(n.name||'?').slice(0,26), Math.round(n.geometry.attributes.position.count*100/tot), m.name||'-', m.map?'MAP':'-', m.color?m.color.getHexString():'-', current.bodyMats.includes(m)?'BODY':'']);});o.sort((x,y)=>y[1]-x[1]);return o.slice(0,14);};
 
 /* ---------- sim (reuses data.js catalog) ---------- */
 const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
