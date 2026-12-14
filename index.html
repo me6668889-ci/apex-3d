@@ -976,6 +976,20 @@ async function loadModel(entry){
     mats.forEach(m=>{ if(!bodyMats.includes(m)) bodyMats.push(m); });
   });
   if(!bodyMats.length && biggest) (Array.isArray(biggest.material)? biggest.material : [biggest.material]).forEach(m=>bodyMats.push(m));
+  /* Some of these files ship with a race livery baked into the body's base colour map: the
+     Lancer Evo X carries the 3D-TUNING / Mitsubishi decal sheet in image 1. The paint system
+     multiplies its colour onto that map, so the decals survive every paint. For those models
+     drop the map on the shell (and its decal meshes) so the body reads as paint. */
+  const CLEAN_BODY = ['3c67b5'];
+  if(CLEAN_BODY.some(k=>String(entry.id||'').includes(k) || String(entry.file||'').includes(k))){
+    bodyMats.forEach(m=>{
+      if(m.map){ m.map = null; }
+      m.transparent = false; m.opacity = 1; m.alphaTest = 0;
+      if('transmission' in m) m.transmission = 0;
+      m.needsUpdate = true;
+    });
+    root.traverse(n=>{ if(n.isMesh && /logo/i.test(((n.material && n.material.name)||'') + ' ' + (n.name||''))) n.visible = false; });
+  }
 
   // procedural parts are authored in world metres on a counter-scaled mount
   const off = root.position.clone();
