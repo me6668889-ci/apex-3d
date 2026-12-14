@@ -854,7 +854,7 @@ function loadAeroPart(file){
 
 async function loadModel(entry){
   state.model = entry.id;
-  currentAnchor = await aeroAnchorFor(entry.id);
+  currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
   document.getElementById('load').hidden = false;
   let gltf = cache.get(entry.id);
   if(!gltf){
@@ -1131,19 +1131,27 @@ async function loadModel(entry){
     fitPart({file:'models_parts/sport-rear-wing-design-08a4a4.glb', rotY:0, spanFit:0.80, lift:0.004}, 'ducktail', duckG);
     fitPart({file:'models_parts/universal-spoiler-2-d5ba2a.glb', rotY:Math.PI/2, spanFit:0.55, lift:0.002}, 'lip', lipG);
     }
-    // propose a mount anchor for this model: the rear edge of the boot/deck.
-    // Values are a starting point only; every model's final numbers are checked by eye
-    // and stored in anchors.json.
+    // propose a mount anchor: just behind the rear axle, on the deck (not the rear glass)
     wing.userData.proposeAnchor = ()=>{
-      const x = wbox.min.x + wsize.x*0.075;
-      const zc = carC.z;
-      let y = surfaceYw(x, zc);
-      if(!isFinite(y) || y < wbox.min.y + wsize.y*0.20) y = wbox.min.y + wsize.y*0.60;
-      const hA = castW(new THREE.Vector3(x, y - wsize.y*0.03, zc - wsize.z), new THREE.Vector3(0,0,1));
-      const hB = castW(new THREE.Vector3(x, y - wsize.y*0.03, zc + wsize.z), new THREE.Vector3(0,0,-1));
-      let width = (hA && hB) ? Math.abs(hB.z - hA.z) : wsize.x*0.34;
-      width = Math.min(width, wsize.x*0.40);
-      return {x:+x.toFixed(3), y:+y.toFixed(3), z:+zc.toFixed(3), width:+width.toFixed(3)};
+      let rearX = null;
+      (Array.isArray(wheels) ? wheels : [wheels]).forEach(w=>{
+        if(!w || !w.traverse) return;
+        w.traverse(o=>{
+          if(!o.isMesh) return;
+          const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+          if(rearX === null || c.x < rearX) rearX = c.x;
+        });
+      });
+      const roofCap = wbox.min.y + wsize.y*0.68;
+      let x = wbox.min.x + wsize.x*0.09;
+      let y = surfaceYw(x, midZw);
+      for(let k=0;k<4 && (!isFinite(y) || y > roofCap); k++){
+        x -= wsize.x*0.045;
+        y = surfaceYw(x, midZw);
+      }
+      if(!isFinite(y)) y = wbox.min.y + wsize.y*0.60;
+      const width = Math.min(wsize.x*0.32, wsize.z*0.86);
+      return {x:+x.toFixed(3), y:+y.toFixed(3), z:+carC.z.toFixed(3), width:+width.toFixed(3)};
     };
     parts.add(wing);
   }
@@ -1786,14 +1794,16 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
   get current(){return current;},
   proposeAnchor(){ return current && current.proposeAnchor ? current.proposeAnchor() : null; },
   markAnchor(a){
-    if(!a) return 'no-anchor';
+    if(!a || !current || !current.parts) return 'no-anchor';
+    const parts = current.parts;
+    const old = parts.getObjectByName('__anchorMark'); if(old) parts.remove(old);
     const g = new THREE.Group(); g.name='__anchorMark';
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.06), new THREE.MeshBasicMaterial({color:0xff2d55}));
-    m.position.set(a.x, a.y, a.z); g.add(m);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.02,a.width||1), new THREE.MeshBasicMaterial({color:0x00e0ff}));
-    bar.position.set(a.x, a.y+0.005, a.z); g.add(bar);
-    const old = scene.getObjectByName('__anchorMark'); if(old) scene.remove(old);
-    scene.add(g); return 'marked';
+    const off = parts.position;   // parts live in a group offset by the car centre
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.07,0.07,0.07), new THREE.MeshBasicMaterial({color:0xff2d55}));
+    m.position.set(a.x - off.x, a.y - off.y, a.z - off.z); g.add(m);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,a.width||1), new THREE.MeshBasicMaterial({color:0x00e0ff}));
+    bar.position.set(a.x - off.x, a.y - off.y + 0.006, a.z - off.z); g.add(bar);
+    parts.add(g); return 'marked';
   },
   bbox(){ return current && current.root ? (()=>{const b=new THREE.Box3().setFromObject(current.root); const s2=b.getSize(new THREE.Vector3()); return {min:b.min.toArray().map(v=>+v.toFixed(2)), max:b.max.toArray().map(v=>+v.toFixed(2)), size:s2.toArray().map(v=>+v.toFixed(2))};})() : null; }
 };
