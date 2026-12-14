@@ -577,19 +577,18 @@ async function loadModel(entry){
     const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.22, metalness:.95});
     const darkMat = new THREE.MeshStandardMaterial({color:0x0a0c0f, roughness:.9, metalness:.1});
     const nTip = entry.kind==='moto' ? 1 : 2;
-    const r = fsize.y*0.030;
+    const r = fsize.y*0.034;
     for(let i=0;i<nTip;i++){
       const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * fsize.z*0.125;
-      const edgeY = tailEdgeY(z);
-      const y = edgeY - r*0.35;
-      const len = fsize.x*0.075;
+      const y = fbox.min.y + fsize.y*0.245;      // level with the car's own outlets
+      const len = fsize.x*0.10, out = fsize.x*0.045;
       const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r*0.96, len, 20), tipMat);
       t.rotation.z = Math.PI/2;
-      t.position.set(tailX + len*0.5 - fsize.x*0.012, y, z);
+      t.position.set(tailX + len*0.5 - out, y, z);
       t.castShadow = true;
       const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.74, r*0.74, r*0.16, 18), darkMat);
       inner.rotation.z = Math.PI/2;
-      inner.position.set(tailX + len - fsize.x*0.012 + r*0.04, y, z);
+      inner.position.set(tailX + len - out + r*0.03, y, z);
       tips.add(t, inner);
     }
     frame.add(tips);
