@@ -962,50 +962,83 @@ async function loadModel(entry){
 
   const wing = new THREE.Group();
   {
-    const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.4, metalness:.5});
+    // real twill carbon so aero parts read as carbon, not flat plastic
+    const carbonTex = (()=>{
+      const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+      g.fillStyle='#151a20'; g.fillRect(0,0,64,64);
+      for(let y=0;y<64;y+=8) for(let x=0;x<64;x+=8){
+        const alt=(((x/8)+(y/8))%2)===0;
+        g.fillStyle = alt ? 'rgba(78,88,102,.55)' : 'rgba(8,10,14,.6)';
+        g.fillRect(x,y,8,8);
+      }
+      const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(7,7); return t;
+    })();
+    const carbon = new THREE.MeshStandardMaterial({color:0x272e38, map:carbonTex, roughness:.30, metalness:.48});
+    const carbonDark = new THREE.MeshStandardMaterial({color:0x171d24, roughness:.38, metalness:.5});
+
     const upXw = wbox.min.x + wsize.x*0.0975;
     const spanW = wsize.z*0.62;
-    const chordW = wsize.x*0.090, thW = Math.max(.05, wsize.y*0.040);
-    const footZw = spanW*0.33;
+    const chordW = wsize.x*0.062, thW = chordW*0.17;
+    const footZw = spanW*0.30;
     const deckCw = surfaceYw(upXw, midZw);
     const deckLw = surfaceYw(upXw, midZw - footZw);
     const deckRw = surfaceYw(upXw, midZw + footZw);
-    const yGtw = Math.max(deckCw, deckLw, deckRw) + wsize.y*0.11;
+    const deckMax = Math.max(deckCw, deckLw, deckRw);
+    const yGtw = deckMax + wsize.y*0.105;
 
+    // ---- GT: cambered airfoil on uprights with shaped endplates
+    const gtG = new THREE.Group(); gtG.userData.variant = 'gt';
     const af = new THREE.Shape();
-    const c = chordW*P, t = thW*P;
+    const c = chordW, t = thW;
     af.moveTo(0, 0);
-    af.bezierCurveTo(c*0.18, t*0.55, c*0.62, t*0.52, c, t*0.06);
-    af.bezierCurveTo(c*0.66, -t*0.16, c*0.22, -t*0.22, 0, 0);
-    const el = new THREE.Mesh(new THREE.ExtrudeGeometry(af, {depth: spanW*P, bevelEnabled:false, curveSegments:14}), carbon);
-    el.position.copy(P3(upXw - chordW*0.45, yGtw, midZw - spanW/2));
-    el.castShadow = true;
+    af.bezierCurveTo(c*0.18, t*1.35, c*0.60, t*0.90, c, t*0.10);
+    af.bezierCurveTo(c*0.68, -t*0.12, c*0.24, -t*0.34, 0, 0);
+    const el = new THREE.Mesh(new THREE.ExtrudeGeometry(af, {depth:spanW, bevelEnabled:false, curveSegments:16}), carbon);
+    el.position.copy(P3(upXw - chordW*0.42, yGtw, midZw - spanW/2));
+    el.rotation.z = -0.14;
+    el.castShadow = true; gtG.add(el);
+    const gurney = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.06, chordW*0.26, spanW*0.98), carbonDark);
+    gurney.position.copy(P3(upXw + chordW*0.52, yGtw + chordW*0.10, midZw));
+    gurney.castShadow = true; gtG.add(gurney);
+    const epShape = new THREE.Shape();
+    const ew = chordW*1.18, eh = chordW*1.22;
+    epShape.moveTo(0,0); epShape.lineTo(ew,0); epShape.lineTo(ew*0.97, eh*0.62);
+    epShape.quadraticCurveTo(ew*0.62, eh*0.99, ew*0.20, eh*0.92); epShape.lineTo(0, eh*0.50);
+    epShape.closePath();
+    [-1,1].forEach(sd=>{
+      const ep = new THREE.Mesh(new THREE.ExtrudeGeometry(epShape, {depth:0.032, bevelEnabled:false, curveSegments:10}), carbonDark);
+      ep.position.copy(P3(upXw - chordW*0.60, yGtw - eh*0.42, midZw + sd*spanW/2 - 0.016));
+      ep.castShadow = true; gtG.add(ep);
+    });
+    [[-1,deckLw],[1,deckRw]].forEach(([sd,deckY])=>{
+      const zw = midZw + sd*footZw;
+      const hgt = Math.max(0.03, yGtw - deckY);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.20, hgt, chordW*0.13), carbon);
+      leg.position.copy(P3(upXw + chordW*0.02, deckY + hgt*0.5, zw));
+      leg.rotation.z = -0.10; leg.castShadow = true; gtG.add(leg);
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.72, 0.018, chordW*0.42), carbonDark);
+      plate.position.copy(P3(upXw + chordW*0.02, deckY + 0.010, zw));
+      plate.castShadow = true; gtG.add(plate);
+    });
+    wing.add(gtG);
 
-    const mk = (zw, deckYw) => {
-      const upHw = Math.max(.02, yGtw - deckYw);
-      const up = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.26*P, upHw*P, thW*1.9*P), carbon);
-      up.position.copy(P3(upXw + chordW*0.10, deckYw + upHw*0.5, zw));
-      const footHw = Math.max(.02, wsize.y*0.014);
-      const ft = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.62*P, footHw*P, thW*3.6*P), carbon);
-      ft.position.copy(P3(upXw + chordW*0.10, deckYw + footHw*0.5, zw));
-      up.userData.wingOnly = true; ft.userData.wingOnly = true;
-      up.castShadow = true; ft.castShadow = true;
-      return [up, ft];
-    };
-    const q1 = mk(midZw - footZw, deckLw), q2 = mk(midZw + footZw, deckRw);
-    const up1 = q1[0], ft1 = q1[1], up2 = q2[0], ft2 = q2[1];
+    // ---- ducktail: upswept blade on the boot lip
+    const duckG = new THREE.Group(); duckG.userData.variant = 'ducktail';
+    const dk = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.62, chordW*0.34, spanW*0.96), carbon);
+    dk.position.copy(P3(upXw + chordW*0.02, deckMax + chordW*0.16, midZw));
+    dk.rotation.z = -0.62; dk.castShadow = true; duckG.add(dk);
+    const dkB = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.70, 0.016, spanW*0.98), carbonDark);
+    dkB.position.copy(P3(upXw + chordW*0.02, deckMax + 0.008, midZw));
+    dkB.castShadow = true; duckG.add(dkB);
+    wing.add(duckG);
 
-    const epHw = wsize.y*0.075;
-    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chordW*1.05*P, epHw*P, thW*1.4*P), carbon);
-    ep1.position.copy(P3(upXw + chordW*0.12, yGtw + epHw*0.10, midZw - spanW/2));
-    const ep2 = ep1.clone(); ep2.position.copy(P3(upXw + chordW*0.12, yGtw + epHw*0.10, midZw + spanW/2));
-    [ep1, ep2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
+    // ---- lip: slim boot-edge blade
+    const lipG = new THREE.Group(); lipG.userData.variant = 'lip';
+    const lp = new THREE.Mesh(new THREE.BoxGeometry(chordW*0.42, chordW*0.11, spanW*0.9), carbon);
+    lp.position.copy(P3(upXw + chordW*0.06, deckMax + chordW*0.05, midZw));
+    lp.rotation.z = -0.30; lp.castShadow = true; lipG.add(lp);
+    wing.add(lipG);
 
-    wing.userData.lip = el;
-    wing.userData.yGt = yGtw - carC.y;
-    wing.userData.yDuck = deckCw + wsize.y*0.030 - carC.y;
-    wing.userData.yLip  = deckCw + wsize.y*0.010 - carC.y;
-    wing.add(el, up1, up2, ft1, ft2, ep1, ep2);
     parts.add(wing);
   }
 
@@ -1045,7 +1078,23 @@ async function loadModel(entry){
     });
   });
 
-  current = { root, baseY: root.rotation.y, parts, wing, tips, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  // the glTF may ship its own factory wing; find it so a chosen spoiler can replace it
+  const stockWing = [];
+  {
+    root.traverse(n=>{
+      if(!n.isMesh) return;
+      const bb = new THREE.Box3().setFromObject(n); const sz = bb.getSize(new THREE.Vector3());
+      const ctr = bb.getCenter(new THREE.Vector3());
+      const wide = sz.z > wsize.z*0.45;
+      const rear = ctr.x < wbox.min.x + wsize.x*0.30;
+      const high = ctr.y > wbox.min.y + wsize.y*0.60;
+      const flat = sz.y < wsize.y*0.34;
+      if(wide && rear && high && flat) stockWing.push(n);
+    });
+    if(window.__WINGDBG) console.log('STOCKWING', stockWing.length, stockWing.map(n=>{const b=new THREE.Box3().setFromObject(n);const s2=b.getSize(new THREE.Vector3());return s2.x.toFixed(2)+'x'+s2.y.toFixed(2)+'x'+s2.z.toFixed(2);}).join(' | '));
+  }
+
+  current = { root, baseY: root.rotation.y, parts, wing, tips, stockWing, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -1165,15 +1214,11 @@ function applyBuild(){
   if(!stock) (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
 
   if(current.wing){
-    const gt = state.spoiler === 'gt';
-    /* one slot, one part: choosing "none" must remove the whole wing, not shrink a lip */
-    current.wing.visible = state.spoiler !== 'none';
-    current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
-    const lip = current.wing.userData.lip, ud = current.wing.userData;
-    if(lip){
-      lip.position.y = gt ? ud.yGt : (state.spoiler==='ducktail' ? ud.yDuck : ud.yLip);
-      lip.scale.set(gt?1:(state.spoiler==='ducktail'?1.25:0.9), gt?1:(state.spoiler==='ducktail'?2.1:1), gt?1:(state.spoiler==='ducktail'?1.05:0.96));
-    }
+    /* one slot, one part: each choice is its own geometry, "none" removes the whole wing */
+    const sp = state.spoiler;
+    current.wing.visible = sp !== 'none';
+    current.wing.traverse(o=>{ const v = o.userData.variant; if(v) o.visible = (v === sp); });
+    (current.stockWing||[]).forEach(m=>{ m.visible = (sp === 'none'); });
   }
   if(current.tips){
     current.tips.visible = state.exhaust !== 'stock';
