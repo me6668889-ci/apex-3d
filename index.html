@@ -1261,7 +1261,7 @@ async function loadModel(entry){
         meshes.forEach(o=>{ const pa=o.geometry.attributes.position;
           for(let i=0;i<pa.count;i++){ wp.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
             if(wp.x<mnx)mnx=wp.x; if(wp.x>mxx)mxx=wp.x; if(wp.z<mnz)mnz=wp.z; if(wp.z>mxz)mxz=wp.z; } });
-        const band = (kind==='skirts') ? (mxz-mnz)*0.22 : (mxx-mnx)*0.18;
+        const band = (kind==='skirts') ? (mxz-mnz)*0.30 : (mxx-mnx)*0.26;
         let moved=0, missed=0;
         meshes.forEach(o=>{
           const pa=o.geometry.attributes.position;
@@ -1275,15 +1275,18 @@ async function loadModel(entry){
             if(!axis || t<=0) continue;
             if(axis==='x'){ org.set(wp.x + sgn*0.6, wp.y, wp.z); dir.set(-sgn,0,0); }
             else { org.set(wp.x, wp.y, wp.z + sgn*0.6); dir.set(0,0,-sgn); }
-            ray.set(org, dir); ray.far = 2.4;
+            ray.set(org, dir); ray.far = 3.0;
             const h = ray.intersectObjects(partMeshes, false)[0];
             if(!h){ missed++; continue; }
             hitP.copy(h.point);
             const gap = axis==='x' ? Math.abs(hitP.x-wp.x) : Math.abs(hitP.z-wp.z);
-            if(gap > 0.90) { missed++; continue; }         // only give up when there is no surface at all
-            if(axis==='x') hitP.x += sgn*0.012; else hitP.z += sgn*0.012;
+            if(gap > 0.60) { missed++; continue; }         // only give up when there is no surface at all
+            // sit each outer vertex a little proud of the host skin, more so at the very edge:
+            // the blade follows the bumper instead of being swallowed by it
+            const clr = 0.020 + 0.035*t;
+            if(axis==='x') hitP.x += sgn*clr; else hitP.z += sgn*clr;
             const local = o.worldToLocal(hitP.clone());
-            cur.fromBufferAttribute(pa,i).lerp(local, t*t);
+            cur.fromBufferAttribute(pa,i).lerp(local, t);
             pa.setXYZ(i, cur.x, cur.y, cur.z); moved++;
           }
           pa.needsUpdate = true; o.geometry.computeVertexNormals();
@@ -1311,39 +1314,7 @@ async function loadModel(entry){
           wrap.rotation.y = Math.PI/2 + (rearSign > 0 ? Math.PI : 0);
           holder.add(wrap);
           parts.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
-          // 1) rigidly clear the host skin: sample the part's outer face, take the deepest
-          //    penetration and lift the whole part out past it
-          {
-            const axis = (key === 'skirts') ? 'z' : 'x';
-            const other = (axis === 'x') ? 'z' : 'x';
-            const bb0 = new THREE.Box3().setFromObject(wrap);
-            const c0 = bb0.getCenter(new THREE.Vector3());
-            const dirSign = Math.sign(c0[axis]) || 1;
-            const plane = dirSign > 0 ? bb0.max[axis] : bb0.min[axis];
-            const rr = new THREE.Raycaster(); let deepest = 0;
-            for(let i=0;i<7;i++){
-              const p0 = new THREE.Vector3(); const d0 = new THREE.Vector3();
-              p0[axis] = plane + dirSign*0.5; p0[other] = c0[other] + (-1 + i/3)*(bb0.max[other]-bb0.min[other])*0.45; p0.y = c0.y;
-              d0[axis] = -dirSign; rr.set(p0, d0); rr.far = 1.8;
-              const h0 = rr.intersectObjects(partMeshes, false)[0];
-              if(!h0) continue;
-              const gp = Math.abs(h0.point[axis] - plane);
-              if(gp > deepest) deepest = gp;
-            }
-            holder.position[axis] += dirSign * (deepest + 0.02);
-            if(window.__KITDBG) console.log('kit clear', key, 'deepest', deepest.toFixed(3), 'axis', axis);
-          }
-          parts.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
           conformKit(r2, key);
-          // once the edge is seated on the skin, lift the whole part clear of it so it
-          // reads as bolted on rather than sunk into the body
-          {
-            const b2 = new THREE.Box3().setFromObject(wrap);
-            const c2 = b2.getCenter(new THREE.Vector3());
-            const axis = (key === 'skirts') ? 'z' : 'x';
-            const dirv = Math.sign(c2[axis]) || 1;
-            holder.position[axis] += 0.045 * dirv;
-          }
           applyBuild();
           if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });
         }).catch(e=>console.warn('kit load failed', file, e && e.message));
