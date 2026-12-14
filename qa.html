@@ -105,7 +105,9 @@ loader.load(file, (gltf)=>{
   const box = report(obj, gltf);
   const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   const rad = Math.max(size.x, size.z) * 0.5;
-  const d = rad / Math.tan(Math.PI/180*15) * 1.05;
+  const vFov = Math.PI/180*15;
+  const hFov = Math.atan(Math.tan(vFov) * Math.max(camera.aspect, 0.2));
+  const d = Math.max(rad / Math.tan(vFov), rad / Math.tan(hFov)) * 0.97;
   camera.position.set(ctr.x + d*0.62, ctr.y + size.y*0.55 + d*0.10, ctr.z + d*0.78);
   camera.lookAt(ctr.x, ctr.y*0.92, ctr.z);
   camera.updateProjectionMatrix();
