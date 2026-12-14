@@ -272,17 +272,17 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 .mcard .mi b{display:block;font-size:14px;font-weight:800}
 .mcard .mi i{display:block;font-style:normal;font-size:11px;color:#8d99a8;margin-top:4px}
 #menuBtn{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
-#menu{position:fixed;inset-inline-end:12px;top:60px;z-index:60;width:290px;border-radius:16px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.4);padding:10px;display:none}
+#menu{position:fixed;inset-inline-end:12px;top:60px;z-index:130;width:290px;border-radius:16px;border:1px solid rgba(255,255,255,.13);background:rgba(13,17,24,.94);backdrop-filter:blur(22px);box-shadow:0 26px 70px rgba(0,0,0,.55);padding:10px;display:none;color:#e9eef6}
 #menu.on{display:block;animation:menuIn .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes menuIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
 #menu .mh{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:800;padding:8px 10px 6px}
 #menu .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;font-size:12.5px;cursor:pointer;transition:.15s}
-#menu .mrow:hover{background:var(--hover)}
-#menu .mrow .k{color:var(--muted)}
+#menu .mrow:hover{background:rgba(255,255,255,.07)}
+#menu .mrow .k{color:#8d99a8}
 #menu .segm{display:flex;gap:4px}
-#menu .segm button{border:1px solid var(--line);background:var(--btn);color:var(--muted);font:inherit;font-size:11px;padding:5px 9px;border-radius:8px;cursor:pointer}
+#menu .segm button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#a9b4c2;font:inherit;font-size:11px;padding:5px 9px;border-radius:8px;cursor:pointer}
 #menu .segm button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
-#menu .hr{height:1px;background:var(--line);margin:7px 4px}
+#menu .hr{height:1px;background:rgba(255,255,255,.1);margin:7px 4px}
 @media (max-width:560px){#start .wrap{padding:26px 15px 60px}#brandWall{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}#modelGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.btile{padding:15px 13px 13px}.btile .bm{font-size:16px}#menu{inset-inline:10px;width:auto}}
 </style>
 </head>
@@ -296,6 +296,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
     <div class="tools">
       <button class="ghost" id="skipStart">ادخل الجراج</button>
       <button class="ghost" id="startGarage">عربياتي المحفوظة</button>
+      <button class="ghost" id="startMenu">الإعدادات</button>
     </div>
     <div id="brandWall"></div>
     <div id="stgModels">
@@ -1642,6 +1643,8 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
   function openStart(){ if(!wall.children.length) buildWall(); stgM.classList.remove('on'); start.classList.remove('grid-on'); start.classList.remove('gone'); start.scrollTop = 0; }
   document.getElementById('skipStart').addEventListener('click', closeStart);
   document.getElementById('startGarage').addEventListener('click', ()=>{ closeStart(); try{ window.APP.openGarage(); }catch(e){} });
+  const sm = document.getElementById('startMenu');
+  if(sm) sm.addEventListener('click', (e)=>{ e.stopPropagation(); buildMenu(); menu.classList.add('on'); });
   document.getElementById('backBrands').addEventListener('click', ()=>{ stgM.classList.remove('on'); start.classList.remove('grid-on'); start.scrollTop = 0; });
 
   function buildMenu(){
