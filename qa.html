@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>APEX model check</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef2f7;overflow:hidden}
+  canvas{display:block}
+  #tag{position:fixed;left:16px;bottom:14px;font:600 13px/1.4 system-ui,sans-serif;color:#1b2430;background:rgba(255,255,255,.85);
+       padding:8px 12px;border-radius:10px;border:1px solid rgba(20,30,45,.12)}
+  #tag small{display:block;font-weight:500;color:#5a6675;font-size:11px}
+</style></head>
+<body>
+<div id="tag">loading<small></small></div>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef2f7);
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 200);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+function studioEnv(){
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x0b0f14);
+  const panel=(w,h,pos,rot,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+    m.material.color.setRGB(i,i,i); m.position.set(...pos); m.rotation.set(...rot); sc.add(m); };
+  panel(14,7,[0,9,0],[Math.PI/2,0,0],5.2);
+  panel(12,1.1,[0,4.2,8.4],[0,Math.PI,0],4.0);
+  panel(12,1.1,[0,4.2,-8.4],[0,0,0],3.2);
+  panel(1.4,6,[-9,3.4,0],[0,Math.PI/2,0],3.6);
+  panel(1.4,6,[9,3.4,0],[0,-Math.PI/2,0],2.6);
+  panel(20,0.6,[0,0.05,0],[-Math.PI/2,0,0],0.9);
+  const t = pmrem.fromScene(sc, 0.02).texture;
+  sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
+  return t;
+}
+scene.environment = studioEnv();
+scene.environmentIntensity = 0.85;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4,8,5); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-6; key.shadow.camera.right=6; key.shadow.camera.top=6; key.shadow.camera.bottom=-6;
+key.shadow.bias=-0.0006; scene.add(key);
+const fill = new THREE.DirectionalLight(0x9fc3ff, 0.9); fill.position.set(-6,4,-5); scene.add(fill);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30,64),
+  new THREE.MeshStandardMaterial({color:0xf2f5fa, roughness:0.55, metalness:0.15}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+const loader = new GLTFLoader();
+const draco = new DRACOLoader(); draco.setDecoderPath('vendor/addons/libs/draco/');
+loader.setDRACOLoader(draco);
+
+const params = new URLSearchParams(location.search);
+const file = params.get('f');
+const label = params.get('n') || file;
+const tag = document.getElementById('tag');
+tag.innerHTML = label + '<small>' + file + '</small>';
+
+function report(obj, gltf){
+  let meshes = 0, tris = 0, transparent = [], materials = new Set();
+  obj.updateMatrixWorld(true);
+  obj.traverse(n=>{
+    if(!n.isMesh) return;
+    meshes++;
+    const g = n.geometry;
+    tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    const mats = Array.isArray(n.material) ? n.material : [n.material];
+    mats.forEach(m=>{
+      if(!m) return;
+      materials.add(m.uuid);
+      const a = (m.opacity !== undefined ? m.opacity : 1);
+      if(a < 0.98 || m.transparent) transparent.push((m.name||'?') + ' @' + (n.name||'?'));
+    });
+  });
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  window.__qa = { file, label, meshes, materials: materials.size, tris: Math.round(tris),
+    transparent: transparent.slice(0, 12), transparentCount: transparent.length,
+    size: [ +size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2) ], loaded: true };
+  tag.innerHTML = label + '<small>' + meshes + ' meshes · ' + materials.size + ' materials · '
+    + Math.round(tris/1000) + 'k tris · transparent: ' + transparent.length + '</small>';
+  return box;
+}
+
+loader.load(file, (gltf)=>{
+  const obj = gltf.scene;
+  scene.add(obj);
+  const box = report(obj, gltf);
+  const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  const rad = Math.max(size.x, size.z) * 0.5;
+  const d = rad / Math.tan(Math.PI/180*15) * 1.05;
+  camera.position.set(ctr.x + d*0.62, ctr.y + size.y*0.55 + d*0.10, ctr.z + d*0.78);
+  camera.lookAt(ctr.x, ctr.y*0.92, ctr.z);
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  window.__qa.ready = true;
+}, undefined, (e)=>{ window.__qa = { file, label, error: String(e), loaded: true }; tag.textContent = 'failed: ' + file; });
+
+function tick(){ renderer.render(scene, camera); requestAnimationFrame(tick); }
+tick();
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body></html>
