@@ -234,9 +234,78 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 .wheelnote{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:20;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:11px;letter-spacing:.06em;display:none;backdrop-filter:blur(12px)}
 .wheelnote.on{display:block}
 @media (max-width:560px){.rvcard{width:210px}}
+
+/* ---------- entry flow: brand wall -> model grid, and the main menu ---------- */
+#start{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 90% at 50% -10%,#1b2431 0%,#0a0e14 58%,#05070a 100%);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#eef2f8;transition:opacity .45s ease,visibility .45s}
+#start.gone{opacity:0;visibility:hidden;pointer-events:none}
+#start .wrap{max-width:1180px;margin:0 auto;padding:44px 26px 70px}
+#start .eyebrow{font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:#7f8a9a;font-weight:700}
+#start h1{margin:14px 0 6px;font-size:clamp(30px,5.4vw,58px);font-weight:800;letter-spacing:.02em;line-height:1.02}
+#start h1 em{font-style:normal;color:#ff5a36}
+#start .sub{color:#9aa5b4;font-size:14px;max-width:52ch;line-height:1.7}
+#start .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#start .ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#dfe6ef;font:inherit;font-size:12px;font-weight:700;letter-spacing:.06em;padding:10px 16px;border-radius:11px;cursor:pointer;transition:.18s}
+#start .ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+#brandWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:34px}
+.btile{position:relative;text-align:start;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:16px;padding:20px 18px 18px;cursor:pointer;color:#eef2f8;font:inherit;overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,background .28s}
+.btile:hover{transform:translateY(-3px);border-color:rgba(255,90,54,.55);background:linear-gradient(160deg,rgba(255,90,54,.12),rgba(255,255,255,.02))}
+.btile .bm{font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.btile .bc{margin-top:7px;font-size:10.5px;letter-spacing:.2em;color:#8d99a8;text-transform:uppercase}
+.btile::after{content:'';position:absolute;inset-inline-start:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#ff5a36,#ffb03a);transition:width .34s ease}
+.btile:hover::after{width:100%}
+#stgModels{display:none}
+#stgModels.on{display:block}
+#start.grid-on #brandWall{display:none}
+#start.grid-on .tools{display:none}
+#start.grid-on h1,#start.grid-on .sub,#start.grid-on .eyebrow{display:none}
+#start .backrow{display:flex;align-items:center;gap:14px;margin:26px 0 8px}
+#start .backrow .bname{font-size:clamp(22px,3.4vw,34px);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#modelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px;margin-top:22px}
+.mcard{display:flex;flex-direction:column;width:100%;position:relative;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:15px;overflow:hidden;cursor:pointer;font:inherit;color:#eef2f8;text-align:start;transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .26s,box-shadow .26s;padding:0}
+.mcard:hover{transform:translateY(-3px);border-color:rgba(255,90,54,.55);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.mcard .ph{position:relative;width:100%;aspect-ratio:16/10;background:radial-gradient(90% 120% at 50% 10%,#2a3442,#11161e);display:grid;place-items:center;overflow:hidden}
+.mcard .ph img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.16);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mcard .ph::after{content:'';position:absolute;inset:0;background:radial-gradient(115% 100% at 50% 45%,transparent 42%,rgba(6,9,13,.62) 100%);pointer-events:none}
+.mcard:hover .ph img{transform:scale(1.22)}
+.mcard .ph span{position:absolute;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#6d7a8a;font-weight:700}
+.mcard .mi{padding:11px 13px 13px;width:100%;box-sizing:border-box}
+.mcard .mi b{display:block;font-size:14px;font-weight:800}
+.mcard .mi i{display:block;font-style:normal;font-size:11px;color:#8d99a8;margin-top:4px}
+#menuBtn{width:34px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);cursor:pointer;display:grid;place-items:center;font-size:15px;line-height:1}
+#menu{position:fixed;inset-inline-end:12px;top:60px;z-index:60;width:290px;border-radius:16px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 24px 60px rgba(0,0,0,.4);padding:10px;display:none}
+#menu.on{display:block;animation:menuIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+#menu .mh{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);font-weight:800;padding:8px 10px 6px}
+#menu .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;font-size:12.5px;cursor:pointer;transition:.15s}
+#menu .mrow:hover{background:var(--hover)}
+#menu .mrow .k{color:var(--muted)}
+#menu .segm{display:flex;gap:4px}
+#menu .segm button{border:1px solid var(--line);background:var(--btn);color:var(--muted);font:inherit;font-size:11px;padding:5px 9px;border-radius:8px;cursor:pointer}
+#menu .segm button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+#menu .hr{height:1px;background:var(--line);margin:7px 4px}
+@media (max-width:560px){#start .wrap{padding:26px 15px 60px}#brandWall{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}#modelGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.btile{padding:15px 13px 13px}.btile .bm{font-size:16px}#menu{inset-inline:10px;width:auto}}
 </style>
 </head>
 <body>
+
+<div id="start">
+  <div class="wrap">
+    <div class="eyebrow">EL GARAGE · الجراج</div>
+    <h1>اختار عربيتك، <em>وابنيها</em> على مزاجك.</h1>
+    <div class="sub">جراج كامل من العربيات الحقيقية بمحركاتها وأرقامها. ابدأ من الماركة، بعدين اختار الموديل من صورته.</div>
+    <div class="tools">
+      <button class="ghost" id="skipStart">ادخل الجراج</button>
+      <button class="ghost" id="startGarage">عربياتي المحفوظة</button>
+    </div>
+    <div id="brandWall"></div>
+    <div id="stgModels">
+      <div class="backrow"><button class="ghost" id="backBrands">← كل الماركات</button><div class="bname" id="brandTitle"></div></div>
+      <div id="modelGrid"></div>
+    </div>
+  </div>
+</div>
+<div id="menu"></div>
+
 <div id="splash"><div class="sp"><div class="mark"><span class="dot"></span>EL<i>/</i>GARAGE</div><div class="ar">الجراج</div><div class="by">By Mohamed Esam</div><div class="bar"></div></div></div>
 <script>
 (function(){
@@ -261,6 +330,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
   <button class="chip" id="lockBtn"><span><span class="k" id="lockK">اقفل</span><span class="v">◧</span></span></button>
   <button class="chip" id="wheelBtn"><span><span class="k" id="wheelK">الجنط</span><span class="v">◎</span></span></button>
+  <button class="chip icon" id="menuBtn" title="Menu" aria-label="Menu">☰</button>
   <button class="chip icon" id="themeBtn" title="Theme"><span id="themeIco">◐</span></button>
   <select class="chip sel" id="langSel" title="Language">
     <option value="ar">العربية</option>
@@ -865,6 +935,8 @@ function applyBuild(){
 
   if(current.wing){
     const gt = state.spoiler === 'gt';
+    /* one slot, one part: choosing "none" must remove the whole wing, not shrink a lip */
+    current.wing.visible = state.spoiler !== 'none';
     current.wing.traverse(o=>{ if(o.userData.wingOnly) o.visible = gt; });
     const lip = current.wing.userData.lip, ud = current.wing.userData;
     if(lip){
@@ -1518,6 +1590,96 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
   }
   labels();
   new MutationObserver(labels).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+})();
+
+/* ================= entry flow + main menu ================= */
+(function(){
+  const ARL = ()=> (document.documentElement.lang||'en').toLowerCase().startsWith('ar');
+  const start = document.getElementById('start');
+  const wall = document.getElementById('brandWall');
+  const grid = document.getElementById('modelGrid');
+  const stgM = document.getElementById('stgModels');
+  const menu = document.getElementById('menu');
+  if(!start || !wall) return;
+
+  function models(){ return (window.APP && window.APP.MODELS3D) || []; }
+
+  function buildWall(){
+    const list = models(); if(!list.length) return;
+    const byBrand = new Map();
+    list.forEach(m=>{ const b = m.brand || 'Other'; if(!byBrand.has(b)) byBrand.set(b, []); byBrand.get(b).push(m); });
+    wall.innerHTML = '';
+    [...byBrand.entries()].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).forEach(([b, items])=>{
+      const el = document.createElement('button');
+      el.className = 'btile';
+      el.innerHTML = '<div class="bm">'+b+'</div><div class="bc">'+items.length+(ARL()?' موديل':' models')+'</div>';
+      el.addEventListener('click', ()=> openBrand(b));
+      wall.appendChild(el);
+    });
+  }
+
+  function openBrand(brand){
+    const items = models().filter(m=> (m.brand||'Other')===brand);
+    document.getElementById('brandTitle').textContent = brand;
+    grid.innerHTML = '';
+    items.forEach(m=>{
+      const card = document.createElement('button');
+      card.className = 'mcard';
+      const hp = m.hp ? Math.round(m.hp)+' hp' : '';
+      const wt = m.weight ? Math.round(m.weight)+' kg' : '';
+      card.innerHTML = '<div class="ph"><span>'+brand+'</span>'
+        + '<img loading="lazy" alt="" src="thumbs/'+m.id+'.jpg" onerror="this.style.display=\'none\'">'
+        + '</div><div class="mi"><b>'+m.name+'</b><i>'+[hp,wt].filter(Boolean).join(' · ')+'</i></div>';
+      card.addEventListener('click', ()=> pick(m));
+      grid.appendChild(card);
+    });
+    stgM.classList.add('on'); start.classList.add('grid-on');
+    stgM.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function pick(m){ try{ window.APP.loadModel(m); }catch(e){ console.warn(e); } closeStart(); }
+  function closeStart(){ start.classList.add('gone'); }
+  function openStart(){ if(!wall.children.length) buildWall(); stgM.classList.remove('on'); start.classList.remove('grid-on'); start.classList.remove('gone'); start.scrollTop = 0; }
+  document.getElementById('skipStart').addEventListener('click', closeStart);
+  document.getElementById('startGarage').addEventListener('click', ()=>{ closeStart(); try{ window.APP.openGarage(); }catch(e){} });
+  document.getElementById('backBrands').addEventListener('click', ()=>{ stgM.classList.remove('on'); start.classList.remove('grid-on'); start.scrollTop = 0; });
+
+  function buildMenu(){
+    const ar = ARL();
+    menu.innerHTML =
+      '<div class="mh">'+(ar?'الإعدادات':'Settings')+'</div>'
+      + '<div class="mrow"><span class="k">'+(ar?'اللغة':'Language')+'</span><span class="segm" id="mLang">'
+        + ['ar','en','en-GB'].map(l=>'<button data-l="'+l+'">'+(l==='ar'?'عربي':l==='en'?'EN':'UK')+'</button>').join('')
+      + '</span></div>'
+      + '<div class="mrow"><span class="k">'+(ar?'الثيم':'Theme')+'</span><span class="segm" id="mTheme">'
+        + '<button data-t="light">'+(ar?'فاتح':'Light')+'</button><button data-t="dark">'+(ar?'غامق':'Dark')+'</button>'
+      + '</span></div>'
+      + '<div class="hr"></div>'
+      + '<div class="mrow" id="mStart"><span>'+(ar?'شاشة البداية':'Start screen')+'</span><span class="k">⌂</span></div>'
+      + '<div class="mrow" id="mGarage"><span>'+(ar?'الجراج المحفوظ':'Saved builds')+'</span><span class="k">▤</span></div>'
+      + '<div class="mrow" id="mReset"><span>'+(ar?'رجّع كل حاجة (إعادة تحميل)':'Reset everything (reload)')+'</span><span class="k">↺</span></div>'
+      + '<div class="hr"></div>'
+      + '<div class="mrow"><span class="k">EL GARAGE · By Mohamed Esam</span></div>';
+    const curLang = (document.documentElement.lang||'ar');
+    menu.querySelectorAll('#mLang button').forEach(b=>{
+      b.classList.toggle('on', b.dataset.l===curLang);
+      b.addEventListener('click', ()=>{ const sel=document.getElementById('langSel'); if(sel){ sel.value=b.dataset.l; sel.dispatchEvent(new Event('change')); } menu.classList.remove('on'); setTimeout(buildMenu, 80); });
+    });
+    const dark = document.documentElement.getAttribute('data-theme') !== 'light';
+    menu.querySelectorAll('#mTheme button').forEach(b=>{
+      b.classList.toggle('on', (b.dataset.t==='dark')===dark);
+      b.addEventListener('click', ()=>{ const tb=document.getElementById('themeBtn'); if(tb) tb.click(); menu.classList.remove('on'); setTimeout(buildMenu, 80); });
+    });
+    menu.querySelector('#mStart').addEventListener('click', ()=>{ menu.classList.remove('on'); openStart(); });
+    menu.querySelector('#mGarage').addEventListener('click', ()=>{ menu.classList.remove('on'); try{ window.APP.openGarage(); }catch(e){} });
+    menu.querySelector('#mReset').addEventListener('click', ()=> location.reload());
+  }
+  const mb = document.getElementById('menuBtn');
+  if(mb) mb.addEventListener('click', (e)=>{ e.stopPropagation(); buildMenu(); menu.classList.toggle('on'); });
+  document.addEventListener('click', (e)=>{ if(menu.classList.contains('on') && !menu.contains(e.target) && e.target!==mb) menu.classList.remove('on'); });
+  const boot = setInterval(()=>{ if(models().length){ clearInterval(boot); buildWall(); } }, 400);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') menu.classList.remove('on'); });
+  window.ELG = {openStart, buildWall, openBrand, closeStart};
 })();
 </script>
 </body>
