@@ -1,0 +1,4 @@
+/* IBM Plex Sans Arabic — full, non-subset files so no glyph is ever missing */
+@font-face{font-family:'ELG Arabic';src:url(plex-Regular.ttf) format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'ELG Arabic';src:url(plex-SemiBold.ttf) format('truetype');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'ELG Arabic';src:url(plex-Bold.ttf) format('truetype');font-weight:700 900;font-style:normal;font-display:swap}
