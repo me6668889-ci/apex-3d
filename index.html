@@ -88,9 +88,9 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
 
 /* HUD */
-.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:16;display:flex;align-items:stretch;gap:6px;max-width:calc(100vw - 28px);overflow-x:auto;scrollbar-width:none}
+.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:16;display:flex;align-items:flex-start;gap:6px;max-width:calc(100vw - 28px);overflow:visible;padding-bottom:2px}
 .hud::-webkit-scrollbar{display:none}
-.hud .g{min-width:88px;display:flex;flex-direction:column;justify-content:center}
+.hud .g{min-width:92px;display:flex;flex-direction:column;justify-content:center;padding:9px 11px}
 .hud .g.dyno{min-width:236px}
 .hud .g.dyno canvas{width:100%;height:auto;display:block;margin-top:4px;border-radius:6px}
 .hud .dlt{font-family:var(--mono);font-size:9px;font-weight:700;margin-inline-start:4px}
@@ -98,6 +98,8 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
+#opts{position:relative}
+#opts::after{content:'';position:sticky;bottom:0;display:block;height:34px;margin-top:-34px;background:linear-gradient(to top,var(--panel) 30%,transparent);pointer-events:none}
 .opt .fx{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .chipx{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,77,46,.14);color:#ff7a5c;border:1px solid rgba(255,77,46,.25)}
 #garage{position:fixed;inset:0;z-index:60;background:rgba(4,6,10,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px}
@@ -120,7 +122,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 #garage .gempty{font-size:11.5px;color:var(--muted);padding:10px 2px}
 #garage .gfoot{font-size:10.5px;color:var(--muted);margin-top:8px}
 .g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
-.g .k{font-size:8.5px;letter-spacing:.12em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .k{font-size:8.5px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
 .g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
 .g .v small{font-size:9px;color:var(--muted);margin-inline-start:3px;font-weight:600}
 
@@ -975,7 +977,7 @@ function openGarage(){
   const n = computeNums();
   const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0];
   const rows = garageList().map((g,i)=>`<div class="grow">
-      <div><b>${g.name}</b><span>${g.model} · ${Math.round(g.hp)} ${A?'حصان':'hp'} · ${money(g.cost)}</span></div>
+      <div><b>${g.name}</b><span><bdi>${g.model}</bdi> · <bdi dir="ltr">${Math.round(g.hp)}</bdi> ${A?'حصان':'hp'} · <bdi dir="ltr">${money(g.cost)}</bdi></span></div>
       <div class="gact"><button data-load="${i}">${A?'حمّل':'Load'}</button><button data-del="${i}">${A?'امسح':'Delete'}</button></div>
     </div>`).join('') || `<div class="gempty">${A?'مفيش عربيات محفوظة لسه.':'No saved builds yet.'}</div>`;
   const spent = garageList().reduce((a,g)=>a+(g.cost||0),0);
@@ -985,11 +987,11 @@ function openGarage(){
     <div class="gh"><b>${A?'الجراج':'Garage'}</b><button id="gclose">×</button></div>
     <div class="gnow">
       <div><small>${A?'العربية الحالية':'Current build'}</small><b>${m.name}</b></div>
-      <div><small>${A?'إجمالي المصروف':'Total spent'}</small><b dir="ltr">${money(n.cost)}</b></div>
-      <div><small>${A?'القدرة':'Power'}</small><b dir="ltr">${Math.round(n.HP)} ${A?'حصان':'hp'}</b></div>
+      <div><small>${A?'إجمالي المصروف':'Total spent'}</small><b><bdi dir="ltr">${money(n.cost)}</bdi></b></div>
+      <div><small>${A?'القدرة':'Power'}</small><b><bdi dir="ltr">${Math.round(n.HP)}</bdi> ${A?'حصان':'hp'}</b></div>
     </div>
     <div class="gsave">
-      <input id="gname" maxlength="40" placeholder="${A?'اسم العربية':'Build name'}" value="${m.name} ${Math.round(n.HP)}${A?' حصان':'hp'}">
+      <input id="gname" maxlength="40" placeholder="${A?'اسم للنسخة (مثلاً التيربو ١)':'Name this build (e.g. Turbo 1)'}">
       <button id="gdo">${A?'احفظ العربية':'Save build'}</button>
     </div>
     <div class="glist">${rows}</div>
