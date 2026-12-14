@@ -1071,6 +1071,18 @@ async function loadModel(entry){
     lp.rotation.z = -0.24; lp.castShadow = true; lipG.add(lp);
     wing.add(lipG);
 
+    // anything standing up above the boot deck at the rear is the factory wing: hide it
+    // (name-agnostic, works for every model in the catalogue)
+    const extraStock = [];
+    root.traverse(n=>{
+      if(!n.isMesh) return;
+      const nb = new THREE.Box3().setFromObject(n);
+      const nc = nb.getCenter(new THREE.Vector3()), ns = nb.getSize(new THREE.Vector3());
+      if(nc.y > deckMax + wsize.y*0.015 && nc.x < wbox.min.x + wsize.x*0.30 &&
+         ns.z > wsize.z*0.12 && ns.y < wsize.y*0.45) extraStock.push(n);
+    });
+    wing.userData.extraStock = extraStock;
+
     // real GLB aero parts, scaled/anchored on this car's measured deck
     const fitPart = (spec, variant, procGroup)=>{
       const holder = new THREE.Group(); holder.userData.variant = variant; wing.add(holder);
@@ -1165,6 +1177,7 @@ async function loadModel(entry){
         if(zone.containsPoint(nc) && ns.z < wsize.z*0.35) stockWing.push(n);
       });
     });
+    (wing.userData.extraStock||[]).forEach(n=>{ if(!stockWing.includes(n)) stockWing.push(n); });
     if(window.__WINGDBG) console.log('STOCKWING', stockWing.length, stockWing.map(n=>{const b=new THREE.Box3().setFromObject(n);const s2=b.getSize(new THREE.Vector3());return s2.x.toFixed(2)+'x'+s2.y.toFixed(2)+'x'+s2.z.toFixed(2);}).join(' | '));
   }
 
