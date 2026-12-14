@@ -291,21 +291,69 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 html[dir="rtl"] #start h1,html[dir="rtl"] #start .sub,html[dir="rtl"] #start .eyebrow,
 html[dir="rtl"] .btile .bm,html[dir="rtl"] #start .ghost,html[dir="rtl"] #menu,
 html[dir="rtl"] .mcard .mi b{letter-spacing:0}
+
+/* ---------- editorial brand wall ---------- */
+#start .edhead{padding:26px 0 0}
+#start .edhead .rule{height:1px;background:rgba(255,255,255,.14);margin:22px 0 0}
+#start .edhead h1{max-width:20ch}
+#start .wallbar{display:flex;align-items:center;gap:14px;margin:34px 0 6px;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#7f8a9a;font-weight:700}
+#start .wallbar .ln{flex:1;height:1px;background:rgba(255,255,255,.12)}
+.wallgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:40px;align-items:start;margin-top:4px}
+#wallPreview{position:sticky;top:36px;width:100%;pointer-events:none;opacity:0;transform:rotate(-1.2deg);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+#wallPreview.on{opacity:1;transform:rotate(-1.2deg) scale(1)}
+#wallPreview img{width:100%;display:block;background:transparent;-webkit-mask-image:radial-gradient(72% 72% at 50% 50%,#000 52%,transparent 98%);mask-image:radial-gradient(72% 72% at 50% 50%,#000 52%,transparent 98%)}
+#wallPreview .cap{margin-top:10px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#8d99a8;text-align:end}
+
+/* variant A: index rows */
+#brandWall{display:block;margin-top:4px;border-top:1px solid rgba(255,255,255,.12)}
+#brandWall .bitem{display:grid;grid-template-columns:34px 40px minmax(0,1fr);align-items:center;gap:16px;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);padding:14px 2px;color:#7f8a9a;cursor:pointer;text-align:start;font:inherit;transition:padding .3s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+#brandWall .bitem .idx{font-size:10px;letter-spacing:.2em;color:#5f6a79;font-variant-numeric:tabular-nums}
+#brandWall .bitem .blogo{width:34px;height:34px;color:#8d99a8;transition:color .3s,transform .35s}
+#brandWall .bitem .bname{font-size:clamp(19px,2.4vw,30px);font-weight:600;letter-spacing:.01em;color:#c3ccd8;transition:color .3s}
+#brandWall .bitem .namecell{display:flex;align-items:baseline;gap:16px;min-width:0}
+#brandWall .bitem .bcount{font-size:11px;letter-spacing:.18em;color:#5f6a79;font-variant-numeric:tabular-nums;transition:color .3s}
+#brandWall .bitem:hover,#brandWall .bitem:focus-visible{background:linear-gradient(90deg,rgba(255,90,54,.10),transparent 60%);padding-inline-start:16px;outline:none}
+#brandWall .bitem:hover .bname{color:#fff}
+#brandWall .bitem:hover .blogo{color:#fff;transform:scale(1.08)}
+#brandWall .bitem:hover .idx{color:#ff5a36}
+#brandWall .bitem:hover .bcount{color:#c3ccd8}
+
+/* variant B: asymmetric mosaic */
+#start.wallB #brandWall{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:128px;gap:3px;border:0;margin-top:6px}
+#start.wallB #brandWall .bitem{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:0;border:1px solid rgba(255,255,255,.07);padding:18px;background:rgba(255,255,255,.022);position:relative;overflow:hidden}
+#start.wallB #brandWall .bitem .idx{position:absolute;top:12px;inset-inline-end:12px}
+#start.wallB #brandWall .bitem .bname{font-size:clamp(16px,1.8vw,25px);font-weight:700;letter-spacing:.02em;line-height:1.05}
+#start.wallB #brandWall .bitem .blogo{width:44px;height:44px;margin-bottom:auto;align-self:flex-start}
+#start.wallB #brandWall .bitem .namecell{display:block}
+#start.wallB #brandWall .bitem .bcount{display:block;margin-top:6px}
+#start.wallB #brandWall .bitem:hover{padding:14px;background:rgba(255,90,54,.10);border-color:rgba(255,90,54,.45)}
+#start.wallB #brandWall .bitem:hover .blogo{transform:none}
+@media (max-width:900px){
+  .wallgrid{grid-template-columns:1fr;gap:0}
+  #wallPreview{display:none}
+  #brandWall .bitem{grid-template-columns:30px 40px minmax(0,1fr) 40px;gap:10px;padding:12px 0}
+  #brandWall .bitem .blogo{width:26px;height:26px}
+  #start.wallB #brandWall{grid-template-columns:repeat(3,1fr);grid-auto-rows:88px}
+}
 </style>
 </head>
 <body>
 
 <div id="start">
   <div class="wrap">
-    <div class="eyebrow">EL GARAGE · الجراج</div>
-    <h1>اختار عربيتك، <em>وابنيها</em> على مزاجك.</h1>
-    <div class="sub">جراج كامل من العربيات الحقيقية بمحركاتها وأرقامها. ابدأ من الماركة، بعدين اختار الموديل من صورته.</div>
+    <div class="edhead">
+      <div class="eyebrow">EL GARAGE · الجراج · INDEX</div>
+      <h1>اختار عربيتك، <em>وابنيها</em> على مزاجك.</h1>
+      <div class="sub">جراج كامل من العربيات الحقيقية بمحركاتها وأرقامها. ابدأ من الماركة، بعدين اختار الموديل من صورته.</div>
+      <div class="rule"></div>
+    </div>
+    <div class="wallbar"><span>الماركات</span><span class="ln"></span><span id="wallCount"></span></div>
     <div class="tools">
       <button class="ghost" id="skipStart">ادخل الجراج</button>
       <button class="ghost" id="startGarage">عربياتي المحفوظة</button>
       <button class="ghost" id="startMenu">الإعدادات</button>
     </div>
-    <div id="brandWall"></div>
+    <div class="wallgrid"><div id="brandWall"></div><aside id="wallPreview"><img alt=""><div class="cap"></div></aside></div>
     <div id="stgModels">
       <div class="backrow"><button class="ghost" id="backBrands">← كل الماركات</button><div class="bname" id="brandTitle"></div></div>
       <div id="modelGrid"></div>
@@ -1634,20 +1682,43 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
   };
 
 
+  function thumbOf(items){
+    const m = items.find(x=>x.__thumb) || items[0];
+    return 'thumbs/' + m.id + '.jpg';
+  }
   function buildWall(){
     const list = models(); if(!list.length) return;
     const byBrand = new Map();
     list.forEach(m=>{ const b = m.brand || 'Other'; if(!byBrand.has(b)) byBrand.set(b, []); byBrand.get(b).push(m); });
+    const entries = [...byBrand.entries()].sort((a,b)=> b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    const spans = [[3,2],[3,1],[3,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[3,1],[3,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1],[2,1]];
     wall.innerHTML = '';
-    [...byBrand.entries()].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).forEach(([b, items])=>{
+    const cnt = document.getElementById('wallCount'); if(cnt) cnt.textContent = String(entries.length).padStart(2,'0');
+    entries.forEach(([b, items], i)=>{
       const el = document.createElement('button');
-      el.className = 'btile';
+      el.className = 'bitem';
+      el.type = 'button';
       const mk = MARK[b] || ('<text x="12" y="16.4" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor">'+b.slice(0,2).toUpperCase()+'</text>');
-      el.innerHTML = '<svg class="bmark" viewBox="0 0 24 24" aria-hidden="true">'+mk+'</svg>'
-        + '<div class="bm">'+b+'</div><div class="bc">'+items.length+(ARL()?' موديل':' models')+'</div>';
+      const sp = spans[i % spans.length];
+      if(sp) el.style.gridArea = 'span ' + sp[1] + ' / span ' + sp[0];
+      el.innerHTML = '<span class="idx">'+String(i+1).padStart(2,'0')+'</span>'
+        + '<svg class="blogo" viewBox="0 0 24 24" aria-hidden="true">'+mk+'</svg>'
+        + '<span class="namecell"><span class="bname">'+b+'</span><span class="bcount">'+items.length+' '+(ARL()?'موديل':'models')+'</span></span>';
+      el.addEventListener('pointerenter', ()=> preview(b, items));
+      el.addEventListener('focus', ()=> preview(b, items));
       el.addEventListener('click', ()=> openBrand(b));
       wall.appendChild(el);
     });
+  }
+
+  function preview(brand, items){
+    const pv = document.getElementById('wallPreview');
+    if(!pv || window.innerWidth < 900) return;
+    const img = pv.querySelector('img');
+    const src = thumbOf(items);
+    if(img.getAttribute('src') !== src){ img.setAttribute('src', src); }
+    pv.querySelector('.cap').textContent = brand + ' · ' + items.length;
+    pv.classList.add('on');
   }
 
   function openBrand(brand){
@@ -1666,6 +1737,7 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
       grid.appendChild(card);
     });
     stgM.classList.add('on'); start.classList.add('grid-on');
+    const pv=document.getElementById('wallPreview'); if(pv) pv.classList.remove('on');
     stgM.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
