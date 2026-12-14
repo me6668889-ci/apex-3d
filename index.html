@@ -76,6 +76,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 /* options sheet */
 .sheet{position:fixed;right:14px;top:76px;width:330px;max-height:calc(100vh - 260px);z-index:18;display:flex;flex-direction:column;border-radius:18px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);overflow:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
 .sheet.hide{transform:translateX(120%);opacity:0;pointer-events:none}
+.sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(to top,var(--panel) 55%,transparent);pointer-events:none;border-radius:0 0 18px 18px}
 .sheet h3{margin:0;padding:14px 16px 10px;font-size:14px;border-bottom:1px solid var(--line)}
 .sheet h3 small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.45}
 .opts{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -98,8 +99,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
-#opts{position:relative}
-#opts::after{content:'';position:sticky;bottom:0;display:block;height:34px;margin-top:-34px;background:linear-gradient(to top,var(--panel) 30%,transparent);pointer-events:none}
+#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:18px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
 .opt .fx{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .chipx{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,77,46,.14);color:#ff7a5c;border:1px solid rgba(255,77,46,.25)}
 #garage{position:fixed;inset:0;z-index:60;background:rgba(4,6,10,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px}
@@ -232,7 +232,7 @@ let MODELS3D = [];   // loaded from models.json (manifest)
 
 
 /* ---------- state ---------- */
-const state = { model:'32495', paint:'stock', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock', camber:'zero',
+const state = { model:'b53782a00cc240a191d5d7d005af1423', paint:'stock', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock', camber:'zero',
   induction:'na', intake:'stock', exhaust:'stock', tune:'stock', tires:'street', weight:'stock', brakes:'stock',
   suspension:'stock', spoiler:'none', splitter:'stock', skirts:'stock', diffuser:'stock',
   headers:'stock', intercooler:'stock', cams:'stock', fuel:'pump',
