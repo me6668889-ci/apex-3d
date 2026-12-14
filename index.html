@@ -1250,32 +1250,6 @@ async function loadModel(entry){
          edge stands proud of the surface. Walk only the outer band of vertices and drop
          each one onto the host body with a raycast (outside-in, first hit), feathered so
          the rest of the part keeps the shape it was cut with. */
-      /* nearest point on the host body around a vertex, used when the straight outward ray
-         misses (a splitter hangs below the bumper, so a horizontal ray finds nothing) */
-      const nearestOnHost = (wp, axis, sgn)=>{
-        const r2 = new THREE.Raycaster();
-        const dirs = [];
-        const d = new THREE.Vector3();
-        // outward, up, down, and toward the car centre
-        d.set(axis==='x'?sgn:0, 0, axis==='z'?sgn:0); dirs.push(d.clone());
-        dirs.push(new THREE.Vector3(0,1,0), new THREE.Vector3(0,-1,0));
-        dirs.push(new THREE.Vector3(axis==='x'?-sgn:0, 0, axis==='z'?-sgn:0));
-        for(let a=-1;a<=1;a++) for(let c=-1;c<=1;c++){
-          if(!a && !c) continue;
-          const v = new THREE.Vector3(axis==='x'?sgn:0, a*0.9, axis==='z'?sgn:0);
-          if(axis==='x') v.z = c*0.9; else v.x = c*0.9;
-          dirs.push(v.normalize());
-        }
-        let best=null, bestD=1e9;
-        for(const dd of dirs){
-          r2.set(wp, dd.normalize()); r2.far = 1.2;
-          const hh = r2.intersectObjects(partMeshes, false)[0];
-          if(!hh) continue;
-          const dist = hh.distance;
-          if(dist < bestD){ bestD = dist; best = hh.point.clone(); }
-        }
-        return best;
-      };
       const conformKit = (root2, kind)=>{
         const meshes=[]; root2.traverse(o=>{ if(o.isMesh) meshes.push(o); });
         if(!meshes.length) return;
@@ -1302,15 +1276,8 @@ async function loadModel(entry){
             if(axis==='x'){ org.set(wp.x + sgn*0.6, wp.y, wp.z); dir.set(-sgn,0,0); }
             else { org.set(wp.x, wp.y, wp.z + sgn*0.6); dir.set(0,0,-sgn); }
             ray.set(org, dir); ray.far = 3.0;
-            let h = ray.intersectObjects(partMeshes, false)[0];
-            if(!h || Math.abs((axis==='x'?h.point.x:h.point.z) - wp[axis]) > 0.60){
-              // the outer band of a splitter or diffuser sits below the bumper, where a
-              // horizontal ray passes under the car. Fall back to the nearest surface point
-              // around this vertex so the edge still lands on the body instead of staying buried.
-              const near = nearestOnHost(wp, axis, sgn);
-              if(!near){ missed++; continue; }
-              h = { point: near };
-            }
+            const h = ray.intersectObjects(partMeshes, false)[0];
+            if(!h){ missed++; continue; }
             hitP.copy(h.point);
             const gap = axis==='x' ? Math.abs(hitP.x-wp.x) : Math.abs(hitP.z-wp.z);
             if(gap > 0.60) { missed++; continue; }         // only give up when there is no surface at all
