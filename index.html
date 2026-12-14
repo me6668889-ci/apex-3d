@@ -451,17 +451,24 @@ async function loadModel(entry){
   const rimMeshes = [], tyreMeshes = [];
   let biggest = null, biggestV = 0;
   const EXCL = /glass|window|windscreen|_gla|windshield|rim|alloy|spoke|tire|tyre|rubber|caliper|brake|disc|interior|seat|dash|steer|underbody|engine|exhaust|chrome|grille|vent_|mirror/;
+  root.updateMatrixWorld(true);
+  const carBox = new THREE.Box3().setFromObject(root);
+  const carSize = carBox.getSize(new THREE.Vector3());
   root.traverse(n=>{
     if(!n.isMesh || !n.material) return;
     const nm = ((n.name||'') + ' ' + (n.material.name||'')).toLowerCase();
     const mats = Array.isArray(n.material)? n.material : [n.material];
     const vcount = n.geometry && n.geometry.attributes && n.geometry.attributes.position ? n.geometry.attributes.position.count : 0;
     if(vcount > biggestV){ biggestV = vcount; biggest = n; }
+    // names in these files are unreliable: a shell can be called "rim". Judge rims by size.
+    const mb = new THREE.Box3().setFromObject(n);
+    const ms = mb.getSize(new THREE.Vector3());
+    const smallPart = Math.max(ms.x, ms.y, ms.z) < Math.max(carSize.x, carSize.z) * 0.42;
     if(/glass|window|windscreen|_gla|windshield/.test(nm) || mats.some(m=>m.transparent && m.opacity<0.95)){ mats.forEach(m=>glassMats.push(m)); return; }
     if(/caliper|brake/.test(nm)){ mats.forEach(m=>caliperMats.push(m)); return; }
-    if(/rim|alloy|spoke|wheel_?disk/.test(nm)){ rimMeshes.push(n); mats.forEach(m=>rimMats.push(m)); return; }
+    if(smallPart && /rim|alloy|spoke|wheel_?disk/.test(nm)){ rimMeshes.push(n); mats.forEach(m=>rimMats.push(m)); return; }
     if(/tire|tyre|rubber/.test(nm)){ tyreMeshes.push(n); mats.forEach(m=>tyreMats.push(m)); return; }
-    if(EXCL.test(nm)){ mats.forEach(m=>trimMats.push(m)); return; }
+    if(/interior|seat|dash|steer/.test(nm)){ mats.forEach(m=>trimMats.push(m)); return; }
     mats.forEach(m=>bodyMats.push(m));
   });
   // any big non-glass mesh is a painted panel, whatever it is called
@@ -584,6 +591,31 @@ async function loadModel(entry){
 const paintHex = () => { const p = PAINTS.find(x=>x.id===state.paint) || PAINTS[1]; return p.hex || null; };
 const finObj = () => FIN.find(f=>f.id===state.finish)||FIN[0];
 
+const grayCache = new WeakMap();
+function grayTexture(t){
+  if(!t || !t.image) return null;
+  if(grayCache.has(t)) return grayCache.get(t);
+  try{
+    const img = t.image;
+    const w = img.width || img.videoWidth, h = img.height || img.videoHeight;
+    if(!w || !h) return null;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h), a = d.data;
+    for(let i=0;i<a.length;i+=4){
+      const l = Math.min(255, (0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2]) * 1.35);
+      a[i] = a[i+1] = a[i+2] = l;
+    }
+    g.putImageData(d, 0, 0);
+    const nt = new THREE.CanvasTexture(c);
+    nt.flipY = t.flipY; nt.wrapS = t.wrapS; nt.wrapT = t.wrapT;
+    if('colorSpace' in nt && t.colorSpace) nt.colorSpace = t.colorSpace;
+    nt.needsUpdate = true;
+    grayCache.set(t, nt);
+    return nt;
+  }catch(e){ return null; }
+}
+
 function syncPaintSet(){
   if(!current) return;
   const excl = new Set([...(current.glassMats||[]), ...(current.rimMats||[]), ...(current.tyreMats||[]), ...(current.caliperMats||[])]);
@@ -627,14 +659,28 @@ function applyBuild(){
       m.opacity = o.op; m.transparent = o.tr; m.needsUpdate = true;
     });
   } else {
-    const key = paintHex()+'|'+state.finish;
+    const col2 = new THREE.Color(paintHex() || '#9aa3ad');
     const cache = current.paintCache || (current.paintCache = {});
-    if(!cache[key]){
-      cache[key] = new THREE.MeshStandardMaterial({ color: new THREE.Color(paintHex() || '#9aa3ad'),
-        roughness: rough, metalness: metal, envMapIntensity: 0.5, side: THREE.DoubleSide });
-    }
-    const pm = cache[key];
-    (current.paintMeshes||[]).forEach(x=>{ if(x.n.material !== pm) x.n.material = pm; });
+    (current.paintMeshes||[]).forEach(x=>{
+      const orig = (!Array.isArray(x.mat) && x.mat) ? x.mat : null;
+      const key = (orig ? orig.uuid : 'none') + '|' + paintHex() + '|' + state.finish;
+      let pm = cache[key];
+      if(!pm){
+        if(orig){
+          pm = orig.clone();
+          const gt = grayTexture(orig.map);
+          pm.map = gt || null;
+          if(pm.color) pm.color.copy(col2);
+          pm.roughness = rough; pm.metalness = metal;
+          if('envMapIntensity' in pm) pm.envMapIntensity = 0.5;
+          pm.needsUpdate = true;
+        } else {
+          pm = new THREE.MeshStandardMaterial({ color: col2, roughness: rough, metalness: metal, envMapIntensity: 0.5, side: THREE.DoubleSide });
+        }
+        cache[key] = pm;
+      }
+      if(x.n.material !== pm) x.n.material = pm;
+    });
   }
 
   const tintA = {clear:0.72,t30:0.82,t15:0.9,t5:0.96}[state.tint] ?? .8;
