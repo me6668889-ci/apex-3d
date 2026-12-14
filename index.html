@@ -1768,7 +1768,9 @@ function renderRail(){
 document.getElementById('rail').addEventListener('click', async e=>{
   const b=e.target.closest('.mcard'); if(!b) return;
   state.model=b.dataset.m; renderRail();
-  try{ await loadModel(MODELS3D.find(m=>m.id===state.model)); }catch(err){ console.error(err); toast('Model failed to load'); }
+  const picked = MODELS3D.find(m=>m.id===state.model);
+  renderCredit(picked);   // the rail and the credit must agree the moment you click, not after the mesh lands
+  try{ await loadModel(picked); }catch(err){ console.error(err); toast('Model failed to load'); }
 });
 
 /* hotspots */
