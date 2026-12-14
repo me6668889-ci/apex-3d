@@ -1131,6 +1131,20 @@ async function loadModel(entry){
     fitPart({file:'models_parts/sport-rear-wing-design-08a4a4.glb', rotY:0, spanFit:0.80, lift:0.004}, 'ducktail', duckG);
     fitPart({file:'models_parts/universal-spoiler-2-d5ba2a.glb', rotY:Math.PI/2, spanFit:0.55, lift:0.002}, 'lip', lipG);
     }
+    // propose a mount anchor for this model: the rear edge of the boot/deck.
+    // Values are a starting point only; every model's final numbers are checked by eye
+    // and stored in anchors.json.
+    wing.userData.proposeAnchor = ()=>{
+      const x = wbox.min.x + wsize.x*0.075;
+      const zc = carC.z;
+      let y = surfaceYw(x, zc);
+      if(!isFinite(y) || y < wbox.min.y + wsize.y*0.20) y = wbox.min.y + wsize.y*0.60;
+      const hA = castW(new THREE.Vector3(x, y - wsize.y*0.03, zc - wsize.z), new THREE.Vector3(0,0,1));
+      const hB = castW(new THREE.Vector3(x, y - wsize.y*0.03, zc + wsize.z), new THREE.Vector3(0,0,-1));
+      let width = (hA && hB) ? Math.abs(hB.z - hA.z) : wsize.x*0.34;
+      width = Math.min(width, wsize.x*0.40);
+      return {x:+x.toFixed(3), y:+y.toFixed(3), z:+zc.toFixed(3), width:+width.toFixed(3)};
+    };
     parts.add(wing);
   }
 
@@ -1199,7 +1213,7 @@ async function loadModel(entry){
     if(window.__WINGDBG) console.log('STOCKWING', stockWing.length, stockWing.map(n=>{const b=new THREE.Box3().setFromObject(n);const s2=b.getSize(new THREE.Vector3());return s2.x.toFixed(2)+'x'+s2.y.toFixed(2)+'x'+s2.z.toFixed(2);}).join(' | '));
   }
 
-  current = { root, baseY: root.rotation.y, parts, wing, tips, stockWing, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { root, baseY: root.rotation.y, parts, wing, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -1768,7 +1782,21 @@ async function boot(){
 boot();
 
 try{ addGarageBtn(); }catch(e){ console.warn(e); }
-window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3D(){return MODELS3D}, buildEnv, camera, scene, renderer, controls};
+window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3D(){return MODELS3D}, buildEnv, camera, scene, renderer, controls,
+  get current(){return current;},
+  proposeAnchor(){ return current && current.proposeAnchor ? current.proposeAnchor() : null; },
+  markAnchor(a){
+    if(!a) return 'no-anchor';
+    const g = new THREE.Group(); g.name='__anchorMark';
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.06), new THREE.MeshBasicMaterial({color:0xff2d55}));
+    m.position.set(a.x, a.y, a.z); g.add(m);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.04,0.02,a.width||1), new THREE.MeshBasicMaterial({color:0x00e0ff}));
+    bar.position.set(a.x, a.y+0.005, a.z); g.add(bar);
+    const old = scene.getObjectByName('__anchorMark'); if(old) scene.remove(old);
+    scene.add(g); return 'marked';
+  },
+  bbox(){ return current && current.root ? (()=>{const b=new THREE.Box3().setFromObject(current.root); const s2=b.getSize(new THREE.Vector3()); return {min:b.min.toArray().map(v=>+v.toFixed(2)), max:b.max.toArray().map(v=>+v.toFixed(2)), size:s2.toArray().map(v=>+v.toFixed(2))};})() : null; }
+};
 
 /* ================= EL GARAGE interactive layer ================= */
 (function(){
