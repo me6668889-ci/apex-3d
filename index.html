@@ -491,37 +491,56 @@ async function loadModel(entry){
 
   const wing = new THREE.Group();
   {
-    const carbon = new THREE.MeshStandardMaterial({color:0x14181e, roughness:.36, metalness:.6});
-    const span = size.z*0.56, chord = size.x*0.065, th = Math.max(.02, size.y*0.016);
-    const yGt = deckY + size.y*0.10, yDuck = deckY + size.y*0.03, yLip = deckY + size.y*0.008;
+    const carbon = new THREE.MeshStandardMaterial({color:0x15191f, roughness:.4, metalness:.5});
+    const span = size.z*0.60;
+    const chord = size.x*0.105, th = Math.max(.022, size.y*0.020);
+    const yGt = deckY + size.y*0.19, yDuck = deckY + size.y*0.035, yLip = deckY + size.y*0.010;
+    const bootX = box.min.x - off.x + size.x*0.095;
+
+    // main element with a slight angle of attack
     const el = new THREE.Mesh(new THREE.BoxGeometry(chord, th, span), carbon);
-    el.position.set(rearX, yGt, midZ);
+    el.position.set(bootX, yGt, midZ);
+    el.rotation.z = 0.13;
+
+    // swan-neck uprights + feet on the boot lid
     const upH = yGt - deckY;
-    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.42, upH, th*1.5), carbon);
-    up1.position.set(rearX, deckY + upH*0.5, midZ - span*0.30);
+    const up1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.34, upH, th*1.4), carbon);
+    up1.position.set(bootX + chord*0.10, deckY + upH*0.5, midZ - span*0.30);
     const up2 = up1.clone(); up2.position.z = midZ + span*0.30;
-    const epH = size.y*0.13;
-    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.1, epH, th*1.4), carbon);
-    ep1.position.set(rearX, yGt, midZ - span*0.5);
+    const footH = Math.max(.02, size.y*0.018);
+    const ft1 = new THREE.Mesh(new THREE.BoxGeometry(chord*0.70, footH, th*3.2), carbon);
+    ft1.position.set(bootX + chord*0.06, deckY + footH*0.5, midZ - span*0.30);
+    const ft2 = ft1.clone(); ft2.position.z = midZ + span*0.30;
+
+    // end plates
+    const epH = size.y*0.115;
+    const ep1 = new THREE.Mesh(new THREE.BoxGeometry(chord*1.25, epH, th*1.6), carbon);
+    ep1.position.set(bootX, yGt - epH*0.05, midZ - span*0.5);
     const ep2 = ep1.clone(); ep2.position.z = midZ + span*0.5;
-    [up1,up2,ep1,ep2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
+
+    [up1,up2,ep1,ep2,ft1,ft2].forEach(o=>{ o.userData.wingOnly = true; o.castShadow = true; });
     wing.userData.lip = el; wing.userData.yGt = yGt; wing.userData.yDuck = yDuck; wing.userData.yLip = yLip;
-    wing.add(el, up1, up2, ep1, ep2);
+    wing.add(el, up1, up2, ep1, ep2, ft1, ft2);
     mount.add(wing);
   }
 
-  // --- exhaust tips at the tail ---
+  // --- exhaust: pipes that start inside the body and exit under the rear bumper ---
   const tips = new THREE.Group();
   {
-    const tipMat = new THREE.MeshStandardMaterial({color:0xc2c8d0, roughness:.22, metalness:.96});
+    const tipMat = new THREE.MeshStandardMaterial({color:0xb9c0c8, roughness:.25, metalness:.95});
+    const darkMat = new THREE.MeshStandardMaterial({color:0x0a0c0f, roughness:.9, metalness:.1});
     const nTip = entry.kind==='moto' ? 1 : 2;
+    const r = size.y*0.048, len = size.x*0.34;
     for(let i=0;i<nTip;i++){
-      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * size.z*0.16;
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(size.y*0.055, size.y*0.055, size.x*0.10, 18), tipMat);
+      const z = nTip===1 ? midZ : midZ + (i? 1 : -1) * size.z*0.17;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), tipMat);
       t.rotation.z = Math.PI/2;
-      t.position.set(box.min.x - off.x + size.x*0.045, size.y*0.30 - off.y, z);
+      t.position.set(box.min.x - off.x + len*0.30, floorY + size.y*0.235, z);
       t.castShadow = true;
-      tips.add(t);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(r*0.82, r*0.82, r*0.2, 18), darkMat);
+      inner.rotation.z = Math.PI/2;
+      inner.position.set(box.min.x - off.x - len*0.20 + r*0.1, floorY + size.y*0.235, z);
+      tips.add(t, inner);
     }
     tips.visible = false;
     mount.add(tips);
@@ -588,7 +607,9 @@ function applyBuild(){
 
   renderHud();
 }
- return {rot:+current.root.rotation.y.toFixed(2), scale:+current.root.scale.x.toFixed(3), pos:[+current.root.position.x.toFixed(2),+current.root.position.y.toFixed(2),+current.root.position.z.toFixed(2)], car:B(current.root), wing:B(current.wing), tips:B(current.tips)};};
+window.__freeze = ()=>{ controls.enableDamping = false; controls.update(); return 1; };
+window.__set = (k,v)=>{ state[k]=v; applyBuild(); return {k,v,body:current.bodyMats.length}; };
+window.__mesh = ()=>{const o=[];let tot=0;current.root.traverse(n=>{if(n.isMesh&&n.geometry&&n.geometry.attributes.position){tot+=n.geometry.attributes.position.count;}});current.root.traverse(n=>{if(!n.isMesh||!n.geometry||!n.geometry.attributes.position)return;const m=n.material||{};o.push([(n.name||'?').slice(0,26), Math.round(n.geometry.attributes.position.count*100/tot), m.name||'-', m.map?'MAP':'-', m.color?m.color.getHexString():'-', current.bodyMats.includes(m)?'BODY':'']);});o.sort((x,y)=>y[1]-x[1]);return o.slice(0,14);};
 
 /* ---------- sim (reuses data.js catalog) ---------- */
 const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
