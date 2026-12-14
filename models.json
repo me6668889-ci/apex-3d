@@ -1,33 +1,5 @@
 [
  {
-  "id": "e738eae819c34d19a31dd066c45e0f3d",
-  "name": "Porsche GT3 RS",
-  "kind": "car",
-  "len": 4.57,
-  "file": "models_real_c/porsche-gt3-rs-e738ea.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-e738eae819c34d19a31dd066c45e0f3d",
-  "brand": "Porsche",
-  "real": true,
-  "weight": 1450,
-  "cd": 0.32,
-  "df": 20,
-  "price": 220000,
-  "shape": "sports",
-  "eng": {
-   "hp": 518,
-   "tq": 465,
-   "redline": 7000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
   "id": "ff8fb2251dfa4bb9979e7022c5a6666c",
   "name": "Nissan Skyline R34 GT-R",
   "kind": "car",
@@ -130,34 +102,6 @@
   "eng": {
    "hp": 190,
    "tq": 250,
-   "redline": 7000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "b53782a00cc240a191d5d7d005af1423",
-  "name": "BMW M4 CSL",
-  "kind": "car",
-  "len": 4.8,
-  "file": "models_real_c/bmw-m4csl-b53782.glb",
-  "license": "CC Attribution",
-  "author": "Mpgs.studio3DModels",
-  "source": "https://sketchfab.com/3d-models/none-b53782a00cc240a191d5d7d005af1423",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1625,
-  "cd": 0.32,
-  "df": 20,
-  "price": 140000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 550,
-   "tq": 650,
    "redline": 7000,
    "asp": "na"
   },

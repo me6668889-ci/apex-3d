@@ -1339,7 +1339,7 @@ window.APP = {state, applyBuild, loadModel, computeNums, openGarage, get MODELS3
   function openLock(){
     if(lockEl) return;
     const url = lockFrame();
-    const wrap = document.createElement('div'); wrap.id='lock';
+    const wrap = document.createElement('div'); wrap.id='lock'; wrap.className='on';
     const N = window.innerWidth < 760 ? 14 : 20;
     const step = 100/N;
     for(let i=0;i<N;i++){
