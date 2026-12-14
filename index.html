@@ -1049,6 +1049,7 @@ async function loadModel(entry){
     return new THREE.Box3(new THREE.Vector3(pct(xs,0.02), pct(ys,0.02), pct(zs,0.02)),
                           new THREE.Vector3(pct(xs,0.98), pct(ys,0.98), pct(zs,0.98)));
   })();
+  if(rbox && window.__KITBOX){ try{ scene.add(new THREE.Box3Helper(rbox, 0x22ff66)); }catch(e){} }
   const rsize = rbox ? rbox.getSize(new THREE.Vector3()) : wsize;
   const rcent = rbox ? rbox.getCenter(new THREE.Vector3()) : carC;
   if(rbox) window.__BOX.rbox = { size: rsize.toArray().map(v=>+v.toFixed(2)), center: rcent.toArray().map(v=>+v.toFixed(2)) };
@@ -1248,9 +1249,12 @@ async function loadModel(entry){
       const kl = rsize.x/4.58, kw = rsize.z/2.04, kh = rsize.y/1.40;   // donor frame: 4.58 long, 2.04 wide, 1.40 tall
       const kitOn = (currentAnchor && currentAnchor.kit) || {};
       const fitKit = (file, variant, key, grow, off)=>{
-        if(!window.__KIT) return;   // placement still needs a trustworthy car box
+        if(!(window.__KIT || (currentAnchor && currentAnchor.kitOn))) return;   // only cars with a checked mount
         if(kitOn[key] === 0) return;
         const holder = new THREE.Group(); holder.userData.kitVariant = variant; kitG.add(holder);
+        const ko = (currentAnchor && currentAnchor.kitOff) || {};
+        const off2 = ko[key] || [0,0,0];
+        holder.position.set(off2[0]||0, off2[1]||0, off2[2]||0);   // per-car mount, car-space metres
         loadAeroPart(file).then(g=>{
           const wrap = new THREE.Group();
           const r2 = g.scene.clone(true);

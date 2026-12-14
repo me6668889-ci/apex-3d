@@ -1,17 +1,17 @@
 {
-  "_comment": "Per-model aero mount anchors in model world metres. x = along the car (rear = min x), y = base height, z = centre, width = mounting width the spoiler is scaled to. No entry = aero category disabled for that model.",
-  "ff8fb2251dfa4bb9979e7022c5a6666c": {
-    "x": -2.16,
-    "y": 0.83,
-    "z": 0.0,
-    "width": 1.45,
-    "label": "Nissan Skyline R34 GT-R"
-  },
-  "ac3c7013434e403e8faff87948caf422": {
-    "x": -1.788,
-    "y": 0.879,
-    "z": 0.0,
-    "width": 1.395,
-    "label": "BMW M3 E30"
-  }
+ "_comment": "Per-model aero mount anchors in model world metres. x = along the car (rear = min x), y = base height, z = centre, width = mounting width the spoiler is scaled to. No entry = aero category disabled for that model.",
+ "ff8fb2251dfa4bb9979e7022c5a6666c": {
+  "x": -2.16,
+  "y": 0.83,
+  "z": 0.0,
+  "width": 1.45,
+  "label": "Nissan Skyline R34 GT-R"
+ },
+ "ac3c7013434e403e8faff87948caf422": {
+  "x": -1.788,
+  "y": 0.879,
+  "z": 0.0,
+  "width": 1.395,
+  "label": "BMW M3 E30"
+ }
 }
