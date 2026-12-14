@@ -912,7 +912,7 @@ async function loadModel(entry){
       corners.forEach(p=>{ const q=p.clone().project(camera);
         const px=(q.x+1)/2*W, py=(1-q.y)/2*H;
         mnx=Math.min(mnx,px); mxx=Math.max(mxx,px); mny=Math.min(mny,py); mxy=Math.max(mxy,py); });
-      const k = Math.max((mxx-mnx)/(A.w*0.94), (mxy-mny)/(A.h*0.94));
+      const k = Math.max((mxx-mnx)/(A.w*1.06), (mxy-mny)/(A.h*1.06));
       d *= k;
       if(Math.abs(k-1) < 0.01) break;
     }
