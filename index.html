@@ -133,6 +133,9 @@ body.nohud .hud .g.dyno{display:none}
 .hud .dlt{font-family:var(--mono);font-size:9px;font-weight:700;margin-inline-start:4px}
 body.loading .hud{opacity:.92;transition:opacity .15s}
 body.loading .plate{opacity:.4}
+/* the hotspots are pinned to the car that is being hidden: leaving them floating over an empty
+   studio reads as four dots in the sky */
+body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12s}
 .hud .dlt.up{color:#3ecf8e}
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
