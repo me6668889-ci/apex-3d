@@ -124,3 +124,9 @@ Wake set for 04:40 to continue.
 Measured after the change: across the ten splitter meshes the height spread is 3.5 cm on the main blade (0.921-0.956) and at most 23 cm on the curved end pieces, with no vertex hanging below its own piece. Conform log still `moved 475 missed 0`, skirts `44 moved 0 missed`.
 `r34-kit-edge.png` is the front bumper at that setting.
 One thing to look at next: with the kit forced orange there is an orange rectangle sitting in the bumper intake. It may be a donor bracket that should be hidden rather than conformed. Check it in the normal carbon finish before calling the splitter done.
+
+## Status sent to main after the 03:40 review
+1. Shark lamps are back (`shark-front-lamps.png`). The lens strip, the lamp plates and the indicators all sat on the shared `body` material, so painting the car turned the nose into a blank white egg. They now get their own materials by mesh name: smoked glass lens with the projector glowing inside, bright lamp plates, amber indicators, cores brighter (.95 instead of .45).
+2. Shark rims are gunmetal (`shark-rims.png`). The red is in the wheel texture and the tyre mesh carries the rim in that same texture, so both wheel meshes now use a desaturated copy of it, drawn on a canvas at load: silver spokes, dark rubber, detail kept.
+3. R34 splitter (`r34-kit-edge.png`). Vertical travel clamped to +-0.035 m per vertex so nothing falls below the blade; two extra border passes smooth height only and hold every border vertex inside the part's own height range so the ends stop kicking up. Measured: 3.5 cm spread on the main blade, conform log still moved 475 missed 0.
+4. Open: the Shark fin still has to be cut out of the bumper geometry; the orange rectangle in the R34 intake may be a donor bracket to hide; the G30 fit is still unsolved; and per main's licence rule the F10 will not go in the catalogue at all (author unlisted, licence not listed) and gets replaced with a clear-licence model.
