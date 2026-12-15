@@ -1564,6 +1564,30 @@ async function loadModel(entry){
     });
     if(shell.length){ bodyMats.length = 0; shell.forEach(m=>bodyMats.push(m)); }
   }
+  /* A body panel that ships as its own small mesh but carries the same body material by NAME
+     belongs to the shell. The Cedia gives every panel its own "body" material instance, so the
+     size rules above never let the bonnet, roof or bumpers in and the car stayed white under
+     any colour. Wheels, tyres and glass are excluded by the same tests as the shell pass. */
+  {
+    const shellNames = new Set();
+    shellMeshes.forEach(n=>{
+      const ms = Array.isArray(n.material)? n.material : [n.material];
+      ms.forEach(m=>{ if(m && m.name) shellNames.add(m.name); });
+    });
+    if(shellNames.size){
+      root.traverse(n=>{
+        if(!n.isMesh || !n.material || shellMeshes.includes(n)) return;
+        const ms = Array.isArray(n.material)? n.material : [n.material];
+        if(!ms.length || !ms.every(m=>m && shellNames.has(m.name))) return;
+        if(ms.some(m=>m.transparent && m.opacity < 0.95)) return;
+        if(ms.some(m=>(m.transmission||0) > 0.05)) return;
+        const nm2 = ((n.name||'') + ' ' + ms.map(m=>m.name||'').join(' ')).toLowerCase();
+        if(PROTECT_RX.test(nm2)) return;
+        shellMeshes.push(n);
+        ms.forEach(m=>{ if(m && !bodyMats.includes(m)) bodyMats.push(m); });
+      });
+    }
+  }
   /* Parts that sit high on the body but are too small for the shell pass: mirrors, mirror caps,
      the odd trim cap. They stayed unpainted and kept the file's old body colour (the G30's door
      mirror was still blue on a red car), so they take the paint colour directly. Rims, grilles
