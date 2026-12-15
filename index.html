@@ -224,8 +224,12 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .brandrow{color:#cdd6e2!important;display:none}
   .mcard{overflow:hidden;max-width:calc(100vw - 44px)}
   .mcard{flex:0 0 auto}
-  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
-  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px}
+  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh;transform:translateY(calc(100% + 90px))}
+  /* the base rule centres the sheet with left:50% and a -50% translate; here it is pinned with
+     left/right, so that translate has to go or the sheet lands half a width off the screen */
+  .sheet.on{transform:none}
+  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;transform:translateY(calc(100% + 90px))}
+  html[dir="rtl"] .sheet.on{transform:none}
   html[dir="rtl"] .hud{left:10px;right:10px;top:auto;bottom:74px}
   html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
   /* The phone leaves a wide band of empty backdrop between the model rail and the car, because
