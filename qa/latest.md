@@ -363,3 +363,27 @@ are welded to the bumper.
 Still open: on the G30 and the R34 the mirror housing still renders blue. It is not a separate
 mesh or material (a sweep of every mesh under 0.9 m above y 0.7 finds nothing), so it lives
 inside the split shell's atlas and needs a spatial island rule or an authored mask.
+
+## UV islands instead of welded geometry, and the elliptical contact shadow
+
+Main's call was right: the atlas is drawn per part, so the UV chart separates parts that the
+geometry welds together. The island split now unions vertices by UV coordinate (rounded to
+1/4000) instead of by welded position, and falls back to welded positions when a file has no
+UVs. Measured on the G30: 25 materials, 9 changed, 0 wrongly changed, 5 paint meshes, 9 split
+meshes (was 6). The kidney grille surround now renders chrome instead of body colour and the
+number plate stays dark, because the two-axis size rule is applied per UV island.
+
+Small islands are classified three ways now: paint (large in two axes), original (a grille slat,
+a lamp), or carbon (`#1b1f26`) when the atlas paints the island in a saturated colour of its own
+(sampled at the island's UV centroid) or when the island sits high and near the outside of the
+car. The carbon slot is a third material on the split mesh.
+
+Contact shadow: an elliptical plane built from the four wheel centres, a soft radial falloff
+(`shadowTex`), scaled to the wheelbase and track, plus one blob per tyre, at y = 0.012 and
+following the car's position and yaw every frame. Main ellipse opacity 0.78, wheel blobs 0.7.
+`qa/paint-g30-final.png`.
+
+Still open: the G30's and R34's door mirror still renders blue. The mirror is inside a mesh
+whose material is body colour and whose atlas region is the old body colour; neither the mesh
+sweep (every mesh under 0.9 m above y 0.7) nor the high-body rule caught it, so the next step
+is a per-triangle sample of the atlas colour rather than a per-island one.
