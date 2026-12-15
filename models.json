@@ -547,7 +547,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topSource": "top speed 321 km/h measured by Sport Auto (Sep 1988): Wikipedia, Ferrari F40"
+  "topSource": "top speed 321 km/h measured by Sport Auto (Sep 1988): Wikipedia, Ferrari F40",
+  "quarantine": true,
+  "quarantineReason": "Wheels stand clear of the arches and the body floats above them: the wheel positions in the file do not match the body"
  },
  {
   "id": "840ede58ed40499a9cf332e25129f0b2",
