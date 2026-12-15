@@ -1475,24 +1475,23 @@
  },
  {
   "id": "5817fe245b472cc4d3a1e8ba367de86f",
-  "name": "Mitsubishi Lancer Cedia 2003",
+  "name": "Mitsubishi Lancer EX",
   "kind": "car",
-  "len": 4.49,
-  "file": "models_cars/mitsubishi-lancer-cedia-36a509-hierarchy.glb",
-  "yaw": 3.141592653589793,
-  "license": "CC Attribution",
-  "author": "Sketchfab",
-  "source": "https://sketchfab.com/3d-models/none-36a509",
+  "len": 4.57,
+  "yaw": 0,
+  "license": "Original",
+  "author": "EL GARAGE studio",
+  "source": "",
   "brand": "Mitsubishi",
   "real": true,
-  "weight": 1240,
-  "cd": 0.31,
-  "df": 18,
-  "price": 18000,
+  "weight": 1335,
+  "cd": 0.29,
+  "df": 22,
+  "price": 22000,
   "shape": "saloon",
   "eng": {
-   "hp": 100,
-   "tq": 148,
+   "hp": 155,
+   "tq": 199,
    "redline": 6500,
    "asp": "na"
   },
@@ -1500,7 +1499,10 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "proc": "lancer-ex",
+  "file": null,
+  "vmax": 200
  },
  {
   "id": "d6671b97e8e08339bab0ad232d4233ca",

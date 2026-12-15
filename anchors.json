@@ -25,7 +25,7 @@
   "y": 0.75,
   "z": 0.0,
   "width": 1.4,
-  "label": "Mitsubishi Lancer Cedia 2003",
-  "kitOn": true
+  "label": "Mitsubishi Lancer EX (code-built)",
+  "kitOn": false
  }
 }
