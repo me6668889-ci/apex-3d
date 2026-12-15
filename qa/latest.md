@@ -130,3 +130,12 @@ One thing to look at next: with the kit forced orange there is an orange rectang
 2. Shark rims are gunmetal (`shark-rims.png`). The red is in the wheel texture and the tyre mesh carries the rim in that same texture, so both wheel meshes now use a desaturated copy of it, drawn on a canvas at load: silver spokes, dark rubber, detail kept.
 3. R34 splitter (`r34-kit-edge.png`). Vertical travel clamped to +-0.035 m per vertex so nothing falls below the blade; two extra border passes smooth height only and hold every border vertex inside the part's own height range so the ends stop kicking up. Measured: 3.5 cm spread on the main blade, conform log still moved 475 missed 0.
 4. Open: the Shark fin still has to be cut out of the bumper geometry; the orange rectangle in the R34 intake may be a donor bracket to hide; the G30 fit is still unsolved; and per main's licence rule the F10 will not go in the catalogue at all (author unlisted, licence not listed) and gets replaced with a clear-licence model.
+
+## Shark fin: what it is, and what I need
+Tested by hiding parts one at a time from a low front-left camera (`shark-fin.png`):
+- hiding the left side skirt does not remove it (`shark-fin-noskirt.png`)
+- hiding `mesh_bumper_front_body_0` does remove it
+So the white blade under the front-left corner belongs to the front bumper mesh. It is not a separate piece and it is not welded-on skirt geometry: the bumper mesh is one connected shell, and its lower edge is uniform across the whole width (I bucketed every triangle below 0.22 m by depth: 29 to 218 triangles per 10 cm slice, same height range everywhere, no local spike).
+That means there is nothing detached to delete, and cutting the bumper's lower lip in that corner would open a hole in it. Two ways forward, both need your call:
+1. point at it in a screenshot (circle it or send the shot you were looking at), so I cut exactly that patch, or
+2. let me take the lower band of the bumper to satin black the way the real Evo has a black lower lip. The blade would still be there but it would read as trim instead of a white fin.
