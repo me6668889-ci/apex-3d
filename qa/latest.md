@@ -200,3 +200,9 @@ The strip, the rail highlight and the credit line now all follow the pick at the
 
 ## Next
 R34 orange bracket out of the intake, then the four new cars' anchors, then sound, drag strip + top speed, share, PWA.
+
+## BMW M5 F10 30 Jahre (your numbers)
+Name is **BMW M5 F10 30 Jahre**, numbers 600 hp / 700 Nm / 0-100 in 3.9 s / 250 km/h limited / 1870 kg, power to weight 321 hp/t. The launch calibration was recomputed so the stock figure is exactly 3.9 s and still moves with parts. `qa/m5-30jahre.png` shows the rail card, the credit line and the strip agreeing: 600 / 700 / 3.9 / 250 / 1870.
+
+## R34 orange bracket: first look
+`qa/r34-nose.png` is a close-up of the nose. The orange rectangle is on the front bumper, left of the centre, at the edge of the intake. It is **not a separate mesh with an orange material**: I scanned every mesh on the car (body and kit parts) for an orange material or a bracket/mount name and got zero hits, so it is painted into the bumper's colour map. That changes the fix: hiding a mesh is not available, so I will either patch those pixels in that map or lay a small body-colour plate over the patch, whichever survives the paint changes. Next thing I do.

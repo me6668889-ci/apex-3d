@@ -1541,7 +1541,7 @@
   },
   {
     "id": "bmw-5-series-f10-9eac54",
-    "name": "BMW M5 F10",
+    "name": "BMW M5 F10 30 Jahre",
     "kind": "car",
     "len": 4.899,
     "file": "models_cars/bmw-5-series-f10-9eac54.glb",
@@ -1556,8 +1556,8 @@
     "price": 95000,
     "shape": "saloon",
     "eng": {
-      "hp": 560,
-      "tq": 680,
+      "hp": 600,
+      "tq": 700,
       "redline": 7200,
       "asp": "turbo"
     },
@@ -1567,6 +1567,6 @@
     ],
     "wheel": "wheel",
     "vmax": 250,
-    "accelK": 1.18
+    "accelK": 1.132
   }
 ]
