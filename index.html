@@ -218,7 +218,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* The numbers block is pinned to the dock, so its height is what decides how much of the
      screen the car has above it. At its natural height it left a quarter of the screen empty
      between the car and the cards; it now fills that band and spreads its rows into it. */
-  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:44vh;align-content:space-between}
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:36vh;align-content:space-between}
   .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
   .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
@@ -1020,33 +1020,16 @@ async function loadModel(entry){
        the nose projects about 2.7:1 wide, so at 82-86% of a 390 px screen it is only 80 px
        tall and leaves a quarter of the screen empty above and below it. Coming round towards
        the nose makes the silhouette taller and the screen reads full. */
-    /* Which way the car actually points. These files sit at all sorts of angles inside their
-       own root, so a world-space camera direction gives the same side view from every side.
-       Measure the root's own box, find its long axis in root space, and put the phone camera
-       on that axis: a nose-on car is about 1.3:1 instead of 2.7:1, which is what lets a
-       portrait screen fill up without cropping. */
-    const lengthDir = (()=>{
-      /* the wheel centres tell the truth about which way the car points: their principal axis
-         in the floor plane is the wheelbase, whatever angle the model sits at inside its root */
-      const cs = [];
-      (wheels||[]).forEach(w=>{ const b = new THREE.Box3().setFromObject(w); if(isFinite(b.min.x)) cs.push(b.getCenter(new THREE.Vector3())); });
-      if(cs.length < 3) return new THREE.Vector3(0,0,1);
-      const mx = cs.reduce((a,c)=>a+c.x,0)/cs.length, mz = cs.reduce((a,c)=>a+c.z,0)/cs.length;
-      let sxx = 0, szz = 0, sxz = 0;
-      cs.forEach(c=>{ const dx = c.x-mx, dz = c.z-mz; sxx += dx*dx; szz += dz*dz; sxz += dx*dz; });
-      const th = 0.5*Math.atan2(2*sxz, sxx-szz);
-      const a = new THREE.Vector3(Math.cos(th), 0, Math.sin(th));
-      return a.lengthSq() < 1e-6 ? new THREE.Vector3(0,0,1) : a.normalize();
-    })();
-    const dir = (narrow
-      ? lengthDir.clone().applyAxisAngle(new THREE.Vector3(0,1,0), 0.17).setY(0.14).normalize()
-      : new THREE.Vector3(0.72, 0.085, -0.69)).normalize();
+    /* Back to the three-quarter front view main called the best shot of the car (b0b007c):
+       about 35-40 degrees off the length axis, eye at 1.5 m, 30 degree lens. The phone does
+       not get its own angle any more; the empty band is a layout problem, not a camera one. */
+    const dir = new THREE.Vector3(0.88, 0.10, 0.47).normalize();
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
     /* A wide swing at a near-front angle throws the silhouette far sideways, and framing that
        whole swing costs a lot of height on a phone, so the phone swings less. */
-    const SWING = narrow ? 0.14 : 0.30;
+    const SWING = narrow ? 0.10 : 0.30;
     window.__APEX_SWING = SWING;
     /* Frame the car's own silhouette, not the corners of its box. At three-quarter view a
        box projects far wider than the car inside it, so fitting the box left the car small
@@ -1165,6 +1148,10 @@ async function loadModel(entry){
         vw:W, vh:H }; }
     controls.minDistance = rad*1.2; controls.maxDistance = rad*9;
     controls.update();
+    /* controls.update() can move the camera after the fit has solved it, which left the car
+       drawn ~50 px above the box the fit reported. Put the solved position back afterwards. */
+    camera.position.copy(C).addScaledVector(dir, d);
+    camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     if(window.__FITDBG){
       const bs=[]; corners.forEach(p=>{ const q=p.clone().project(camera); bs.push([Math.round((q.x+1)/2*W), Math.round((1-q.y)/2*H)]); });
       const xs=bs.map(b=>b[0]), ys=bs.map(b=>b[1]);
