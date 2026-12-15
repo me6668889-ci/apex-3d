@@ -2227,6 +2227,12 @@ function grayTexture(t){
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, h);
     const d = g.getImageData(0, 0, w, h), a = d.data;
+    /* A dark atlas multiplied by the paint colour gives a black car: the E34's body map is a
+       near-black shading sheet, so painting it rosso produced a car that looked unpainted.
+       Measure the sheet first and, when it is dark, drop the map and let flat paint show. */
+    let sum = 0, n = 0;
+    for(let i=0;i<a.length;i+=4*97){ sum += 0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2]; n++; }
+    if(n && sum/n < 70){ grayCache.set(t, null); return null; }
     for(let i=0;i<a.length;i+=4){
       const l = Math.min(255, (0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2]) * 1.35);
       a[i] = a[i+1] = a[i+2] = l;
