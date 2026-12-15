@@ -597,7 +597,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "79dc00298bf449d7bcfdf6eb32bd15ac",
@@ -961,7 +962,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "979f37a878f04b2a8d888b62ea6027e9",
