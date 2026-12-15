@@ -112,6 +112,16 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .hud .g.dyno canvas{max-height:132px}
 .hud::-webkit-scrollbar{display:none}
 .hud .g{min-width:78px;display:flex;flex-direction:column;justify-content:center;padding:6px 10px}
+/* A thin single row under the car: the five headline figures read left to right at one
+   glance and cost 74 px of height instead of 224, which is the height the car needs. */
+.hud .hrow{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px}
+.hud .hrow .g{flex-direction:row;align-items:baseline;gap:6px;padding:5px 9px;min-width:0}
+.hud .hrow .g .k{font-size:8.5px;letter-spacing:.10em;opacity:.85}
+.hud .hrow .g .v{font-size:15px}
+.hud .hmore{border:1px solid var(--line,#2a313b);background:transparent;color:inherit;font:inherit;
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:9px;cursor:pointer;opacity:.85}
+.hud .hx{display:none;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+.hud.open .hx{display:flex}
 .hud .g .v{font-size:14.5px}
 .hud .g .k{font-size:9px;letter-spacing:.12em}
 body.nohud .hud{opacity:0;transform:translate(-50%,14px);pointer-events:none}
@@ -3008,8 +3018,17 @@ function renderHud(){
     [A?'الثبات':'Stability', Math.round(n.stab), '/100', dlt(n.stab,b.stab,false)],
     [A?'فرملة ١٠٠-٠':'100-0', n.brakeDist.toFixed(1), A?'م':'m', dlt(n.brakeDist,b.brakeDist,true,'brake')]
   ];
-  document.getElementById('hud').innerHTML = tiles.map(([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`).join('')
-    + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi></div><canvas id="dyno" width="620" height="230"></canvas></div>`;
+  const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`;
+  const hudEl = document.getElementById('hud');
+  const wasOpen = hudEl.classList.contains('open');
+  hudEl.innerHTML = `<div class="hrow">${tiles.slice(0,5).map(tile).join('')}</div>`
+    + `<button class="hmore" id="hudMore" aria-expanded="${wasOpen?'true':'false'}">${A?'المواصفات كاملة':'Full specs'}</button>`
+    + `<div class="hx">${tiles.slice(5).map(tile).join('')}`
+    + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi></div><canvas id="dyno" width="620" height="230"></canvas></div></div>`;
+  if(wasOpen) hudEl.classList.add('open');
+  const moreBtn = document.getElementById('hudMore');
+  if(moreBtn) moreBtn.onclick = ()=>{ hudEl.classList.toggle('open');
+    moreBtn.setAttribute('aria-expanded', hudEl.classList.contains('open')?'true':'false'); };
   drawDyno(n, b);
 }
 
