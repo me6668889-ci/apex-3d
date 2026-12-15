@@ -3207,7 +3207,7 @@ function tick(){
   const t = (performance.now()-t0)/1000;
   /* the swing the fit framed is the swing the car actually does: a wider swing than the one
      the framing assumed is how a phone ends up with a car that drifts out of its box */
-  if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*(window.__APEX_SWING || 0.30); }
+  if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*(window.__APEX_SWING ?? 0.30); }
   if(current && current.shadow && current.root){
     current.shadow.position.x = current.root.position.x;
     current.shadow.position.z = current.root.position.z;
