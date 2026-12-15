@@ -466,6 +466,15 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   html[dir="rtl"] .credit{left:auto;right:14px}
 }
 /* compare view: two builds side by side */
+#cmp .gbox{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px}
+#cmp .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#cmp .gh b{font-size:15px}
+#cmp .gh button{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+#cmp .gnow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#cmp .gnow>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+#cmp .gnow small{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+#cmp .glist{max-height:52vh;overflow:auto}
+
 #cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
 #cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
 #cmp .ctab th,#cmp .ctab td{padding:7px 6px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
