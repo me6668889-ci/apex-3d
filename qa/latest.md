@@ -453,3 +453,18 @@ The remaining error is a mismatch between the fit and the render, not the layout
 reports the car at 238..339 while the pixels put it at 185..308, a 50 px lift. The next step is
 to re-run the fit after `controls.update()` settles, or to drive the fit from the rendered box
 instead of the projected one.
+
+## The fit now measures through the final camera
+
+`__FITRECT` came from the solver's own projection, which disagreed with the render by about
+50 px, and every layout decision built on it was wrong. The fit now projects the car's own
+silhouette points through the final camera, slides the rig until that measured box sits in the
+middle of the free area, and reports the box it measured. The phone camera is back to the
+three-quarter front view main called the best shot (b0b007c angle), and the numbers block is
+`min-height: 43vh`.
+
+Measured on 390x844 (G30, spin stopped, contact shadow hidden, `/tmp/gap.py`): car pixels
+211..330, plate ends 167, HUD top 407, dock 779..830. Gap above 44 px (target 60, inside it),
+gap below 77 px (17 over). The drawn car still lands about 30 px above where the projection
+puts it, so the two gaps are not yet balanced; the next step is to feed the pixel measurement
+back into the fit instead of the projected one.

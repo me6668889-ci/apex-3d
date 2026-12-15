@@ -218,7 +218,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* The numbers block is pinned to the dock, so its height is what decides how much of the
      screen the car has above it. At its natural height it left a quarter of the screen empty
      between the car and the cards; it now fills that band and spreads its rows into it. */
-  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:36vh;align-content:space-between}
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:43vh;align-content:space-between}
   .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
   .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
@@ -1087,6 +1087,7 @@ async function loadModel(entry){
       return {mnx, mxx, mny, mxy, cx:(mnx+mxx)/2, cy:(mny+mxy)/2};
     };
     let d = rad * 3.4, dxp = 0, dyp = 0;
+    window.__FITPOSE = { C: C.clone(), d: 0 };
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
     for(let it=0; it<10; it++){
       let b = boxPx(C, d);
@@ -1141,8 +1142,39 @@ async function loadModel(entry){
     camera.position.copy(C).addScaledVector(dir, d);
     camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     controls.target.copy(C);
-    /* measured result, for the verification runs: the car's own screen rect */
-    { const b = boxPx(C, d);
+    /* The solver's own numbers are not what gets drawn: the projection it uses and the camera
+       that ends up rendering disagree by about 50 px on a phone, which sent the layout work
+       round in circles. Measure the car through the FINAL camera instead, and slide the rig
+       until that measured box sits in the middle of the free area. */
+    const measureNow = ()=>{
+      let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+      const q = new THREE.Vector3();
+      /* the silhouette points, not the root's box: the box of these files carries off-car junk
+         and centring on it left the drawn car sitting 20 px above the middle */
+      for(const pt of silPts){
+        q.copy(pt).project(camera);
+        const px = (q.x+1)/2*W, py = (1-q.y)/2*H;
+        if(px<mnx) mnx=px; if(px>mxx) mxx=px; if(py<mny) mny=py; if(py>mxy) mxy=py;
+      }
+      return {mnx,mxx,mny,mxy,cx:(mnx+mxx)/2,cy:(mny+mxy)/2};
+    };
+    for(let pass = 0; pass < 2; pass++){
+      const m = measureNow();
+      const dxp2 = A.cx - m.cx, dyp2 = A.cy - m.cy;
+      if(Math.abs(dxp2) < 1.5 && Math.abs(dyp2) < 1.5) break;
+      const dist = camera.position.distanceTo(C);
+      const wpp = (2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*dist)/H;
+      const rgt = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      C.addScaledVector(rgt, dxp2*wpp).addScaledVector(upv, -dyp2*wpp);
+      camera.position.copy(C).addScaledVector(dir, d);
+      camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+      controls.target.copy(C); controls.update();
+      camera.position.copy(C).addScaledVector(dir, d);
+      camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+    }
+    { const b = measureNow();
+      window.__FITENV = { top:+b.mny.toFixed(0), bottom:+b.mxy.toFixed(0) };
       window.__FITRECT = { ratio:+(((b.mxx-b.mnx)/W).toFixed(3)), left:+b.mnx.toFixed(0), right:+b.mxx.toFixed(0),
         top:+b.mny.toFixed(0), bottom:+b.mxy.toFixed(0), free:{x0:+A.x0.toFixed(0),y0:+A.y0.toFixed(0),x1:+A.x1.toFixed(0),y1:+A.y1.toFixed(0)},
         vw:W, vh:H }; }
