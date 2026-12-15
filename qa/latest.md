@@ -429,3 +429,27 @@ directly under the plate and the space below it is the floor.
 Measured on 390x844 (`/tmp/phone.py`, G30): ratio 0.826, car y 280..350, free rect 173..481,
 plate ends at 155, rail 64..118, HUD starts 481, dock 779..830. The two gaps around the car are
 now 125 px above and 131 px below, against 190 and 90 before. Screenshot `qa/phone-plate.png`.
+
+## Phone gaps, measured from pixels instead of the DOM
+
+Main was right that the DOM numbers did not match the screen. `window.__FITRECT` reports the
+silhouette box the fit *solved for*, not what is drawn: on a phone it was 60 px away from the
+car. Measurements are now taken from the screenshot itself (`/tmp/gap.py`): hide the rail, the
+HUD, the dock and the plate, screenshot, then find the first and last row that differs from the
+backdrop colour.
+
+What changed: the HUD's height decides how much screen the car has, because it is pinned to the
+dock, so it now has `min-height: 44vh` with its rows spread into that band. The phone camera
+sits on the car's own length axis (principal axis of the four wheel centres) instead of a fixed
+world direction, 10 degrees off the nose and 8 degrees up, so the silhouette is taller than a
+three-quarter view. The turntable swing on a phone is 0.14 rad instead of 0.5, and the fit frames
+the current pose instead of the swing envelope.
+
+Measured on 390x844 (G30): car pixels 185..308 (123 px tall), plate ends 167, HUD top 399, dock
+779..830. Gap above 18 px, gap below 91 px. The target was 60/60: the gap above is inside it,
+the gap below is not.
+
+The remaining error is a mismatch between the fit and the render, not the layout: `__FITRECT`
+reports the car at 238..339 while the pixels put it at 185..308, a 50 px lift. The next step is
+to re-run the fit after `controls.update()` settles, or to drive the fit from the rendered box
+instead of the projected one.

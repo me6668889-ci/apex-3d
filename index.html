@@ -215,7 +215,10 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* Phone: the car takes the upper middle and the numbers sit under it, so the screen is not
      half empty above the car and half empty below it. The strip that used to sit at the top
      also overflowed its four columns once the dyno graph claimed 250px. */
-  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px}
+  /* The numbers block is pinned to the dock, so its height is what decides how much of the
+     screen the car has above it. At its natural height it left a quarter of the screen empty
+     between the car and the cards; it now fills that band and spreads its rows into it. */
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:44vh;align-content:space-between}
   .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
   .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
@@ -1009,11 +1012,42 @@ async function loadModel(entry){
     /* A portrait phone needs a taller car, so the angle comes round towards the nose there
        (about 28 degrees off the front axis instead of a full three-quarter). */
     const narrow = innerWidth < 600;
-    const dir = (narrow ? new THREE.Vector3(0.88, 0.10, 0.47) : new THREE.Vector3(0.72, 0.085, -0.69)).normalize();
+    /* A portrait phone cannot be filled by a three-quarter view: a car seen at 28 degrees off
+       the nose projects about 2.7:1 wide, so at 82-86% of a 390 px screen it is only 80 px
+       tall and leaves a quarter of the screen empty above and below it. Coming round towards
+       the nose makes the silhouette taller and the screen reads full. */
+    /* A portrait phone cannot be filled by a three-quarter view: a car seen at 28 degrees off
+       the nose projects about 2.7:1 wide, so at 82-86% of a 390 px screen it is only 80 px
+       tall and leaves a quarter of the screen empty above and below it. Coming round towards
+       the nose makes the silhouette taller and the screen reads full. */
+    /* Which way the car actually points. These files sit at all sorts of angles inside their
+       own root, so a world-space camera direction gives the same side view from every side.
+       Measure the root's own box, find its long axis in root space, and put the phone camera
+       on that axis: a nose-on car is about 1.3:1 instead of 2.7:1, which is what lets a
+       portrait screen fill up without cropping. */
+    const lengthDir = (()=>{
+      /* the wheel centres tell the truth about which way the car points: their principal axis
+         in the floor plane is the wheelbase, whatever angle the model sits at inside its root */
+      const cs = [];
+      (wheels||[]).forEach(w=>{ const b = new THREE.Box3().setFromObject(w); if(isFinite(b.min.x)) cs.push(b.getCenter(new THREE.Vector3())); });
+      if(cs.length < 3) return new THREE.Vector3(0,0,1);
+      const mx = cs.reduce((a,c)=>a+c.x,0)/cs.length, mz = cs.reduce((a,c)=>a+c.z,0)/cs.length;
+      let sxx = 0, szz = 0, sxz = 0;
+      cs.forEach(c=>{ const dx = c.x-mx, dz = c.z-mz; sxx += dx*dx; szz += dz*dz; sxz += dx*dz; });
+      const th = 0.5*Math.atan2(2*sxz, sxx-szz);
+      const a = new THREE.Vector3(Math.cos(th), 0, Math.sin(th));
+      return a.lengthSq() < 1e-6 ? new THREE.Vector3(0,0,1) : a.normalize();
+    })();
+    const dir = (narrow
+      ? lengthDir.clone().applyAxisAngle(new THREE.Vector3(0,1,0), 0.17).setY(0.14).normalize()
+      : new THREE.Vector3(0.72, 0.085, -0.69)).normalize();
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
-    const SWING = 0.30;
+    /* A wide swing at a near-front angle throws the silhouette far sideways, and framing that
+       whole swing costs a lot of height on a phone, so the phone swings less. */
+    const SWING = narrow ? 0.14 : 0.30;
+    window.__APEX_SWING = SWING;
     /* Frame the car's own silhouette, not the corners of its box. At three-quarter view a
        box projects far wider than the car inside it, so fitting the box left the car small
        in a big empty frame. Sample the body itself, in the load pose and at both ends of
@@ -1042,7 +1076,9 @@ async function loadModel(entry){
         }
       });
       const out = [];
-      [0, -SWING, SWING].forEach(a=>{
+      /* On a phone the swing is small, so framing only the pose the car is actually in keeps
+         the fit honest: framing the whole envelope reported a box 60 px away from the car. */
+      (narrow ? [0] : [0, -SWING, SWING]).forEach(a=>{
         const ca = Math.cos(a), sa = Math.sin(a);
         src.forEach(q=>{ const x = q.x - vc.x, z = q.z - vc.z;
           out.push(new THREE.Vector3(vc.x + x*ca + z*sa, q.y, vc.z - x*sa + z*ca)); });
@@ -1079,7 +1115,7 @@ async function loadModel(entry){
          height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
          is as big as the tighter one allows (on a portrait phone the width always wins,
          because a car's box is about 2.2:1). */
-      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.86 : 0.75), A.w);
+      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.92 : 0.75), A.w);
       const kH = ph / Math.min(H * 0.60, A.h);
       const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
@@ -1088,7 +1124,7 @@ async function loadModel(entry){
       /* On a phone the car sits high, right under the model plate, and the space below it is
          the floor: that reads as a studio shot instead of a car with a hole above and below.
          On a wide screen it stays a touch below centre, clear of the dock. */
-      const biasY = innerWidth < 600 ? -Math.round(A.h*0.10) : Math.round(H*0.045);
+      const biasY = innerWidth < 600 ? 0 : Math.round(H*0.045);
       dxp = A.cx - b.cx; dyp = (A.cy + biasY) - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
       right.setFromMatrixColumn(camera.matrixWorld, 0);
@@ -1110,7 +1146,7 @@ async function loadModel(entry){
        seen whole. */
     for(let guard = 0; guard < 3; guard++){
       const b = boxPx(C, d);
-      const limW = (innerWidth < 600 ? W * 0.86 : W - 10);
+      const limW = (innerWidth < 600 ? W * 0.94 : W - 10);
       const over = Math.max(10 - b.mnx, b.mxx - Math.min(limW, W - 10), 10 - b.mny, b.mxy - (H - 10));
       if(over <= 0) break;
       const pw2 = b.mxx - b.mnx, ph2 = b.mxy - b.mny;
@@ -2923,7 +2959,7 @@ function availRect(){
     if(r.height > 10 && r.top > h*0.30) y1 = Math.min(y1, r.top - 10);
   });
   if(x1 - x0 < w*0.35){ x0 = 14; x1 = w - 14; }
-  if(y1 - y0 < h*0.3){ y0 = 14; y1 = h - 14; }
+  if(y1 - y0 < h*0.22){ y0 = 14; y1 = h - 14; }
   return {x0, y0, x1, y1, w:x1-x0, h:y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2};
 }
 function applyViewOffset(){
@@ -3031,7 +3067,9 @@ document.getElementById('shotBtn').onclick = ()=>{
 let t0 = performance.now();
 function tick(){
   const t = (performance.now()-t0)/1000;
-  if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*0.5; }
+  /* the swing the fit framed is the swing the car actually does: a wider swing than the one
+     the framing assumed is how a phone ends up with a car that drifts out of its box */
+  if(spin && current){ current.root.rotation.y = current.baseY + Math.sin(t*0.18)*(window.__APEX_SWING || 0.30); }
   if(current && current.shadow && current.root){
     current.shadow.position.x = current.root.position.x;
     current.shadow.position.z = current.root.position.z;
