@@ -14,6 +14,13 @@ What I did: for this model the body shell now drops its base colour map (keeping
 | BMW M3 E30 | Kit OFF, the model sits at an angle inside its own file. |
 | BMW M2 donor | Reference only, not in the catalogue. |
 
+## Shark, second pass (still not right)
+Main saw black holes where the lamps and grille were. Cause found: the `body` material is also on the windscreen, the wipers and the rear lamp housings, so the first version stripped the map off all of them and hid every mesh with "logo" in the name, which took the rear inner lamps with it.
+
+Fixed: the map and the emissive decal map are now stripped from the shell material only (`SHELL_STRIP`, by material name), and the lamps, grille, chrome and brakes are set per material in `MAT_RECIPE` the same way as the Booma.
+
+Still broken: the file ships two wheel sets. `tire_*` (four meshes, black tyre with the red rim in its texture) and `Zylinder_*` (four meshes) do not sit on top of each other: from the side the tyres float at door and nose height instead of sitting in the arches. `qa/shark-floaters.png` shows it. Hiding or detaching the `tire_*` set removes the good wheels too, so the fix has to pair each `tire_N` with its `Zylinder_N` and align the centres, not delete either set. That is the next thing I do on this car. Until then the Shark looks wrong and I would not ship it.
+
 ## Booma grille and lights (by material)
 The Cedia file has 20 materials and zero textures: chrome, grille, headlights and tail lights are all plain grey factors plus a flat pure red. Finished them by material name (`MAT_RECIPE` in index.html, keyed per model):
 - chrome trim, window surrounds and the Mitsubishi badge: real metal, roughness .16-.20, and excluded from body paint so they stay chrome when you change colour

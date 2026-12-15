@@ -978,17 +978,26 @@ async function loadModel(entry){
   if(!bodyMats.length && biggest) (Array.isArray(biggest.material)? biggest.material : [biggest.material]).forEach(m=>bodyMats.push(m));
   /* Some of these files ship with a race livery baked into the body's base colour map: the
      Lancer Evo X carries the 3D-TUNING / Mitsubishi decal sheet in image 1. The paint system
-     multiplies its colour onto that map, so the decals survive every paint. For those models
-     drop the map on the shell (and its decal meshes) so the body reads as paint. */
-  const CLEAN_BODY = ['3c67b5'];
-  if(CLEAN_BODY.some(k=>String(entry.id||'').includes(k) || String(entry.file||'').includes(k))){
-    bodyMats.forEach(m=>{
-      if(m.map){ m.map = null; }
-      m.transparent = false; m.opacity = 1; m.alphaTest = 0;
-      if('transmission' in m) m.transmission = 0;
-      m.needsUpdate = true;
+     multiplies its colour onto that map, so the decals survive every paint. Drop the map on the
+     SHELL ONLY, by material name. The same file puts the headlight housings, the wipers and the
+     rear inner lamps on other materials, so a blanket strip over every body material punches
+     black holes where the lamps and grille used to be. */
+  const SHELL_STRIP = { '3c67b5': ['body'] };
+  const stripKey = Object.keys(SHELL_STRIP).find(k=>String(entry.id||'').includes(k) || String(entry.file||'').includes(k));
+  if(stripKey){
+    const want = SHELL_STRIP[stripKey], doneS = new Set();
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material) return;
+      (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
+        if(!m || doneS.has(m.uuid) || !want.includes(String(m.name||'').toLowerCase())) return;
+        doneS.add(m.uuid);
+        if(m.map) m.map = null;
+        if(m.emissiveMap){ m.emissiveMap = null; if(m.emissive) m.emissive.setHex(0x000000); m.emissiveIntensity = 0; }
+        m.transparent = false; m.opacity = 1; m.alphaTest = 0;
+        if('transmission' in m) m.transmission = 0;
+        m.needsUpdate = true;
+      });
     });
-    root.traverse(n=>{ if(n.isMesh && /logo/i.test(((n.material && n.material.name)||'') + ' ' + (n.name||''))) n.visible = false; });
   }
 
   /* Some donors ship every surface as a flat colour factor with no textures at all: the
@@ -997,6 +1006,13 @@ async function loadModel(entry){
      material name instead of by texture: chrome gets real metalness, lenses get glass and a
      little emissive so they read as lamps, plastic goes satin black. */
   const MAT_RECIPE = {
+    '3c67b5': {
+      'emi_light':   { color:0xeef2f5, rough:.06, metal:0.0, em:0xfff6e2, emI:.45, noPaint:true },
+      'back_lights': { color:0xd01820, rough:.12, metal:0.0, em:0xff2a12, emI:.40, noPaint:true },
+      'default_black':{ color:0x101317, rough:.50, metal:.20, noPaint:true },
+      'logo_metallic':{ color:0xdfe3e6, rough:.18, metal:1.0, noPaint:true },
+      'brake':       { color:0x8d9296, rough:.35, metal:.9, noPaint:true }
+    },
     '36a509': {
       'metal':       { color:0xdfe3e6, rough:.20, metal:1.0, noPaint:true },
       'metal3':      { color:0xdfe3e6, rough:.16, metal:1.0, noPaint:true },
