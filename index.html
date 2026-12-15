@@ -2753,6 +2753,10 @@ function splitShellIslands(mesh, carBox, carSize, wheelZones){
   }
   const cls = new Map();   // 0 = paint, 1 = original, 2 = carbon
   box.forEach((b,r)=>{
+    /* No atlas means no per-part colour to go by: the whole shell is one flat body colour, so
+       every island in it is bodywork. Leaving the small ones "original" is what kept a red sill
+       strip on the blue E30. The wheel discs and the mirror rule still take their triangles out. */
+    if(!samp){ cls.set(r, 0); return; }
     const dims = [b.x1-b.x0, b.y1-b.y0, b.z1-b.z0].sort((p,q)=>q-p);
     if(dims[0] >= L*0.16 && dims[1] >= L*0.09){ cls.set(r,0); return; }
     if(dims[0] >= L*0.09 && b.y1 > roofY){ cls.set(r,0); return; }
@@ -2793,6 +2797,30 @@ function splitShellIslands(mesh, carBox, carSize, wheelZones){
     }
     cls.set(r, c);
   });
+  /* The donor paints its bumpers, side skirts and mirror caps in the same colour as the body.
+     An island too small for the panel size test kept that old colour, which is why a red donor
+     showed a red bumper lip and a red sill strip on a blue or white car. Promote any island
+     whose atlas patch matches the body colour that the largest painted island uses. */
+  if(samp && uv){
+    let refC = null, refArea = -1;
+    box.forEach((b,r)=>{
+      if(cls.get(r) !== 0) return;
+      const u = uvSum.get(r); if(!u || !u.n) return;
+      const area = (b.x1-b.x0)*(b.y1-b.y0)*(b.z1-b.z0);
+      if(area <= refArea) return;
+      const px = samp(u.u/u.n, u.v/u.n); if(!px) return;
+      refC = px; refArea = area;
+    });
+    if(refC){
+      box.forEach((b,r)=>{
+        if(cls.get(r) !== 1) return;
+        const u = uvSum.get(r); if(!u || !u.n) return;
+        const px = samp(u.u/u.n, u.v/u.n); if(!px) return;
+        const dd = Math.abs(px[0]-refC[0]) + Math.abs(px[1]-refC[1]) + Math.abs(px[2]-refC[2]);
+        if(dd < 0.16) cls.set(r, 0);
+      });
+    }
+  }
   /* Per-triangle spatial filter, on top of the island rule. The mirror cap in these files is
      a metal island (metalness 1) welded into a chart that is too big for the size rule, so it
      stayed unpainted and mirrored the blue environment: a blue mirror on a red car. Judge each
@@ -3768,7 +3796,11 @@ async function boot(){
   MODELS3D = (await res.json()).filter(m=>!m.quarantine);
   /* Quarantined donors stay in the manifest, out of the catalogue: a body that renders
      torn shards is worse than one missing car. */
-  const first = MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0];
+  /* ?m=<id> opens straight on that car, so a shared link and the QA harness both land on the
+     same model without paying for a second load. */
+  const wanted = new URLSearchParams(location.search).get('m');
+  const first = (wanted && MODELS3D.find(x=>x.id===wanted))
+    || MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0];
   state.model = first.id;
   /* Start the car's bytes now, in parallel with the first UI build: the rail alone builds 56
      cards with thumbnails, and that work used to sit between the manifest and the model
