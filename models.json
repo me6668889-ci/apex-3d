@@ -365,7 +365,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "Broken geometry: the body is exploded and the rear wheel renders as a separate ring off the frame"
  },
  {
   "id": "47f87e3d70f644289e34cbff91255d0c",
