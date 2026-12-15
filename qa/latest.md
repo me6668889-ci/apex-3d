@@ -117,3 +117,10 @@ Wake set for 04:40 to continue.
    `shark-front-lamps.png`: smoked lens with the projector visible inside, amber indicator beside it, black grille, fog lamp in the lower bumper.
 2. Rims: silver/gunmetal, red gone. The red is painted into the wheel texture, and the tyre mesh carries the rim in that same texture, so both the tyre and the rim face now read a desaturated copy of it (drawn on a canvas at load, detail kept) with the rim face metallic and the rubber matte. `shark-rims.png`.
 3. The white fin under the front bumper is part of the front bumper mesh itself: hiding `mesh_bumper_front_body_0` makes it disappear, and no small mesh sits in that corner. So it has to be cut out of the bumper geometry, not hidden by name. Not done yet.
+
+## R34 splitter, the two things main still saw
+1. Torn flap under the middle. The conform moves each outer vertex onto the host body, and the drop was unclamped, so a few vertices fell below the blade. Each vertex now keeps its own height within +-0.035 m, so it can travel along the part but not off it.
+2. The ends kicking up. Two extra border passes smooth Y only, and every border vertex is held inside the part's own height range, so the lip reads as one curve.
+Measured after the change: across the ten splitter meshes the height spread is 3.5 cm on the main blade (0.921-0.956) and at most 23 cm on the curved end pieces, with no vertex hanging below its own piece. Conform log still `moved 475 missed 0`, skirts `44 moved 0 missed`.
+`r34-kit-edge.png` is the front bumper at that setting.
+One thing to look at next: with the kit forced orange there is an orange rectangle sitting in the bumper intake. It may be a donor bracket that should be hidden rather than conformed. Check it in the normal carbon finish before calling the splitter done.

@@ -1404,7 +1404,7 @@ async function loadModel(entry){
       /* The raycast snap is per vertex, so neighbouring vertices on the part's outer edge can
          land on different surfaces and the border comes out jagged. Relax ONLY the border:
          average each boundary vertex with its neighbours along that boundary, a few passes. */
-      const relaxBorder = (o, passes)=>{
+      const relaxBorder = (o, passes, yLo, yHi)=>{
         const g=o.geometry, pa=g.attributes && g.attributes.position;
         if(!pa) return 0;
         let idx = g.index ? Array.from(g.index.array) : null;
@@ -1434,6 +1434,18 @@ async function loadModel(entry){
             out.set(v,[0.5*pa.getX(v)+0.5*sx/k, 0.5*pa.getY(v)+0.5*sy/k, 0.5*pa.getZ(v)+0.5*sz/k]); });
           out.forEach((q,v)=>pa.setXYZ(v,q[0],q[1],q[2]));
         }
+        /* The border has to read as one curve. Two more passes on Y only, then hold every
+           border vertex inside the part's own height range: the ends used to kick up and
+           single vertices used to drop below the blade as a torn flap. */
+        const lo = (yLo == null) ? -1e9 : yLo, hi = (yHi == null) ? 1e9 : yHi;
+        for(let pass=0;pass<2;pass++){
+          const out=new Map();
+          verts.forEach(v=>{ const ns=nb.get(v); let sy=0;
+            ns.forEach(n=>{ sy+=pa.getY(n); });
+            const k=ns.length||1;
+            out.set(v, 0.4*pa.getY(v)+0.6*sy/k); });
+          out.forEach((y,v)=>pa.setY(v, Math.min(hi, Math.max(lo, y))));
+        }
         pa.needsUpdate=true; g.computeVertexNormals();
         return verts.length;
       };
@@ -1452,6 +1464,8 @@ async function loadModel(entry){
         let moved=0, missed=0, relaxed=0;
         meshes.forEach(o=>{
           const pa=o.geometry.attributes.position;
+          let yLo=1e9, yHi=-1e9;
+          for(let i=0;i<pa.count;i++){ const yy=pa.getY(i); if(yy<yLo)yLo=yy; if(yy>yHi)yHi=yy; }
           for(let i=0;i<pa.count;i++){
             wp.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
             let t=0, axis=null, sgn=1;
@@ -1473,11 +1487,15 @@ async function loadModel(entry){
             const clr = 0.020 + 0.035*t;
             if(axis==='x') hitP.x += sgn*clr; else hitP.z += sgn*clr;
             const local = o.worldToLocal(hitP.clone());
+            const oy = pa.getY(i);
+            // a vertex may travel along the part, not off it: clamp the vertical step so
+            // nothing ends up hanging under the blade as a torn flap
+            local.y = Math.min(oy + 0.035, Math.max(oy - 0.035, local.y));
             cur.fromBufferAttribute(pa,i).lerp(local, t);
             pa.setXYZ(i, cur.x, cur.y, cur.z); moved++;
           }
           pa.needsUpdate = true; o.geometry.computeVertexNormals();
-          if(window.__KITRELAX !== 0) relaxed += relaxBorder(o, Number(window.__KITRELAX)||3);
+          if(window.__KITRELAX !== 0) relaxed += relaxBorder(o, Number(window.__KITRELAX)||3, yLo, yHi);
         });
         if(window.__KITDBG) console.log('conform', kind, 'moved', moved, 'missed', missed, 'borderVertices', relaxed);
       };
