@@ -139,3 +139,10 @@ So the white blade under the front-left corner belongs to the front bumper mesh.
 That means there is nothing detached to delete, and cutting the bumper's lower lip in that corner would open a hole in it. Two ways forward, both need your call:
 1. point at it in a screenshot (circle it or send the shot you were looking at), so I cut exactly that patch, or
 2. let me take the lower band of the bumper to satin black the way the real Evo has a black lower lip. The blade would still be there but it would read as trim instead of a white fin.
+
+## G30 framing, instrumented
+Numbers from a live run (the camera aims at the origin, the turntable is on):
+- the root ends up at position (8.34, 0, 2.64) with scale 0.2704, but the car still measures centred on the origin once the child node's own offset is taken with it, so "the car is off the origin" is NOT the cause. A re-centring pass was tried and it changed nothing (the guard never fired); reverted.
+- the visible opaque geometry projects to [469..948] x [29..253] on a 950 x 560 screen. The free area's right edge is about 936, so the car overhangs it by 12 px on the right and sits about 115 px right of the free area's centre, while vertically it is centred.
+- so the remaining error is horizontal only: either the view offset (ox = W/2 - A.cx = -123) moves the image the wrong way by about that much, or the car's visible centre is not the box centre the fit uses.
+Next measurement, one run: project the world origin to screen pixels at screenshot time. If the origin lands on the free area's centre, the car's geometry is the thing that is off-centre; if it lands 115 px right, the view offset sign is wrong and `ox` should be `A.cx - W/2`.
