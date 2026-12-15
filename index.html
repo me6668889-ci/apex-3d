@@ -1316,6 +1316,42 @@ async function loadModel(entry){
          edge stands proud of the surface. Walk only the outer band of vertices and drop
          each one onto the host body with a raycast (outside-in, first hit), feathered so
          the rest of the part keeps the shape it was cut with. */
+      /* The raycast snap is per vertex, so neighbouring vertices on the part's outer edge can
+         land on different surfaces and the border comes out jagged. Relax ONLY the border:
+         average each boundary vertex with its neighbours along that boundary, a few passes. */
+      const relaxBorder = (o, passes)=>{
+        const g=o.geometry, pa=g.attributes && g.attributes.position;
+        if(!pa) return 0;
+        let idx = g.index ? Array.from(g.index.array) : null;
+        if(!idx){                                   // weld identical positions so we get an index
+          const key=v=>v.x.toFixed(4)+','+v.y.toFixed(4)+','+v.z.toFixed(4);
+          const map=new Map(), tmp=[]; const v=new THREE.Vector3();
+          for(let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa,i); const k=key(v);
+            if(!map.has(k)) map.set(k, map.size); tmp.push(map.get(k)); }
+          idx = tmp;
+        }
+        const cnt=new Map();
+        for(let i=0;i+2<idx.length;i+=3){
+          const a=idx[i],b=idx[i+1],c=idx[i+2];
+          [[a,b],[b,c],[c,a]].forEach(([u,w])=>{ const k=u<w?u+'_'+w:w+'_'+u; cnt.set(k,(cnt.get(k)||0)+1); });
+        }
+        const nb=new Map();
+        cnt.forEach((n,k)=>{ if(n!==1) return; const [u,w]=k.split('_').map(Number);
+          if(!nb.has(u)) nb.set(u,[]); if(!nb.has(w)) nb.set(w,[]);
+          nb.get(u).push(w); nb.get(w).push(u); });
+        if(!nb.size) return 0;
+        const verts=[...nb.keys()];
+        for(let pass=0;pass<passes;pass++){
+          const out=new Map();
+          verts.forEach(v=>{ const ns=nb.get(v); let sx=0,sy=0,sz=0;
+            ns.forEach(n=>{ sx+=pa.getX(n); sy+=pa.getY(n); sz+=pa.getZ(n); });
+            const k=ns.length||1;
+            out.set(v,[0.5*pa.getX(v)+0.5*sx/k, 0.5*pa.getY(v)+0.5*sy/k, 0.5*pa.getZ(v)+0.5*sz/k]); });
+          out.forEach((q,v)=>pa.setXYZ(v,q[0],q[1],q[2]));
+        }
+        pa.needsUpdate=true; g.computeVertexNormals();
+        return verts.length;
+      };
       const conformKit = (root2, kind)=>{
         const meshes=[]; root2.traverse(o=>{ if(o.isMesh) meshes.push(o); });
         if(!meshes.length) return;
@@ -1328,7 +1364,7 @@ async function loadModel(entry){
           for(let i=0;i<pa.count;i++){ wp.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);
             if(wp.x<mnx)mnx=wp.x; if(wp.x>mxx)mxx=wp.x; if(wp.z<mnz)mnz=wp.z; if(wp.z>mxz)mxz=wp.z; } });
         const band = (kind==='skirts') ? (mxz-mnz)*0.30 : (mxx-mnx)*0.26;
-        let moved=0, missed=0;
+        let moved=0, missed=0, relaxed=0;
         meshes.forEach(o=>{
           const pa=o.geometry.attributes.position;
           for(let i=0;i<pa.count;i++){
@@ -1356,8 +1392,9 @@ async function loadModel(entry){
             pa.setXYZ(i, cur.x, cur.y, cur.z); moved++;
           }
           pa.needsUpdate = true; o.geometry.computeVertexNormals();
+          if(window.__KITRELAX) relaxed += relaxBorder(o, Number(window.__KITRELAX)||3);
         });
-        if(window.__KITDBG) console.log('conform', kind, 'moved', moved, 'missed', missed);
+        if(window.__KITDBG) console.log('conform', kind, 'moved', moved, 'missed', missed, 'borderVertices', relaxed);
       };
       /* Place the cut parts against the car's own measured box instead of assuming the
          donor's axis convention: some models are authored with the length along z, others

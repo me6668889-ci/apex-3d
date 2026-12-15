@@ -25,6 +25,20 @@ Fixed: the base map and the emissive map are stripped from the shell material on
 `shark-clean.png` is the result: white paint, dark glass, no livery, no holes, all four wheels seated.
 Left as is: the rims come red in the wheel texture. Say the word and I neutralise them to silver.
 
+## R34 kit edge: the conform never actually runs
+Main saw the splitter's outer edge as jagged (zigzag), not a clean curve. Before touching the edge I turned on the conform log (`__KITDBG`) on the R34 with splitter + skirts + diffuser on:
+
+    conform start splitter partMeshes 10
+    conform splitter moved 0 missed 475 borderVertices 204
+    conform start skirts partMeshes 10
+    conform skirts moved 0 missed 133 borderVertices 47
+
+`moved 0` means every vertex in the outer band missed the car body, so the conform has never moved a single vertex on this car. The edge main sees is the raw cut edge out of the donor, untouched.
+
+I wrote the relax pass main asked for (`relaxBorder`, average each border vertex with its neighbours along the border, N passes) and it is in the file behind `window.__KITRELAX` so it can be measured, but I am not switching it on: relaxing a border that was never conformed just pulls the outline inward, and my first measurement of the border turn angle got worse, not better (95.8 to 168 degrees average). Smoothing a wrong edge is not the fix.
+
+Next on this: find why the band raycast misses on the R34 (the band is picked on the x extremes of the part and the ray is cast at the car body; the R34's kit sits at x 2.03 with the part only 0.49 deep, so the band may be selecting the part's ends rather than its leading edge), fix that, then the relax pass becomes worth turning on and gets verified by eye.
+
 ## Booma grille and lights (by material)
 The Cedia file has 20 materials and zero textures: chrome, grille, headlights and tail lights are all plain grey factors plus a flat pure red. Finished them by material name (`MAT_RECIPE` in index.html, keyed per model):
 - chrome trim, window surrounds and the Mitsubishi badge: real metal, roughness .16-.20, and excluded from body paint so they stay chrome when you change colour
