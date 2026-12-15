@@ -307,3 +307,38 @@ The 92% phone cap did crop both bumpers, because the silhouette sample was a ver
 Measured G30 at 390 x 844: width ratio **0.826** (main's band is 0.82-0.86), car rect x 34-356 y 424-524, no crop on either bumper (verified by eye in `qa/fit-nocrop-390.png`), no UI overlap.
 
 Still to do from main's message: fill the space above and below the car with content on phones (model rail on top, car in the upper middle, numbers cards + torque curve + tune button below), keeping the six 44 px dots on the car.
+
+## Paint separation: the paint set is now the bodywork, not "everything not glass"
+
+Three passes decide what a colour change is allowed to touch.
+
+1. **Name guard.** Any mesh or material whose name mentions glass, tyre, rim, wheel, brake,
+   caliper, disc, logo, chrome, grille, lamp, plate, mirror, interior, plastic, exhaust or
+   shadow is classified as trim and can never join the paint set.
+2. **Geometry shell.** A mesh only counts as bodywork if it spans at least 35% of the car's
+   length and its top reaches 55% of the car's height. That test alone stopped the rim mesh
+   from being painted, because a single mesh holding all four wheels spans the whole car but
+   never reaches roof height.
+3. **Island split for whole-car meshes.** The BMW and Nissan files merge the body panels, the
+   rims, the grille slats and the lamp housings into one mesh with one material, so no
+   material-level rule can separate them. Those meshes are now split into connected islands
+   (welded vertex positions, union-find), and each island is classified by size: an island
+   longer than 16% of the car is a panel and takes the paint, a short island (a rim, a grille,
+   a lamp, a mirror) keeps the original material. The mesh gets two material slots, and the
+   paint slot is swapped on every colour change.
+
+Measured by diffing every material colour between `stock` and `rosso` on the same car
+(`/tmp/paintchk3.py`):
+
+| car | materials | changed | wrongly changed | paint meshes | split meshes |
+| --- | --- | --- | --- | --- | --- |
+| BMW G30 530i | 22 | 9 | 0 | 5 | 3 |
+| Nissan Skyline R34 | 20 | 5 | 0 | 3 | 1 |
+
+Inspected by eye at 2x: on the G30 the rims, tyres, glass, kidney grille slats and lamp
+internals stay unpainted while the body turns rosso; on the R34 the rims stay silver and the
+tyres black. Screenshots: `qa/paint-g30.png`, `qa/paint-r34.png`.
+
+Known left over: on the R34 the door mirror renders blue (its own palette index, unrelated to
+paint), and on the G30 the lower bumper intake mesh picks up a little red because its islands
+are welded to the bumper.

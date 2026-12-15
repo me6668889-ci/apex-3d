@@ -1133,6 +1133,10 @@ async function loadModel(entry){
 
   // classify by MESH name (glTF materials are often just PaletteMaterialNNN)
   const bodyMats = [], glassMats = [], rimMats = [], trimMats = [], tyreMats = [], caliperMats = [];
+  /* Anything whose name says what it is must never be painted: the user's complaint is
+     that a colour change repaints the tyres, the wheels, the logo, the glass and the
+     lamps. Judge by mesh AND material name before a material can join the paint set. */
+  const PROTECT_RX = /glass|window|windscreen|windshield|tire|tyre|rubber|rim|alloy|spoke|wheel|brake|caliper|disc|rotor|logo|badge|emblem|chrome|grille|grill|lamp|light|plate|mirror|interior|seat|dash|steer|leather|carpet|headliner|plastic|exhaust|undercarriage|frame|screen|needle|gauge|antenna|wiper|shadow/i;
   const rimMeshes = [], tyreMeshes = [];
   let biggest = null, biggestV = 0;
   const EXCL = /glass|window|windscreen|_gla|windshield|rim|alloy|spoke|tire|tyre|rubber|caliper|brake|disc|interior|seat|dash|steer|underbody|engine|exhaust|chrome|grille|vent_|mirror/;
@@ -1163,6 +1167,7 @@ async function loadModel(entry){
     if(smallPart && /rim|alloy|spoke|wheel_?disk|(^|\W)wheel(\W|$)/.test(nmAll)){ rimMeshes.push(n); solid.forEach(m=>rimMats.push(m)); return; }
     if(/tire|tyre|rubber/.test(nmAll)){ tyreMeshes.push(n); solid.forEach(m=>tyreMats.push(m)); return; }
     if(/interior|seat|dash|steer/.test(nm)){ solid.forEach(m=>trimMats.push(m)); return; }
+    if(PROTECT_RX.test(nmAll)){ solid.forEach(m=>trimMats.push(m)); return; }
     solid.forEach(m=>bodyMats.push(m));
   });
   // any big non-glass mesh is a painted panel, whatever it is called
@@ -1172,10 +1177,38 @@ async function loadModel(entry){
     if(vc < biggestV*0.08) return;
     const mats = Array.isArray(n.material)? n.material : [n.material];
     if(mats.some(m=>glassMats.includes(m))) return;
-    if(/rim|tire|tyre|caliper|brake|glass/i.test(n.name||'')) return;
+    const nmB = ((n.name||'') + ' ' + mats.map(m=>(m && m.name)||'').join(' ')).toLowerCase();
+    if(PROTECT_RX.test(nmB)) return;
     mats.forEach(m=>{ if(!bodyMats.includes(m)) bodyMats.push(m); });
   });
   if(!bodyMats.length && biggest) (Array.isArray(biggest.material)? biggest.material : [biggest.material]).forEach(m=>bodyMats.push(m));
+  /* Names in these files are often just "Object_7", so names alone cannot decide what is
+     bodywork. Geometry can: a painted panel spans a large part of the car's length, while a
+     tyre, a rim, a lamp, a mirror or a logo does not. Glass is excluded by transparency.
+     Whatever survives both tests is the paint set; if nothing survives, the name-based set
+     above stays as the fallback. */
+  let shellMeshes = [];
+  {
+    const span = Math.max(carSize.x, carSize.z);
+    const shell = [];
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material) return;
+      const bb = new THREE.Box3().setFromObject(n);
+      if(!isFinite(bb.min.x)) return;
+      const sz = bb.getSize(new THREE.Vector3());
+      const mats = Array.isArray(n.material)? n.material : [n.material];
+      if(mats.some(m=>m && m.transparent && m.opacity < 0.95)) return;
+      const nm = ((n.name||'') + ' ' + mats.map(m=>(m && m.name)||'').join(' ')).toLowerCase();
+      if(PROTECT_RX.test(nm)) return;
+      if(Math.max(sz.x, sz.z) / Math.max(0.001, span) < 0.35) return;
+      /* and it has to reach up towards the roof: a mesh holding all four wheels spans the
+         whole car length but never reaches roof height, which is how the rims got painted */
+      if(bb.max.y < carBox.min.y + carSize.y * 0.55) return;
+      shellMeshes.push(n);
+      mats.forEach(m=>{ if(m && !shell.includes(m)) shell.push(m); });
+    });
+    if(shell.length){ bodyMats.length = 0; shell.forEach(m=>bodyMats.push(m)); }
+  }
   /* Some of these files ship with a race livery baked into the body's base colour map: the
      Lancer Evo X carries the 3D-TUNING / Mitsubishi decal sheet in image 1. The paint system
      multiplies its colour onto that map, so the decals survive every paint. Drop the map on the
@@ -2073,7 +2106,24 @@ async function loadModel(entry){
       n.material = glassM; n.userData.noPaint = true; });
   }
 
-  current = { rearSign, fitCarView, root, baseY: root.rotation.y, kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])].filter(m=>!(m.userData&&m.userData.noPaint)), entry };
+  current = { rearSign, fitCarView, root, baseY: root.rotation.y, shellMeshes, kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])].filter(m=>!(m.userData&&m.userData.noPaint)), entry };
+  /* whole-car meshes: split the paint islands out so the rims, grille and lamps stay unpainted */
+  current.splitShells = [];
+  (current.shellMeshes||[]).slice().forEach(n=>{
+    const bb = new THREE.Box3().setFromObject(n);
+    const sz = bb.getSize(new THREE.Vector3());
+    if(Math.max(sz.x, sz.z) < Math.max(carSize.x, carSize.z)*0.8) return;
+    const mats = Array.isArray(n.material)? n.material : [n.material];
+    if(mats.length !== 1 || !mats[0]) return;
+    if(mats[0].transparent && mats[0].opacity < 0.95) return;
+    try{ if(splitShellIslands(n, carBox, carSize)) current.splitShells.push({ n, orig: mats[0] }); }catch(e){}
+  });
+  if(current.splitShells.length){
+    current.paintMeshes = (current.paintMeshes||[]).filter(x=>!x.n.userData.paintSplit);
+    current.shellMeshes = (current.shellMeshes||[]).filter(n=>!n.userData.paintSplit);
+    current.bodyMats = (current.bodyMats||[]).filter(m=>!current.splitShells.some(x=>x.orig===m));
+    current.paintMats = (current.paintMats||[]).filter(m=>!current.splitShells.some(x=>x.orig===m));
+  }
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -2094,6 +2144,79 @@ const paintHex = () => { const p = PAINTS.find(x=>x.id===state.paint) || PAINTS[
 const finObj = () => FIN.find(f=>f.id===state.finish)||FIN[0];
 
 const grayCache = new WeakMap();
+/* One mesh, one material. The whole-car meshes in these files put the body panels, the rims,
+   the grille slats and the lamp housings into a single draw call, so swapping that material
+   paints the rims red along with the doors. There is no way to separate them by material, so
+   split the mesh into connected islands and send the paint islands to their own material slot.
+   An island is bodywork if it is long (a door, a bonnet, a bumper) or reaches well up the body
+   (a roof, a pillar); a rim, a grille, a lamp or a mirror is short and stays unpainted. */
+function splitShellIslands(mesh, carBox, carSize){
+  const g = mesh.geometry;
+  if(!g || !g.attributes || !g.attributes.position || !g.index) return false;
+  const pos = g.attributes.position, index = g.index;
+  const tri = Math.floor(index.count/3);
+  if(tri < 40 || tri > 400000) return false;
+  const wid = new Int32Array(pos.count);
+  const weld = new Map();
+  for(let i=0;i<pos.count;i++){
+    const k = Math.round(pos.getX(i)*1000)+','+Math.round(pos.getY(i)*1000)+','+Math.round(pos.getZ(i)*1000);
+    let w = weld.get(k); if(w === undefined){ w = weld.size; weld.set(k, w); }
+    wid[i] = w;
+  }
+  const parent = new Int32Array(weld.size);
+  for(let i=0;i<parent.length;i++) parent[i] = i;
+  const find = a=>{ let r=a; while(parent[r]!==r) r=parent[r]; while(parent[a]!==r){ const nx=parent[a]; parent[a]=r; a=nx; } return r; };
+  const uni = (a,b)=>{ a=find(a); b=find(b); if(a!==b) parent[b]=a; };
+  for(let t=0;t<tri;t++){
+    const a = wid[index.getX(t*3)], b = wid[index.getX(t*3+1)], c = wid[index.getX(t*3+2)];
+    uni(a,b); uni(a,c);
+  }
+  mesh.updateMatrixWorld(true);
+  const m = mesh.matrixWorld;
+  const box = new Map();
+  const p3 = new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    const r = find(wid[i]);
+    let b = box.get(r);
+    if(!b){ b = {x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9}; box.set(r,b); }
+    p3.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(m);
+    if(p3.x<b.x0)b.x0=p3.x; if(p3.x>b.x1)b.x1=p3.x;
+    if(p3.y<b.y0)b.y0=p3.y; if(p3.y>b.y1)b.y1=p3.y;
+    if(p3.z<b.z0)b.z0=p3.z; if(p3.z>b.z1)b.z1=p3.z;
+  }
+  const L = Math.max(carSize.x, carSize.z);
+  const roofY = carBox.min.y + carSize.y*0.72;
+  const paintRoot = new Set();
+  box.forEach((b,r)=>{
+    const mx = Math.max(b.x1-b.x0, b.y1-b.y0, b.z1-b.z0);
+    if(mx >= L*0.16) paintRoot.add(r);
+    else if(mx >= L*0.09 && b.y1 > roofY) paintRoot.add(r);
+  });
+  if(!paintRoot.size || paintRoot.size === box.size) return false;
+  const idx = new Uint32Array(index.count);
+  const rest = [];
+  let p = 0;
+  for(let t=0;t<tri;t++){
+    const a = index.getX(t*3), b = index.getX(t*3+1), c = index.getX(t*3+2);
+    if(paintRoot.has(find(wid[a]))){ idx[p++] = a; idx[p++] = b; idx[p++] = c; }
+    else rest.push(a,b,c);
+  }
+  const nPaint = p, nRest = rest.length;
+  if(!nPaint || !nRest) return false;
+  for(let i=0;i<nRest;i++) idx[p++] = rest[i];
+  const ng = g.clone();
+  ng.setIndex(new THREE.BufferAttribute(idx, 1));
+  ng.clearGroups();
+  ng.addGroup(0, nPaint, 0);
+  ng.addGroup(nPaint, nRest, 1);
+  mesh.geometry = ng;
+  const orig = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  mesh.material = [orig, orig];
+  mesh.userData.paintSplit = true;
+  if(g.dispose) g.dispose();
+  return true;
+}
+
 function grayTexture(t){
   if(!t || !t.image) return null;
   if(grayCache.has(t)) return grayCache.get(t);
@@ -2123,15 +2246,26 @@ function syncPaintSet(){
   const excl = new Set([...(current.glassMats||[]), ...(current.rimMats||[]), ...(current.tyreMats||[]), ...(current.caliperMats||[])]);
   const orig = current.origMats || (current.origMats = []);
   const seen = new Set(orig.map(o=>o.m.uuid));
+  /* Only the materials the classifier called body shell may take paint. This used to add
+     every mesh whose material was not glass/rim/tyre/caliper, which is how the logo, the
+     chrome, the lamps and the plastic trims got repainted with the car. */
+  const allow = new Set(current.bodyMats || []);
+  /* Materials are shared between panels and small parts in these files: the rim can carry the
+     same material object as a door, so allowing the material is not enough to allow the mesh.
+     Only meshes the geometry pass called bodywork may swap to a painted material. */
+  const meshOk = new Set((current.shellMeshes || []).map(n=>n.uuid));
   const set = new Set(current.paintMats || current.bodyMats || []);
   const meshList = current.paintMeshes || (current.paintMeshes = []);
   const knownMesh = new Set(meshList.map(x=>x.n.uuid));
   current.root.traverse(n=>{
     if(!n.isMesh || !n.material || (n.userData && n.userData.noPaint)) return;
-    const isPaintable = (Array.isArray(n.material)? n.material : [n.material]).some(m=>m && !excl.has(m) && !(m.userData&&m.userData.noPaint));
+    if(n.userData && n.userData.paintSplit) return;
+    if(meshOk.size && !meshOk.has(n.uuid)) return;
+    const nmats = Array.isArray(n.material)? n.material : [n.material];
+    const isPaintable = nmats.length > 0 && nmats.every(m=>m && allow.has(m) && !excl.has(m) && !(m.userData&&m.userData.noPaint));
     if(isPaintable && !knownMesh.has(n.uuid)){ knownMesh.add(n.uuid); meshList.push({ n, mat: n.material }); }
-    (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
-      if(!m || excl.has(m) || (m.userData && m.userData.noPaint)) return;
+    nmats.forEach(m=>{
+      if(!m || !allow.has(m) || excl.has(m) || (m.userData && m.userData.noPaint)) return;
       if(!seen.has(m.uuid)){
         seen.add(m.uuid);
         orig.push({ m, color: m.color ? m.color.clone() : null, map: m.map || null,
@@ -2154,6 +2288,7 @@ function applyBuild(){
   if(stock){
     // original: put the loaded materials back on every mesh
     (current.paintMeshes||[]).forEach(x=>{ if(x.mat) x.n.material = x.mat; });
+    (current.splitShells||[]).forEach(x=>{ if(Array.isArray(x.n.material)) x.n.material[0] = x.orig; });
     (current.origMats||[]).forEach(o=>{ const m=o.m;
       if(m.color && o.color) m.color.copy(o.color);
       m.map = o.map; m.roughness = o.rough; m.metalness = o.metal;
@@ -2172,8 +2307,7 @@ function applyBuild(){
   } else {
     const col2 = new THREE.Color(paintHex() || '#9aa3ad');
     const cache = current.paintCache || (current.paintCache = {});
-    (current.paintMeshes||[]).forEach(x=>{
-      const orig = (!Array.isArray(x.mat) && x.mat) ? x.mat : null;
+    const matFor = (orig)=>{
       const key = (orig ? orig.uuid : 'none') + '|' + paintHex() + '|' + state.finish;
       let pm = cache[key];
       if(!pm){
@@ -2190,7 +2324,16 @@ function applyBuild(){
         }
         cache[key] = pm;
       }
+      return pm;
+    };
+    (current.paintMeshes||[]).forEach(x=>{
+      const orig = (!Array.isArray(x.mat) && x.mat) ? x.mat : null;
+      const pm = matFor(orig);
       if(x.n.material !== pm) x.n.material = pm;
+    });
+    (current.splitShells||[]).forEach(x=>{
+      if(!Array.isArray(x.n.material)) x.n.material = [x.orig, x.orig];
+      x.n.material[0] = matFor(x.orig);
     });
   }
 
