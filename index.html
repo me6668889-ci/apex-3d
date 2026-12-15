@@ -145,6 +145,16 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
 #opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:18px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+/* a mission is one full-width line: the goal, a real progress bar, before/after, the reward */
+#opts .msrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--btn2)}
+#opts .msrow .msg{font-size:12.5px;font-weight:650}
+#opts .msrow .msv{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:end}
+#opts .msrow .msb{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
+#opts .msrow .msb i{display:block;height:100%;background:#ff5a36;border-radius:3px;transition:width .25s}
+#opts .msrow.done{border-color:rgba(62,207,142,.45)}
+#opts .msrow.done .msb i{background:#3ecf8e}
+#opts .msrow.done .msg,#opts .msrow.done .msv{color:#3ecf8e}
+#opts .msnote{grid-column:1/-1;font-size:11px;color:var(--dim);padding:2px 2px 4px;line-height:1.5}
 .opt .fx{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .chipx{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,77,46,.14);color:#ff7a5c;border:1px solid rgba(255,77,46,.25)}
 #splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1c2531 0%,#0b1017 56%,#05070a 100%);transition:opacity .7s ease,visibility .7s}
@@ -3214,6 +3224,7 @@ function syncPaintSet(){
 }
 
 function applyBuild(){
+  missionCheck();
   if(!current) return;
   syncPaintSet();
   const stock = state.paint === 'stock';
@@ -3632,6 +3643,112 @@ const GKEY = 'apex.garage.v1';
 function garageList(){ try{ return JSON.parse(localStorage.getItem(GKEY)||'[]'); }catch(e){ return []; } }
 function garageWrite(a){ try{ localStorage.setItem(GKEY, JSON.stringify(a)); }catch(e){} }
 function money(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+
+/* ---------- missions: goals the numbers engine hands out, not a hand-written list ----------
+   Every goal is derived from the car itself: the stock figure and the best figure the
+   catalogue can reach on this model. A goal the parts cannot reach is never offered, and a
+   goal is always at least one step past stock, so nothing ticks off without a change. */
+const MSKEY = 'apex.missions.v1';
+const WALKEY = 'apex.wallet.v1';
+function missionStore(){ try{ return JSON.parse(localStorage.getItem(MSKEY)||'{}'); }catch(e){ return {}; } }
+function wallet(){ return Number(localStorage.getItem(WALKEY)||0)||0; }
+function walletAdd(v){ try{ localStorage.setItem(WALKEY, String(wallet()+v)); }catch(e){} }
+
+/* every part the catalogue sells, chosen for the biggest gain in power per kilo */
+function maxBuildState(){
+  const s = {...state};
+  MECH_TABLE.forEach(([key,arr])=>{
+    let best=null, bs=-1e9;
+    (arr||[]).forEach(o=>{
+      const sc=(o.hpFlat||0)*3 + (o.hpPct||0)*2.5 + (o.tqPct||0)*0.8 + (o.nos||0)*3
+              - (o.wt||0)*1.3 + (o.grip||0)*2.5 + (o.accelF ? (1-o.accelF)*500 : 0);
+      if(sc>bs){ bs=sc; best=o; }
+    });
+    if(best) s[key]=best.id;
+  });
+  return s;
+}
+const MISSION_KINDS = [
+  {id:'power', up:true, step:m=>m.kind==='moto'?5:25, share:.45, rw:1.0, minGain:(a,b)=>b-a >= Math.max(12, a*0.10),
+   from:(s)=>s.HP, to:(x)=>x.HP, now:(n)=>n.HP, dec:0,
+   goal:(t,A)=>A?`وصّل القدرة لـ ${t} حصان`:`Reach ${t} hp`},
+  {id:'accel', up:false, step:()=>0.1, share:.5, rw:0.8, minGain:(a,b)=>a-b >= 0.4,
+   from:(s)=>s.accel, to:(x)=>x.accel, now:(n)=>n.accel, dec:1,
+   goal:(t,A)=>A?`عدّي ٠-١٠٠ في ${t} ث`:`0-100 in ${t} s`},
+  {id:'quarter', up:false, step:()=>0.1, share:.5, rw:0.9, minGain:(a,b)=>a-b >= 0.35,
+   from:(s)=>s.q, to:(x)=>x.q, now:(n)=>n.q, dec:1,
+   goal:(t,A)=>A?`الربع ميل تحت ${t} ث`:`Quarter mile under ${t} s`},
+  {id:'weight', up:false, step:()=>25, share:.5, rw:0.6, minGain:(a,b)=>a-b >= 30,
+   from:(s)=>s.wt, to:(x)=>x.wt, now:(n)=>n.wt, dec:0,
+   goal:(t,A)=>A?`نزّل الوزن تحت ${t} كجم`:`Weight under ${t} kg`},
+  {id:'top', up:true, step:()=>5, share:.5, rw:0.7, minGain:(a,b)=>b-a >= 8,
+   from:(s)=>s.top, to:(x)=>x.top, now:(n)=>n.top, dec:0,
+   goal:(t,A)=>A?`اكسر ${t} كم/س`:`Top ${t} km/h`}
+];
+function missionNums(){
+  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0];
+  const stock = computeNums(true), now = computeNums(), max = computeNums(false, maxBuildState());
+  const q = (n)=> quarterMile(n, m).time;
+  const pack = n => ({HP:n.HP, wt:n.wt, accel:n.accel, top:n.top, q:q(n)});
+  return {m, stock:pack(stock), now:pack(now), max:pack(max)};
+}
+function missionsFor(){
+  const {m, stock, max} = missionNums();
+  const A = isAr(), out = [];
+  MISSION_KINDS.forEach(k=>{
+    const a = k.from(stock), b = k.to(max);
+    if(!isFinite(a) || !isFinite(b) || !k.minGain(a,b)) return;
+    const st = k.step(m);
+    let t = a + (b-a)*k.share;
+    t = k.up ? Math.floor(t/st)*st : Math.ceil(t/st)*st;
+    if(k.up){ if(t <= a) t = a + st; if(t > b) t = b; }
+    else    { if(t >= a) t = a - st; if(t < b) t = b; }
+    t = Number(t.toFixed(k.dec));
+    if(!(k.up ? t > a : t < a)) return;
+    out.push({id:m.id+':'+k.id, kind:k.id, from:a, target:t, dec:k.dec, up:k.up,
+      goal:k.goal(t,A), now:k.now,
+      reward: Math.max(500, Math.round(m.price*0.06*(k.rw||1)/250)*250),
+      met:(n)=> k.up ? k.now(n) >= t - 1e-9 : k.now(n) <= t + 1e-9 });
+  });
+  return out.slice(0,4);
+}
+/* called on every build change: a goal closes only when the numbers actually reach it */
+function missionCheck(){
+  const {m, now} = missionNums();
+  const st = missionStore(), rec = st[m.id] || (st[m.id] = {});
+  let gained = 0, closed = 0;
+  missionsFor().forEach(ms=>{
+    if(rec[ms.id]) return;
+    if(ms.met(now)){ rec[ms.id] = {at:Date.now(), reward:ms.reward}; gained += ms.reward; closed++; }
+  });
+  if(!gained) return;
+  try{ localStorage.setItem(MSKEY, JSON.stringify(st)); }catch(e){}
+  walletAdd(gained);
+  const A = isAr();
+  toast((A?'مهمة خلصت':'Mission done') + ' · ' + money(gained));
+  if(cat === 'missions') renderSheet();
+  const g = document.getElementById('garage'); if(g) { g.remove(); openGarage(); }
+}
+function missionsPanel(){
+  const A = isAr();
+  const {m, stock, now} = missionNums();
+  const list = missionsFor();
+  const rec = missionStore()[m.id] || {};
+  if(!list.length) return `<div class="msnote">${A?'مفيش مهام على الموديل ده: القطع مش بتحرّك أرقامه.':'No missions on this model: its numbers do not move with the parts.'}</div>`;
+  const rows = list.map(ms=>{
+    const done = !!rec[ms.id];
+    const cur = ms.now(now);
+    const pct = done ? 100 : Math.max(0, Math.min(100, (cur - ms.from)/(ms.target - ms.from)*100));
+    const dec = ms.dec;
+    const fmt = v => dec ? Number(v).toFixed(1) : String(Math.round(v));
+    return `<div class="msrow ${done?'done':''}">
+      <span class="msg">${done?'✓ ':''}${ms.goal}</span>
+      <span class="msv"><bdi dir="ltr">${fmt(cur)} / ${fmt(ms.target)}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
+      <span class="msb"><i style="width:${pct}%"></i></span>
+    </div>`;
+  }).join('');
+  return `<div class="msnote">${A?'الهدف من أرقام العربية نفسها. المكافأة بتتحوّل للجراج.':'Goals come from the numbers. The reward goes to the garage.'} · <bdi dir="ltr">${money(wallet())}</bdi></div>` + rows;
+}
 function openGarage(){
   let ov = document.getElementById('garage');
   if(ov){ ov.remove(); return; }
@@ -3658,6 +3775,7 @@ function openGarage(){
     </div>
     <div class="glist">${rows}</div>
     <div class="gfoot">${A?'محفوظ في المتصفح على الجهاز ده · قيمة كل المحفوظات:':'Saved in this browser · value of all saved builds:'} <b dir="ltr">${money(spent)}</b></div>
+    <div class="gfoot">${A?'مكافآت المهام':'Mission rewards'} <b dir="ltr">${money(wallet())}</b> · ${A?'الإجمالي':'Total'} <b dir="ltr">${money(spent+wallet())}</b></div>
     <div class="gfoot" style="opacity:.72">${A?'سعر الموديل في اللعبة تقدير توازن لعب، مش سعر سوق.':'The model price is a game-balance figure, not a market price.'}</div>
   </div>`;
   document.body.appendChild(ov);
@@ -3783,6 +3901,7 @@ const CATS = [
      + grp(MECH.safety.title) + optlist(MECH.safety.opts,'safety','#1f2430')
      + grp(MECH.elec.title) + optlist(MECH.elec.opts,'elec','#1a2330')
      + grp(['Weight reduction','تخفيف الوزن']) + optlist(CHASSIS.weight,'weight','#1f2430')},
+  {id:'missions', label:['Missions','المهام'], sub:['Goals from the numbers','أهداف من أرقام العربية'], render:()=> missionsPanel()},
   {id:'aero', render:()=> grp(['Rear wing','الجناح']) + optlist(AERO.spoiler,'spoiler','#252a32')
      + grp(['Front splitter','السبليتر']) + optlist(AERO.splitter,'splitter','#252a32')
      + grp(['Side skirts','الجناب']) + optlist(AERO.skirts,'skirts','#252a32')
@@ -3803,13 +3922,15 @@ function opt(id,name,desc,price,key,color,arrKey){
 let cat = 'paint';
 function renderSheet(){
   const c = CATS.find(x=>x.id===cat) || CATS[0];
-  const t = catInfo(c.id);
+  const A = isAr();
+  const t = c.label ? [A?c.label[1]:c.label[0], c.sub?(A?c.sub[1]:c.sub[0]):''] : catInfo(c.id);
   document.getElementById('sheetTitle').innerHTML = `<span>${t[0]}</span><small>${t[1]}</small>`;
   const html = c.render();
   document.getElementById('opts').innerHTML = typeof html === 'string' ? html : html.join('');
 }
 function renderDock(){
-  document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${catInfo(c.id)[0]}</button>`).join('');
+  const A = isAr();
+  document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${c.label ? (A?c.label[1]:c.label[0]) : catInfo(c.id)[0]}</button>`).join('');
 }
 renderDock();
 document.getElementById('dock').addEventListener('click', e=>{
@@ -4629,6 +4750,7 @@ window.APP = {THREE, state, applyBuild, loadModel, computeNums, openGarage, get 
   const boot = setInterval(()=>{ if(models().length){ clearInterval(boot); buildWall(); } }, 400);
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') menu.classList.remove('on'); });
   window.ELG = {openStart, buildWall, openBrand, closeStart};
+  window.__QA = {cn:computeNums, qm:quarterMile, mb:maxBuildState, ap:applyBuild, mf:missionsFor, chk:missionCheck, st:()=>state};
 })();
 </script>
 </body>
