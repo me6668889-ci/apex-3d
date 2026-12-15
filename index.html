@@ -2584,10 +2584,21 @@ async function loadModel(entry){
         const s2 = box.getSize(new THREE.Vector3());
         if(Math.max(s2.x,s2.y,s2.z) > Lc*0.30) return;
         if(Math.max(s2.x,s2.y,s2.z) < Lc*0.08) return;
-        /* no outward expansion: the arch lip sits a couple of centimetres above the tyre,
-           and a padded box eats the fender skin and leaves a black hole over the wheel */
-        box.expandByScalar(-Lc*0.004);
-        wheelZones.push(box);
+        /* A box around a wheel is the wrong shape: the arch lip wraps the top of the tyre, so a
+           box big enough to hold the spokes also holds the fender and leaves a hole. A disc is
+           the right shape. The wheel plane is the long axis against height, the axle is the
+           narrow horizontal axis, and the arch lip sits outside the tyre radius, so a radius
+           test keeps the whole wheel and drops the fender. */
+        const axleX = s2.x <= s2.z;
+        const ctr = box.getCenter(new THREE.Vector3());
+        wheelZones.push({
+          axle: axleX ? 'x' : 'z',
+          ca: axleX ? ctr.x : ctr.z,
+          cl: axleX ? ctr.z : ctr.x,
+          cy: ctr.y,
+          R: Math.max(s2.x, s2.z) * 0.5 * 1.04,
+          hw: Math.min(s2.x, s2.z) * 0.5 * 1.9
+        });
       });
     });
   }
@@ -2813,7 +2824,14 @@ function splitShellIslands(mesh, carBox, carSize, wheelZones){
         p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
                (pos.getY(ia)+pos.getY(ib)+pos.getY(ic))/3,
                (pos.getZ(ia)+pos.getZ(ib)+pos.getZ(ic))/3).applyMatrix4(m);
-        for(let wi=0; wi<wheelZones.length; wi++){ if(wheelZones[wi].containsPoint(p4)){ k = 1; break; } }
+        for(let wi=0; wi<wheelZones.length; wi++){
+          const wz = wheelZones[wi];
+          const ca = wz.axle === 'x' ? p4.x : p4.z;
+          const cl = wz.axle === 'x' ? p4.z : p4.x;
+          if(Math.abs(ca - wz.ca) > wz.hw) continue;
+          const dl = cl - wz.cl, dy = p4.y - wz.cy;
+          if(dl*dl + dy*dy <= wz.R*wz.R){ k = 1; break; }
+        }
       }
       if(k === 1){
         p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
