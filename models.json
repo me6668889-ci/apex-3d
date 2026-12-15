@@ -53,7 +53,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "Front bumper panel is outside the paint group: the right half and the piece under the grille keep the old paint colour on a white car"
  },
  {
   "id": "8e87379f40fd40dcac0a751e22c1a188",
