@@ -3748,7 +3748,7 @@ function missionsPanel(){
     const back = ms.up ? (cur < ms.from - 1e-9) : (cur > ms.from + 1e-9);
     return `<div class="msrow ${done?'done':''}">
       <span class="msg">${done?'✓ ':''}${ms.goal}</span>
-      <span class="msv"><bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> <bdi dir="ltr">→ ${fmt(ms.target)}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
+      <span class="msv"><bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> <bdi dir="ltr">${A?'←':'→'} ${fmt(ms.target)}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
       <span class="msb"><i style="width:${pct}%"></i></span>
     </div>`;
   }).join('');
