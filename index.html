@@ -1505,8 +1505,9 @@ async function loadModel(entry){
     if(/glass|window|windscreen|_gla|windshield/.test(nm)){ mats.forEach(m=>glassMats.push(m)); return; }
     /* Judge transparency per material, not per mesh: one see-through decal inside a body
        mesh used to send the whole shell to the glass tint and make the car invisible. */
-    const glassy = mats.filter(m=>m.transparent && m.opacity<0.95);
-    const solid  = mats.filter(m=>!(m.transparent && m.opacity<0.95));
+    const isGlassM = m=> m && ((m.transparent && m.opacity<0.95) || (m.transmission||0) > 0.05);
+    const glassy = mats.filter(isGlassM);
+    const solid  = mats.filter(m=>!isGlassM(m));
     glassy.forEach(m=>glassMats.push(m));
     if(!solid.length) return;
     // material names count too: plenty of these files call the mesh "Entity24" and the
@@ -1551,7 +1552,7 @@ async function loadModel(entry){
       if(!isFinite(bb.min.x)) return;
       const sz = bb.getSize(new THREE.Vector3());
       const mats = Array.isArray(n.material)? n.material : [n.material];
-      if(mats.some(m=>m && m.transparent && m.opacity < 0.95)) return;
+      if(mats.some(m=>m && ((m.transparent && m.opacity < 0.95) || (m.transmission||0) > 0.05))) return;
       const nm = ((n.name||'') + ' ' + mats.map(m=>(m && m.name)||'').join(' ')).toLowerCase();
       if(PROTECT_RX.test(nm)) return;
       if(Math.max(sz.x, sz.z) / Math.max(0.001, span) < 0.35) return;
@@ -1573,7 +1574,7 @@ async function loadModel(entry){
       if(!n.isMesh || !n.material || shellSet.has(n.uuid)) return;
       const mats = Array.isArray(n.material)? n.material : [n.material];
       if(!mats.some(m=>m && bodyMats.includes(m))) return;
-      if(mats.some(m=>m && (m.transparent && m.opacity < 0.95))) return;
+      if(mats.some(m=>m && ((m.transparent && m.opacity < 0.95) || (m.transmission||0) > 0.05))) return;
       const bb = new THREE.Box3().setFromObject(n);
       if(!isFinite(bb.min.y)) return;
       const sz = bb.getSize(new THREE.Vector3());
@@ -1582,6 +1583,24 @@ async function loadModel(entry){
       mats.forEach(m=>{ if(m && !mirrorMats.includes(m)) mirrorMats.push(m); });
     });
   }
+  /* QA hook: record which materials the paint pass may touch, so a colour change can be
+     audited against the file's own material list instead of guessed from pixels. */
+  try{
+    const sets = {body:bodyMats, glass:glassMats, rim:rimMats, trim:trimMats, keep:keepMats, mirror:mirrorMats, tyre:tyreMats, caliper:caliperMats};
+    const inv = [], seen = new Set();
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material) return;
+      const bb = new THREE.Box3().setFromObject(n);
+      (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
+        if(!m || seen.has(m.uuid)) return; seen.add(m.uuid);
+        inv.push({ mesh:n.name, mat:m.name||'?', y0:+bb.min.y.toFixed(3), y1:+bb.max.y.toFixed(3),
+                   span:+Math.max(bb.max.x-bb.min.x, bb.max.z-bb.min.z).toFixed(3),
+                   trans:!!m.transparent, op:+(m.opacity==null?1:m.opacity).toFixed(2), tr:+(m.transmission||0).toFixed(2) });
+      });
+    });
+    window.__PAINTDBG = { sets: Object.fromEntries(Object.entries(sets).map(([k,v])=>[k, v.map(m=>m.name||'?')])), inv,
+                          car: { y0:+carBox.min.y.toFixed(3), y1:+carBox.max.y.toFixed(3), span:+Math.max(carSize.x,carSize.z).toFixed(3) } };
+  }catch(e){}
   /* Some of these files ship with a race livery baked into the body's base colour map: the
      Lancer Evo X carries the 3D-TUNING / Mitsubishi decal sheet in image 1. The paint system
      multiplies its colour onto that map, so the decals survive every paint. Drop the map on the
@@ -1814,17 +1833,27 @@ async function loadModel(entry){
     /* The rim face in this file is the same diameter as the wheel, so the car read as
        "alloy, no tyre". Pulling the face in 8% leaves the dark carcass showing as a
        sidewall. Applied to the source, so every copy inherits it. */
-    src.traverse(o=>{ if(o.isMesh && /silver/i.test((o.material && o.material.name) || o.name || '')) o.scale.set(1, .92, .92); });
+    src.traverse(o=>{ if(o.isMesh && /silver/i.test((o.material && o.material.name) || o.name || '')) o.scale.multiply(new THREE.Vector3(1,.92,.92)); });
+    // The donor contains machined rims and hubs, but no rubber geometry. Keep the
+    // named rim assembly and add the four tyre sidewalls around its measured rim.
+    const rimCenter=src.worldToLocal(wc.clone());
+    const section=[[-.118,.235],[-.128,.267],[-.116,.287],[-.094,.303],[-.070,.309],
+      [.070,.309],[.094,.303],[.116,.287],[.128,.267],[.118,.235]].map(([width,radius])=>new THREE.Vector2(radius,width));
+    const tyreGeom=new THREE.LatheGeometry(section,80); tyreGeom.rotateZ(-Math.PI/2);
+    const tyreMat=new THREE.MeshStandardMaterial({color:0x111217,roughness:.84,metalness:0,side:THREE.DoubleSide});
+    tyreMat.name='F10 tyre rubber';tyreMat.userData.noPaint=true;
     spots.forEach(sp=>{
       const cl = src.clone(true);
       cl.name = src.name + '_' + sp.k;
-      /* World target: the hub's x/z, the wheel's own height (it already sits on the ground
-         line of this file). Converted into the wheel's parent space, because the Collada
-         scene group above it carries a rotation and local axes are not world axes. */
-      const tgt = sp.p.clone(); tgt.x *= .94;      // a touch inboard: the hub is the disc plane
-      cl.position.copy(parent.worldToLocal(tgt)).sub(wLocal);
-      cl.traverse(o=>{ o.visible = true; });
-      cl.visible = true;
+      const hub=parent.worldToLocal(sp.p.clone());
+      // Local +X points out from the right rim face. Face each wheel outwards.
+      if(hub.x<0)cl.rotateY(Math.PI);
+      const localCenter=rimCenter.clone().multiply(cl.scale).applyQuaternion(cl.quaternion);
+      cl.position.copy(hub).sub(localCenter);
+      cl.traverse(o=>{o.visible=true;if(o.isMesh)o.userData.noPaint=true;});
+      const tyre=new THREE.Mesh(tyreGeom,tyreMat);tyre.position.copy(rimCenter);
+      tyre.castShadow=true;tyre.receiveShadow=true;tyre.userData.noPaint=true;
+      cl.add(tyre);cl.userData.wheelAssembly=true;
       parent.add(cl);
     });
     src.traverse(o=>{ o.visible = false; });
@@ -2490,6 +2519,33 @@ async function loadModel(entry){
     current.shadow = null;
   }
   current = { rearSign, fitCarView, root, baseY: root.rotation.y, shellMeshes, keepMats:[...new Set(keepMats)], mirrorMats:[...new Set(mirrorMats)], mirrorOrig:[...new Set(mirrorMats)].map(m=>({ m, c: m.color? m.color.clone(): null, map: m.map || null })), kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])].filter(m=>!(m.userData&&m.userData.noPaint)), entry };
+  // Wheel size is relative to the authored transform. Treating the stock factor (1)
+  // as an absolute node scale scattered meshes in files that use unit conversion.
+  const assemblies=[]; root.traverse(o=>{if(o.userData.wheelAssembly)assemblies.push(o);});
+  const individual=current.wheelScaleMeshes.filter(o=>{
+    for(let p=o.parent;p&&p!==root;p=p.parent)if(p.userData.wheelAssembly)return false;
+    return true;
+  });
+  current.wheelTransforms=[...new Set([...individual,...assemblies])].map(m=>{
+    const center=new THREE.Vector3();
+    if(m.userData.wheelAssembly)m.children.find(c=>c.material?.name==='F10 tyre rubber')?.position && center.copy(m.children.find(c=>c.material?.name==='F10 tyre rubber').position);
+    else if(m.geometry){m.geometry.computeBoundingBox();m.geometry.boundingBox?.getCenter(center);}
+    center.multiply(m.scale).applyQuaternion(m.quaternion);
+    return {m,scale:m.scale.clone(),pos:m.position.clone(),center};
+  });
+  /* A very dark donor reads as a black blob and its clearcoat puts one hard white
+     spot on the bonnet. Per-model look values lift the exposure and soften that
+     highlight without touching any other car. */
+  if(entry.look){
+    const L=entry.look;
+    renderer.toneMappingExposure=1.04*(L.exposure||1);
+    (current.bodyMats||[]).forEach(m=>{
+      if(L.clearcoat!=null && 'clearcoat' in m) m.clearcoat=L.clearcoat;
+      if(L.roughness!=null && m.roughness!=null) m.roughness=Math.min(1,m.roughness+L.roughness);
+      if(L.env!=null && 'envMapIntensity' in m) m.envMapIntensity=L.env;
+      m.needsUpdate=true;
+    });
+  } else renderer.toneMappingExposure=1.04;
   /* whole-car meshes: split the paint islands out so the rims, grille and lamps stay unpainted */
   current.splitShells = [];
   (current.shellMeshes||[]).slice().forEach(n=>{
@@ -2499,6 +2555,7 @@ async function loadModel(entry){
     const mats = Array.isArray(n.material)? n.material : [n.material];
     if(mats.length !== 1 || !mats[0]) return;
     if(mats[0].transparent && mats[0].opacity < 0.95) return;
+    if((mats[0].transmission||0) > 0.05) return;
     try{ if(splitShellIslands(n, carBox, carSize)) current.splitShells.push({ n, orig: mats[0] }); }catch(e){}
   });
   mark('splitDone');
@@ -2621,6 +2678,23 @@ function splitShellIslands(mesh, carBox, carSize){
   const roofY = carBox.min.y + carSize.y*0.72;
   const orig = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
   const samp = atlasSampler(orig && orig.map);
+  /* The donor's body colour is painted into the atlas, and the wheels, tyres and plastic are
+     painted into it as neutral greys. When the atlas is dominated by a saturated body colour,
+     a low island whose atlas patch is neutral is a rim, a tyre, a grille or trim, not a panel:
+     leave it exactly as the file shipped it. Without this the R34's spokes were welded into
+     the body chart and took the car's paint. */
+  let saturatedAtlas = false;
+  if(samp){
+    let sat = 0, tot = 0;
+    for(let i=0;i<24;i++) for(let j=0;j<24;j++){
+      const px = samp((i+0.5)/24, (j+0.5)/24);
+      if(!px) continue;
+      tot++;
+      const mx = Math.max(px[0],px[1],px[2]), mn = Math.min(px[0],px[1],px[2]);
+      if(mx - mn > 0.20 && mx > 0.25) sat++;
+    }
+    saturatedAtlas = tot > 0 && sat/tot > 0.30;
+  }
   const cls = new Map();   // 0 = paint, 1 = original, 2 = carbon
   box.forEach((b,r)=>{
     const dims = [b.x1-b.x0, b.y1-b.y0, b.z1-b.z0].sort((p,q)=>q-p);
@@ -2642,6 +2716,14 @@ function splitShellIslands(mesh, carBox, carSize){
          and read as a blue mirror on a red car. Carbon it. */
       const mx2 = Math.max(b.x1-b.x0, b.y1-b.y0, b.z1-b.z0);
       if(cy2 > carBox.min.y + carSize.y*0.60 && off > W2*0.28 && mx2 < L*0.30) c = 2;
+    }
+    if(c === 0 && saturatedAtlas && samp && uv){
+      const u = uvSum.get(r);
+      const px = (u && u.n) ? samp(u.u/u.n, u.v/u.n) : null;
+      if(px){
+        const mx = Math.max(px[0],px[1],px[2]), mn = Math.min(px[0],px[1],px[2]);
+        if(mx - mn < 0.12 && (b.y0+b.y1)/2 < carBox.min.y + carSize.y*0.45) c = 1;
+      }
     }
     if(c === 1 && samp && uv){
       const u = uvSum.get(r);
@@ -2669,6 +2751,19 @@ function splitShellIslands(mesh, carBox, carSize){
     for(let t=0;t<tri;t++){
       const ia = index.getX(t*3), ib = index.getX(t*3+1), ic = index.getX(t*3+2);
       let k = cls.get(find(vid[ia])) || 0;
+      /* Judge the island first, then the triangle: the R34's spokes share one atlas chart with
+         the door, so the island's own colour says "paint" while each spoke triangle samples a
+         neutral grey patch. A low triangle on a neutral patch is a wheel, a tyre or trim. */
+      if(k === 0 && saturatedAtlas && samp && uv){
+        p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
+               (pos.getY(ia)+pos.getY(ib)+pos.getY(ic))/3,
+               (pos.getZ(ia)+pos.getZ(ib)+pos.getZ(ic))/3).applyMatrix4(m);
+        const pxT = samp((uv.getX(ia)+uv.getX(ib)+uv.getX(ic))/3, (uv.getY(ia)+uv.getY(ib)+uv.getY(ic))/3);
+        if(pxT){
+          const mxT = Math.max(pxT[0],pxT[1],pxT[2]), mnT = Math.min(pxT[0],pxT[1],pxT[2]);
+          if(mxT - mnT < 0.12 && p4.y < carBox.min.y + carSize.y*0.45) k = 1;
+        }
+      }
       if(k === 1){
         p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
                (pos.getY(ia)+pos.getY(ib)+pos.getY(ic))/3,
@@ -2894,13 +2989,16 @@ function applyBuild(){
   }
 
   const tintA = {clear:0.72,t30:0.82,t15:0.9,t5:0.96}[state.tint] ?? .8;
-  if(!stock) current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
+  if(!stock) current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; if('transmission' in m) m.transmission = 0; m.needsUpdate = true; });
 
   if(!stock) current.trimMats.forEach(m=>{ m.color = new THREE.Color(0x14181e); m.roughness = .78; m.metalness = .25; m.needsUpdate = true; });
   try{ updatePlate(); }catch(e){}
 
   const ws = 1 + (state.wheelSize - 19) * 0.035;
-  (current.wheelScaleMeshes || []).forEach(m=> m.scale.setScalar(ws));
+  for(const {m,scale,pos,center} of current.wheelTransforms || []){
+    m.scale.copy(scale).multiplyScalar(ws);
+    m.position.copy(pos).addScaledVector(center,1-ws);
+  }
   if(!stock) (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
 
   if(current.wing){
@@ -3258,6 +3356,8 @@ document.getElementById('opts').addEventListener('click', e=>{
 function pixelFitGuard(car){
   const A = availRect(), W = innerWidth, H = innerHeight, pad = 12;
   const targetW = Math.min(A.w*.92, A.w-2*pad), targetH = Math.min(A.h*.92, A.h-2*pad);
+  // Portrait needs some room for a moving nose. Stay within the 5% release tolerance.
+  const aim = W<600 ? .963 : 1;
   const fit = window.__FITRECT;
   window.__PIXEL_GATE = {entry:car.entry.id,status:'running'};
   const root = car.root, parts = car.parts, shadow = car.shadow;
@@ -3309,17 +3409,17 @@ function pixelFitGuard(car){
       const dx=(l+r)/2-A.cx, dy=(t+b)/2-A.cy;
       const inset=Math.min(l-A.x0,A.x1-r,t-A.y0,A.y1-b);
       const touches=l<=0||t<=0||r>=W||b>=H;
-      const k=Math.min(targetW/w,targetH/h,(A.w-2*pad)/w,(A.h-2*pad)/h);
+      const k=Math.min(targetW*aim/w,targetH*aim/h,(A.w-2*pad)/w,(A.h-2*pad)/h);
       steps.push({w,h,dx,dy,inset,k,dist,touches});
       // Never treat an image clipped by the framebuffer as a known size.
-      if(!touches && inset>=pad && Math.abs(1/k-1)<=.02 && Math.abs(dx)<=4 && Math.abs(dy)<=4){
+      if(!touches && inset>=pad && Math.abs(1/k-1)<=.02 && aim/k>=.955 && Math.abs(dx)<=4 && Math.abs(dy)<=4){
         if(dist<controls.minDistance||dist>controls.maxDistance)throw Error('Orbit controls would undo the fit');
         // Check the automatic motion at its extrema. If it cannot stay in the
         // stage at this zoom, shorten the swing rather than crop the vehicle.
         const swing = W < 600 ? .10 : .30;
         car.safeSwing = swing;
         if(window.__APEX_SWING === undefined){
-          for(let i=0;i<3;i++){
+          for(let i=0;i<4;i++){
             let safe=true;
             for(const yaw of [-car.safeSwing,car.safeSwing]){
               root.rotation.y=car.baseY+yaw;if(parts)parts.rotation.y=yaw;
@@ -3327,14 +3427,16 @@ function pixelFitGuard(car){
               if(Math.min(s.l-A.x0,A.x1-s.r,s.t-A.y0,A.y1-s.b)<pad){safe=false;break;}
             }
             if(safe)break;
-            car.safeSwing=i===2 ? 0 : car.safeSwing/2;
+            car.safeSwing=i===3 ? 0 : car.safeSwing/2;
           }
         }
+        if(car.safeSwing<=0)throw Error('No safe turntable movement at the measured size');
         accepted=true;
         controls.target.copy(center);
         window.__FITRECT={...fit,left:l,right:r,top:t,bottom:b,ratio:w/W,
           free:{x0:A.x0,x1:A.x1,y0:A.y0,y1:A.y1},vw:W,vh:H};
         window.__PIXEL_GATE={entry:car.entry.id,status:'pass',at:performance.now(),box,target:[targetW,targetH],inset,steps:i+1,dist,offset:[offsetX,offsetY]};
+        try{ updateHotspots(); }catch(e){}
         break;
       }
       // Translate the projection, not the orbit target. Its optical centre is not the
@@ -3492,14 +3594,27 @@ function updateHotspots(){
   if(!current) return;
   const box = new THREE.Box3().setFromObject(current.root);
   const size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+  /* The body's own pixel extent, so a dot can be dropped instead of floating in space. */
+  const corners=[];
+  for(let i=0;i<8;i++){
+    const c=new THREE.Vector3(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z).project(camera);
+    corners.push([(c.x*.5+.5)*innerWidth,(-c.y*.5+.5)*innerHeight]);
+  }
+  const xs=corners.map(c=>c[0]), ys=corners.map(c=>c[1]);
+  const car={l:Math.min(...xs),r:Math.max(...xs),t:Math.min(...ys),b:Math.max(...ys)};
+  const placed=[];
   HS.forEach((h,i)=>{
     const p = new THREE.Vector3(ctr.x + h.p.x*(size.x/4.4), box.min.y + h.p.y*(size.y/1.5), ctr.z + h.p.z*(size.z/2));
     const v = p.clone().project(camera);
     const el = hsEls[i];
-    if(v.z>1){ el.classList.add('off'); return; }
+    const x=(v.x*.5+.5)*innerWidth, y=(-v.y*.5+.5)*innerHeight;
+    const inside = v.z<=1 && x>=car.l-2 && x<=car.r+2 && y>=car.t-2 && y<=car.b+2;
+    const clear = placed.every(q=>Math.hypot(q[0]-x,q[1]-y) > (innerWidth<600?46:34));
+    if(!inside || !clear){ el.classList.add('off'); return; }
+    placed.push([x,y]);
     el.classList.remove('off');
-    el.style.left = ((v.x*0.5+0.5)*innerWidth)+'px';
-    el.style.top  = ((-v.y*0.5+0.5)*innerHeight)+'px';
+    el.style.left = x+'px';
+    el.style.top  = y+'px';
   });
 }
 
@@ -3558,8 +3673,8 @@ function tick(){
   }
   if(current && current.parts){ current.parts.rotation.y = current.root.rotation.y - current.baseY; }
   controls.update();
-  updateHotspots();
   renderer.render(scene, camera);
+  updateHotspots();
   requestAnimationFrame(tick);
 }
 addEventListener('resize', ()=>{
@@ -3581,7 +3696,9 @@ langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang',
 async function boot(){
   applyTheme();
   const res = await fetch('models.json');
-  MODELS3D = await res.json();
+  MODELS3D = (await res.json()).filter(m=>!m.quarantine);
+  /* Quarantined donors stay in the manifest, out of the catalogue: a body that renders
+     torn shards is worse than one missing car. */
   const first = MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0];
   state.model = first.id;
   /* Start the car's bytes now, in parallel with the first UI build: the rail alone builds 56
