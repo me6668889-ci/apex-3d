@@ -1077,7 +1077,9 @@
   "wheel": "wheel",
   "topSource": "top speed 220 km/h, electronically limited: mercedes-amg.com G-Class page",
   "topLimited": true,
-  "vmax": 220
+  "vmax": 220,
+  "quarantine": true,
+  "quarantineReason": "Rims render as detached discs floating outside the tyres"
  },
  {
   "id": "f7a625e6f5de425e89e84ae2e92cad65",
