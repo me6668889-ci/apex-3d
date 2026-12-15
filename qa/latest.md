@@ -536,3 +536,27 @@ and the payload table above is the device-independent part.
 
 Next: Draco or meshopt on every GLB, split the big files (lancer 41.8 MB, porsche 22 MB, m2
 16 MB) out of the first load, cap textures at 1024, and add a service worker for repeat visits.
+
+## Compression: Draco + WebP + 1024 px textures on the models that were raw
+
+Every model in `models.json` was run through `gltf-transform optimize --compress draco
+--texture-compress webp --texture-size 1024`. Ten files came out at least 20% smaller and were
+replaced in place; the other 46 were already Draco and did not move enough to justify a new
+binary in git (the Yamaha YZF-R1 actually grew, 5.2 -> 6.3 MB, so it was left alone).
+
+| model | before | after |
+| --- | --- | --- |
+| Mitsubishi Lancer Evo X | 15.20 MB | 1.05 MB |
+| BMW 5 Series G30 530i | 6.97 MB | 0.67 MB |
+| BMW M5 F10 30 Jahre | 6.21 MB | 0.51 MB |
+| Mitsubishi Lancer Cedia | 1.19 MB | 0.29 MB |
+| Toyota Supra | 2.15 MB | 1.67 MB |
+| McLaren 720S LB Works | 1.96 MB | 1.25 MB |
+| Mercedes Maybach 2022 | 1.57 MB | 1.25 MB |
+| Mercedes 190E Evo | 0.90 MB | 0.54 MB |
+| Tesla Model 3 2018 | 1.28 MB | 1.01 MB |
+| Mustang John Bowe 1969 | 1.09 MB | 0.86 MB |
+
+29.4 MB off the catalogue. The G30 was re-checked after compression: same 22 materials, 9
+changed, 0 wrongly changed, and it still paints red with dark rims, glass and grille
+(`qa/opt-g30.png`).
