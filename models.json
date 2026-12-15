@@ -396,7 +396,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "The file holds two overlapping copies of the bike: one complete but outside the paint group, the other paintable but incomplete"
  },
  {
   "id": "8c0632e4c54249758114490390f0b73f",
