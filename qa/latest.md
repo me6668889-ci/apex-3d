@@ -156,3 +156,32 @@ Four things landed since the 03:40 review, each with its screenshot: Shark lamps
 Two questions for main:
 1. The Shark's white blade under the front-left corner is part of the front bumper mesh: hiding the skirt does not remove it, hiding the bumper does, and the bumper is one connected shell with the same lower edge height across the width, so there is no detached piece to delete. Point at it in a screenshot and I cut that patch, or approve a satin-black lower lip like the real Evo.
 2. F10 is dropped from the catalogue plan (author unlisted, licence not listed); a clear-licence replacement takes its place.
+
+# Update - 15 Dec 05:40
+
+## Your 05:14 decisions, applied
+- **Shark fin** -> satin-black lip. No cuts, no holes in the mesh. The front bumper's triangles are split at the height of the lower lip (world y 0.20) and only that lower band gets a satin black material (`0x14181c`, rough .55, metal .15). The cut runs the full width of the bumper: the log shows triangles on both the left and the right, so it is a normal chin lip, not a one-sided fin, and going black is enough. Result in `qa/BB-front.png` and `qa/BB-low.png`: the whole lower lip is black, the paint above it is untouched, no holes.
+- **R34 orange bracket** in the bumper intake: not done yet, next on the list.
+- **Licence**: both BMWs stay, footer stays honest, no hunt for a replacement model. Understood and dropped.
+- **F10**: done the way you asked (below), and it is in the catalogue with its own numbers.
+
+## F10 (BMW 5 Series F10 528i)
+- The two-tone was the `nodamage` duplicate shells: 28 of them are hidden now (`HIDE_MESH`), so one clean body shell remains.
+- The car was floating because a spare wheel sits parked at the file's origin: 9 meshes under the floor are hidden (`HIDE_BELOW`), and the car is now grounded on visible meshes only.
+- Wheels: the single shared wheel material was white chrome, now gunmetal `0x4b5057`, rough .38, metal .85. Interior, leather, carpet and headliner are dark.
+- In the catalogue with 245 hp / 350 Nm / 6.2 s / 245 km/h / 1610 kg. `qa/bmw-f10-front.png`.
+
+## G30 framing (the box problem, solved properly)
+You were right that the big box was the cause. Three faults, all found:
+1. The box used for framing was chosen for the car's *length* and can be far bigger than the car: the G30's is 4.94 x 4.53 m, so the camera was centring an envelope that included empty space, and the roof fell outside the shot.
+2. The car sat offset inside its own node, so the turntable swung it around the root origin instead of its own centre. The centring is now baked into the child nodes, so it stays centred at every yaw.
+3. The numbers strip and the dock only reach their final height after the model lands, so a single fit measured the wrong free area. The fit now runs again at 0, 120, 350, 700 and 1100 ms after the car lands.
+
+The fit itself now solves distance and position numerically (probes how a small world step moves the box on screen, then takes the exact step), so no more hand-tuned constants.
+
+`qa/g30-fit.png` and `qa/shark-fit.png` are the proof: both cars fully in frame, centred in the free area, clear of the header and the numbers strip. G30 reads 252 hp / 350 Nm / 5.8 s / 254 km/h / 1540 kg; Shark 291 hp / 366 Nm / 5.4 s / 246 km/h / 1600 kg.
+
+## Next, in your order
+1. R34 orange bracket out of the intake.
+2. Anchors for the four new cars.
+3. Sound, drag strip + top speed, share, PWA.
