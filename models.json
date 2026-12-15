@@ -1692,9 +1692,9 @@
   "kind": "car",
   "len": 4.57,
   "file": "models_cars/mitsubishi-lancer-ex-5219ad.glb",
-  "license": "Not listed",
-  "author": "Unlisted author",
-  "source": "",
+  "license": "CC Attribution (CC-BY-4.0)",
+  "author": "Nieve5677",
+  "source": "https://sketchfab.com/3d-models/mitsubishi-lancer-sedan-2009-5219adf1a62b4b7393d3c1fc451be88b",
   "brand": "Mitsubishi",
   "real": true,
   "weight": 1335,
@@ -1717,6 +1717,10 @@
   "yaw": 3.141592653589793,
   "noAccel": true,
   "camPad": 1.1,
-  "topEstimated": true
+  "topEstimated": true,
+  "authorUrl": "https://sketchfab.com/iori308408",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceTitle": "Mitsubishi Lancer Sedan 2009",
+  "attributionFrom": "GLB asset.extras (Sketchfab-16.64.0 export)"
  }
 ]
