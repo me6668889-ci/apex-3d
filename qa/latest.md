@@ -25,21 +25,24 @@ Fixed: the base map and the emissive map are stripped from the shell material on
 `shark-clean.png` is the result: white paint, dark glass, no livery, no holes, all four wheels seated.
 Left as is: the rims come red in the wheel texture. Say the word and I neutralise them to silver.
 
-## R34 kit edge: the conform never actually runs
-Main saw the splitter's outer edge as jagged (zigzag), not a clean curve. Before touching the edge I turned on the conform log (`__KITDBG`) on the R34 with splitter + skirts + diffuser on:
+## R34 kit edge: the conform was never running, now it does
+Main saw the splitter's outer edge as jagged. Turning on the conform log (`__KITDBG`) showed the real fault:
 
-    conform start splitter partMeshes 10
-    conform splitter moved 0 missed 475 borderVertices 204
-    conform start skirts partMeshes 10
-    conform skirts moved 0 missed 133 borderVertices 47
+    conform splitter moved 0 missed 475
+    conform skirts  moved 0 missed 133
 
-`moved 0` means every vertex in the outer band missed the car body, so the conform has never moved a single vertex on this car. The edge main sees is the raw cut edge out of the donor, untouched.
+Zero vertices moved, every ray missed. The cause was one line: `fitKit` moved the part's holder and then refreshed the matrices of the wrong group (`parts`), so `holder.matrixWorld` was still the pre-placement one. The conform casts its rays in world space, so every ray started from where the part used to be, off the car, and missed.
 
-I wrote the relax pass main asked for (`relaxBorder`, average each border vertex with its neighbours along the border, N passes) and it is in the file behind `window.__KITRELAX` so it can be measured, but I am not switching it on: relaxing a border that was never conformed just pulls the outline inward, and my first measurement of the border turn angle got worse, not better (95.8 to 168 degrees average). Smoothing a wrong edge is not the fix.
+Fix: `holder.updateMatrixWorld(true)` before the conform. Same log now reads:
 
-Next on this: find why the band raycast misses on the R34 (the band is picked on the x extremes of the part and the ray is cast at the car body; the R34's kit sits at x 2.03 with the part only 0.49 deep, so the band may be selecting the part's ends rather than its leading edge), fix that, then the relax pass becomes worth turning on and gets verified by eye.
+    conform splitter moved 475 missed 0
+    conform skirts  moved 44  missed 0
 
-## Booma grille and lights (by material)
+On top of that, the relax pass main asked for is on: each border vertex is averaged with its neighbours along the border, 3 passes (`relaxBorder`, off with `window.__KITRELAX=0`).
+
+Checked by eye with the kit in orange: `r34-kit-edge.png` (R34 splitter now follows the bumper as one continuous lip instead of a pointed wedge) and the skirts sit along the sill. The Booma was re-checked the same way and its splitter and skirts still sit on the body, so the fix does not break the other car.
+
+## Booma grille and lights## Booma grille and lights (by material)
 The Cedia file has 20 materials and zero textures: chrome, grille, headlights and tail lights are all plain grey factors plus a flat pure red. Finished them by material name (`MAT_RECIPE` in index.html, keyed per model):
 - chrome trim, window surrounds and the Mitsubishi badge: real metal, roughness .16-.20, and excluded from body paint so they stay chrome when you change colour
 - headlight lenses: clear glass with a warm emissive core

@@ -1392,7 +1392,7 @@ async function loadModel(entry){
             pa.setXYZ(i, cur.x, cur.y, cur.z); moved++;
           }
           pa.needsUpdate = true; o.geometry.computeVertexNormals();
-          if(window.__KITRELAX) relaxed += relaxBorder(o, Number(window.__KITRELAX)||3);
+          if(window.__KITRELAX !== 0) relaxed += relaxBorder(o, Number(window.__KITRELAX)||3);
         });
         if(window.__KITDBG) console.log('conform', kind, 'moved', moved, 'missed', missed, 'borderVertices', relaxed);
       };
@@ -1494,7 +1494,10 @@ async function loadModel(entry){
           d[1] = (cb.mn[1] + (key === 'skirts' ? 0.32 : 0.15)*sH) - wb.mn[1];
           // back from the car's frame into the root's local space
           holder.position.set(d[0]*fr.ca - d[2]*fr.sa + (off2[0]||0), d[1] + (off2[1]||0), d[0]*fr.sa + d[2]*fr.ca + (off2[2]||0));
-          parts.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
+          /* the holder just moved: its own matrixWorld is stale until it is recomputed, and the
+             conform raycast works in world space, so update from the holder down or every ray
+             starts from where the part used to be and misses the car entirely */
+          holder.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
           if(window.__KITDBG) console.log('kit place', key, 'lenIdx', lenIdx, 'carLen', csz[lenIdx].toFixed(2), 'carWid', csz[widIdx].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
           if(!window.__KITNOCONF) conformKit(r2, key);
           applyBuild();
