@@ -414,3 +414,18 @@ Still open on this screen: about 190 px of empty space between the model rail an
 about 90 px between the car and the numbers. The next step is to raise the car in the free rect
 and put the model name and the current paint name in the top gap, so the screen reads as a
 studio plate rather than a car with two holes around it.
+
+## Phone layout: the title band fills the top, the car sits under it
+
+A car framed at 82-86% of a 390 px width is only about 80 px tall, so a portrait screen cannot
+be filled by the car alone. The band between the model rail and the car now carries a model
+plate: the model name in 19 px heavy type and, under it, the current paint and finish
+("ORIGINAL · METALLIC"), updated on every paint or finish change. The plate is part of
+`availRect`, so the car never sits under it.
+
+The car is also biased up on a phone (`-10%` of the free height instead of `+4.5%`), so it sits
+directly under the plate and the space below it is the floor.
+
+Measured on 390x844 (`/tmp/phone.py`, G30): ratio 0.826, car y 280..350, free rect 173..481,
+plate ends at 155, rail 64..118, HUD starts 481, dock 779..830. The two gaps around the car are
+now 125 px above and 131 px below, against 190 and 90 before. Screenshot `qa/phone-plate.png`.

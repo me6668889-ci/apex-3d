@@ -103,6 +103,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
 
 /* HUD */
+.plate{display:none}
 .hud{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:16;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;row-gap:6px;max-width:min(900px,calc(100vw - 24px));overflow:visible;padding-bottom:2px;transition:opacity .25s,transform .3s}
 .hud .g.dyno{order:2;flex:0 0 250px;max-width:250px;padding:6px 8px}
 .hud .g.dyno canvas{max-height:132px}
@@ -205,6 +206,12 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px}
   html[dir="rtl"] .hud{left:10px;right:10px;top:auto;bottom:74px}
   html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
+  /* The phone leaves a wide band of empty backdrop between the model rail and the car, because
+     a car framed at 82-86% of the width is only about 80 px tall on a portrait screen. That
+     band carries the model name and the current paint, so the screen reads as a studio plate. */
+  .plate{display:block;position:fixed;left:14px;right:14px;top:126px;z-index:14;pointer-events:none}
+  .plate b{display:block;font-size:19px;font-weight:800;line-height:1.14;color:var(--txt);letter-spacing:.005em}
+  .plate span{display:block;margin-top:4px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
   /* Phone: the car takes the upper middle and the numbers sit under it, so the screen is not
      half empty above the car and half empty below it. The strip that used to sit at the top
      also overflowed its four columns once the dyno graph claimed 250px. */
@@ -445,6 +452,7 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 </div>
 
 <div class="rail" id="rail"></div>
+<div class="plate" id="plate"><b id="plateName" dir="ltr"></b><span id="platePaint"></span></div>
 <div class="hud" id="hud"></div>
 <div class="dock" id="dock"></div>
 <div class="sheet" id="sheet"><button class="sx" id="sheetClose" aria-label="close">✕</button><h3 id="sheetTitle">Paint<small id="sheetSub"></small></h3><div class="opts" id="opts"></div></div>
@@ -1077,7 +1085,11 @@ async function loadModel(entry){
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
       /* a touch below the free area's centre: less dead space above the roof, and the
          room under the car stays for the dock */
-      dxp = A.cx - b.cx; dyp = (A.cy + Math.round(H*0.045)) - b.cy;
+      /* On a phone the car sits high, right under the model plate, and the space below it is
+         the floor: that reads as a studio shot instead of a car with a hole above and below.
+         On a wide screen it stays a touch below centre, clear of the dock. */
+      const biasY = innerWidth < 600 ? -Math.round(A.h*0.10) : Math.round(H*0.045);
+      dxp = A.cx - b.cx; dyp = (A.cy + biasY) - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
@@ -2201,6 +2213,16 @@ async function loadModel(entry){
 }
 
 /* ---------- apply build ---------- */
+const FINISH_NAME = {gloss:'Gloss', metallic:'Metallic', satin:'Satin', matte:'Matte', chrome:'Chrome', candy:'Candy'};
+function updatePlate(){
+  const b = document.getElementById('plateName'), sp = document.getElementById('platePaint');
+  if(!b || !sp) return;
+  const nm = (current && current.entry && current.entry.name) ? current.entry.name : '';
+  const p = PAINTS.find(x=>x.id === state.paint);
+  const txt = [p ? p.name : '', FINISH_NAME[state.finish] || ''].filter(Boolean).join('  ·  ');
+  if(b.textContent !== nm) b.textContent = nm;
+  if(sp.textContent !== txt) sp.textContent = txt;
+}
 const paintHex = () => { const p = PAINTS.find(x=>x.id===state.paint) || PAINTS[1]; return p.hex || null; };
 const finObj = () => FIN.find(f=>f.id===state.finish)||FIN[0];
 
@@ -2533,6 +2555,7 @@ function applyBuild(){
   if(!stock) current.glassMats.forEach(m=>{ m.transparent = tintA < 0.99; m.opacity = tintA; m.color = new THREE.Color(0x121a24); m.roughness = .08; m.metalness = .2; m.needsUpdate = true; });
 
   if(!stock) current.trimMats.forEach(m=>{ m.color = new THREE.Color(0x14181e); m.roughness = .78; m.metalness = .25; m.needsUpdate = true; });
+  try{ updatePlate(); }catch(e){}
 
   const ws = 1 + (state.wheelSize - 19) * 0.035;
   (current.wheelScaleMeshes || []).forEach(m=> m.scale.setScalar(ws));
@@ -2891,6 +2914,8 @@ function availRect(){
   }
   const top = document.getElementById('top') || document.querySelector('.top');
   if(top){ const r = top.getBoundingClientRect(); if(r.height > 10) y0 = Math.max(y0, r.bottom + 8); }
+  const pl = document.getElementById('plate');
+  if(pl){ const r = pl.getBoundingClientRect(); if(r.height > 10) y0 = Math.max(y0, r.bottom + 6); }
   ['hud','dock'].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
