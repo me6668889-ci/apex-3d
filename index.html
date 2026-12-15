@@ -897,6 +897,7 @@ async function loadModel(entry){
     const fs = full.getSize(new THREE.Vector3());
     let best = null, bestV = 0;
     root.traverse(o=>{ if(!o.isMesh || !o.visible) return;
+      for(let q = o; q && q !== root; q = q.parent){ if(q.visible === false) return; }
       const b = new THREE.Box3().setFromObject(o);
       if(!isFinite(b.min.x)) return;
       const s2 = b.getSize(new THREE.Vector3()), v = s2.x*s2.y*s2.z;
@@ -904,6 +905,22 @@ async function loadModel(entry){
     if(best){ const bs = best.getSize(new THREE.Vector3());
       if(Math.max(bs.x, bs.z) >= Math.max(fs.x, fs.z) * 0.6) return best; }
     return full;
+  };
+  /* A mesh counts as shown only when it and every node above it is visible. A hidden
+     spare wheel or a hidden duplicate shell still has visible=true on its own mesh, so
+     the old union lifted the whole car by the height of something nobody can see: that
+     is why cars sat above the studio floor with a shadow underneath. */
+  const shownBox = ()=>{
+    root.updateMatrixWorld(true);
+    const b = new THREE.Box3(); let any = false;
+    root.traverse(o=>{
+      if(!o.isMesh || !o.visible) return;
+      for(let q = o; q && q !== root; q = q.parent){ if(q.visible === false) return; }
+      const bb = new THREE.Box3().setFromObject(o);
+      if(!isFinite(bb.min.x)) return;
+      b.union(bb); any = true;
+    });
+    return any ? b : null;
   };
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = carBoxOf();
@@ -917,6 +934,10 @@ async function loadModel(entry){
   size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
   root.position.x -= c.x; root.position.z -= c.z; root.position.y -= box.min.y;
+  /* Then ground on the whole car as drawn: the length box is one shell, so its floor line
+     is not the car's floor line, and a hidden duplicate shell used to set it. Lowest
+     visible point (a tyre) lands exactly on y = 0. */
+  { const gb = shownBox(); if(gb && isFinite(gb.min.y)){ root.position.y -= gb.min.y; root.updateMatrixWorld(true); } }
 
   const rad = Math.max(size.x, size.y, size.z) * 0.5;
   /* The numbers strip and the dock only reach their final height after the model
@@ -932,16 +953,18 @@ async function loadModel(entry){
   // numbers strip and the dock. All four corners stay inside, as large as fits.
   const fitCarView = ()=>{
     const A = availRect(), W = innerWidth, H = innerHeight;
+    /* Ground before framing, every time: the lowest visible point of the car (a tyre)
+       must sit on the studio floor at y = 0. Doing it here as well as at load means no
+       later pass can leave the car hovering with its shadow on the ground below it. */
+    { const gb = shownBox(); if(gb && isFinite(gb.min.y) && Math.abs(gb.min.y) > 0.001){
+        root.position.y -= gb.min.y; root.updateMatrixWorld(true); } }
     /* Frame what is actually drawn, not carBoxOf's box: that one is chosen for length
        and can be far bigger than the car (the G30's is 4.94 x 4.53 m), which centred
        the envelope on empty space and pushed the roof out of shot. */
     root.updateMatrixWorld(true);
-    const vb = new THREE.Box3(); let anyVis = false;
-    root.traverse(o=>{ if(!o.isMesh || !o.visible) return;
-      const bb = new THREE.Box3().setFromObject(o);
-      if(!isFinite(bb.min.x)) return; vb.union(bb); anyVis = true; });
-    const vs = (anyVis ? vb.getSize(new THREE.Vector3()) : size.clone());
-    const vc = (anyVis ? vb.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, size.y/2, 0));
+    const vb = shownBox();
+    const vs = (vb ? vb.getSize(new THREE.Vector3()) : size.clone());
+    const vc = (vb ? vb.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, size.y/2, 0));
     const C = vc.clone();
     const dir = new THREE.Vector3(0.70, 0.26, 0.70).normalize();
     /* The turntable swings the root by +-SWING around the load pose, which widens the
@@ -977,7 +1000,7 @@ async function loadModel(entry){
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
     for(let it=0; it<10; it++){
       let b = boxPx(C, d);
-      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/(A.w*1.0), (b.mxy-b.mny)/(A.h*1.0)), 0.5, 2);
+      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/(A.w*0.88), (b.mxy-b.mny)/(A.h*0.88)), 0.5, 2);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
       dxp = A.cx - b.cx; dyp = A.cy - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
@@ -1340,10 +1363,8 @@ async function loadModel(entry){
       root.updateMatrixWorld(true);
       if(window.__BANDDBG) console.log('bake centre', cc.x.toFixed(2), cc.z.toFixed(2));
     }
-    const vb = new THREE.Box3(); let any = false;
-    root.traverse(o=>{ if(o.isMesh && o.visible){ const bb = new THREE.Box3().setFromObject(o);
-      if(isFinite(bb.min.x)){ vb.union(bb); any = true; } } });
-    if(any){ root.position.y -= vb.min.y; root.updateMatrixWorld(true); }
+    const gb = shownBox();
+    if(gb){ root.position.y -= gb.min.y; root.updateMatrixWorld(true); }
   }
   if(recipe && BAND[recipe]){
     root.traverse(o=>{

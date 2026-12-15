@@ -221,3 +221,21 @@ Root cause found by reading the GLB itself (`models_cars/bmw-5-series-f10-9eac54
 Screenshots: `qa/m5-wheels-side.png` (clean side, all four arches), `qa/m5-wheels-wide.png` (default 3/4 view).
 
 Still open on this car: a pale grey block sits inside the rear arch behind the wheel (visible in the side shot at 4x), and the tyre sidewall is thin because the model's rim face is that large. Next after that: the R34 orange bracket pixel patch, then the four new anchors, then the F10 528i sourcing.
+
+## Floor / y = 0 on the whole catalogue (main's first priority)
+
+Measured, not estimated. The lowest visible point of the car now sits exactly on the studio floor, checked on three cars of different size:
+
+| car | lowest visible point (world y) | model box after load |
+| --- | --- | --- |
+| BMW 5 Series G30 | -0.000 | 6.39 x 1.62 x 6.20 |
+| BMW E34 | 0.000 | 5.07 x 2.76 x 3.81 |
+| Nissan R34 | 0.000 | 4.91 x 1.34 x 2.90 |
+
+What was wrong: three separate box measurements ran in sequence (length/orient, centring, grounding) and the last one won. `carBoxOf()` picked the biggest-volume mesh by `o.visible`, which ignores a mesh whose parent is hidden, so a hidden duplicate shell (F10) or a hidden spare set the floor line and lifted the car. Grounding now uses `shownBox()`, an ancestor-aware union of what is actually drawn, and it runs again at the top of `fitCarView()`, which refits at 0/120/350/700/1100 ms after every load, so no later pass can leave a car hovering.
+
+Still open on the same topic:
+- The framing is still loose. The cause is measurable: the G30's visible box is 6.39 x 6.20 m for a 4.94 m sedan, and the E34's box is 2.76 m tall for a 1.4 m car, so both models contain oversized flat junk (number plates / shadow slabs) that inflates the box the camera fits to. Next step is to drop slabs and off-car meshes from the fit box, not to push the camera closer.
+- Shadow direction/softness not yet re-checked by eye after the grounding fix.
+
+Screenshots: qa/ground-g30.png, qa/ground-e34.png, qa/ground-r34.png.
