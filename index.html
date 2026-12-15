@@ -1209,12 +1209,34 @@ async function loadModel(entry){
             src.push(new THREE.Vector3(cx, cy, cz));
         }
       });
+      /* Drop the strays. These files carry planes, shadow catchers and duplicate nodes far
+         outside the body, and one of them in the sample is enough to make the fit shrink the
+         car to a quarter of the frame: the fit then reports a box four times the car and every
+         number looks right while the picture shows a small car. Anything further from the
+         centre than 1.5x the MEDIAN distance is not the car. The names are kept so the next
+         person can see which node it was. */
+      const c0 = new THREE.Vector3();
+      src.forEach(p=>c0.add(p)); if(src.length) c0.multiplyScalar(1/src.length);
+      const d0 = src.map(p=>p.distanceTo(c0));
+      const med = d0.slice().sort((a,b)=>a-b)[Math.floor(d0.length/2)] || 1;
+      const kept = [];
+      const droppedBy = {};
+      src.forEach((p,i)=>{ if(d0[i] <= med*1.5) kept.push(p); });
+      meshes.forEach(({o,pa})=>{
+        const step = Math.max(1, Math.floor(pa.count / per));
+        let bad = 0, tot = 0;
+        for(let i = 0; i < pa.count; i += step){ tmpP.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+          tot++; if(tmpP.distanceTo(c0) > med*1.5) bad++; }
+        if(bad) droppedBy[(o.name||'?').slice(0,26)] = bad + '/' + tot;
+      });
+      window.__SILDBG = { sampled: src.length, kept: kept.length, median:+med.toFixed(2),
+        droppedBy, ratio: +(kept.length/Math.max(1,src.length)).toFixed(3) };
       const out = [];
       /* On a phone the swing is small, so framing only the pose the car is actually in keeps
          the fit honest: framing the whole envelope reported a box 60 px away from the car. */
       (narrow ? [0] : [0, -SWING, SWING]).forEach(a=>{
         const ca = Math.cos(a), sa = Math.sin(a);
-        src.forEach(q=>{ const x = q.x - vc.x, z = q.z - vc.z;
+        kept.forEach(q=>{ const x = q.x - vc.x, z = q.z - vc.z;
           out.push(new THREE.Vector3(vc.x + x*ca + z*sa, q.y, vc.z - x*sa + z*ca)); });
       });
       return out;
@@ -1301,17 +1323,23 @@ async function loadModel(entry){
        round in circles. Measure the car through the FINAL camera instead, and slide the rig
        until that measured box sits in the middle of the free area. */
     const measureNow = ()=>{
-      let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+      /* Project the car's own (stray-filtered) silhouette points, not root's union box. The
+         union box on this file is 5.5 x 5.2 for a 4.94 m sedan, so fitting it drew the car at
+         29% of the frame while the fit reported 68% - a 2.4x lie that survived several rounds
+         of "fixing" the camera. Percentiles 0.5-99.5 on the projected x and y keep a single
+         odd point from setting the box. */
       const q = new THREE.Vector3();
-      /* the root's own box, projected through the camera that will actually draw the frame:
-         checked against the screenshot, this box lands within 10 px of the car's pixels, while
-         the sampled silhouette points the solver uses were 70 px out */
-      const bb = new THREE.Box3().setFromObject(root);
-      for(const cx of [bb.min.x, bb.max.x]) for(const cy of [bb.min.y, bb.max.y]) for(const cz of [bb.min.z, bb.max.z]){
-        q.set(cx,cy,cz).project(camera);
-        const px = (q.x+1)/2*W, py = (1-q.y)/2*H;
-        if(px<mnx) mnx=px; if(px>mxx) mxx=px; if(py<mny) mny=py; if(py>mxy) mxy=py;
+      const xs = [], ys = [];
+      for(let i = 0; i < silPts.length; i++){
+        q.copy(silPts[i]).project(camera);
+        if(!isFinite(q.x) || !isFinite(q.y)) continue;
+        xs.push((q.x+1)/2*W); ys.push((1-q.y)/2*H);
       }
+      if(xs.length < 20){ const bb = new THREE.Box3().setFromObject(root);
+        for(const cx of [bb.min.x, bb.max.x]) for(const cy of [bb.min.y, bb.max.y]) for(const cz of [bb.min.z, bb.max.z]){
+          q.set(cx,cy,cz).project(camera); xs.push((q.x+1)/2*W); ys.push((1-q.y)/2*H); } }
+      const pc = (a,p)=>{ const b = a.slice().sort((m,n)=>m-n); return b[Math.min(b.length-1, Math.max(0, Math.floor(b.length*p)))]; };
+      const mnx = pc(xs,0.005), mxx = pc(xs,0.995), mny = pc(ys,0.005), mxy = pc(ys,0.995);
       return {mnx,mxx,mny,mxy,cx:(mnx+mxx)/2,cy:(mny+mxy)/2};
     };
     /* One exact correction, measured through the camera that will draw the frame. The solver
