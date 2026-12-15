@@ -3671,19 +3671,19 @@ function maxBuildState(){
   return s;
 }
 const MISSION_KINDS = [
-  {id:'power', up:true, step:m=>m.kind==='moto'?5:25, share:.45, rw:1.0, minGain:(a,b)=>b-a >= Math.max(12, a*0.10),
+  {id:'power', up:true, step:m=>m.kind==='moto'?5:25, share:.45, rw:1.0, u:['hp','حصان'], minGain:(a,b)=>b-a >= Math.max(12, a*0.10),
    from:(s)=>s.HP, to:(x)=>x.HP, now:(n)=>n.HP, dec:0,
    goal:(t,A)=>A?`وصّل القدرة لـ ${t} حصان`:`Reach ${t} hp`},
-  {id:'accel', up:false, step:()=>0.1, share:.5, rw:0.8, minGain:(a,b)=>a-b >= 0.4,
+  {id:'accel', up:false, step:()=>0.1, share:.5, rw:0.8, u:['s','ث'], minGain:(a,b)=>a-b >= 0.4,
    from:(s)=>s.accel, to:(x)=>x.accel, now:(n)=>n.accel, dec:1,
    goal:(t,A)=>A?`عدّي ٠-١٠٠ في ${t} ث`:`0-100 in ${t} s`},
-  {id:'quarter', up:false, step:()=>0.1, share:.5, rw:0.9, minGain:(a,b)=>a-b >= 0.35,
+  {id:'quarter', up:false, step:()=>0.1, share:.5, rw:0.9, u:['s','ث'], minGain:(a,b)=>a-b >= 0.35,
    from:(s)=>s.q, to:(x)=>x.q, now:(n)=>n.q, dec:1,
    goal:(t,A)=>A?`الربع ميل تحت ${t} ث`:`Quarter mile under ${t} s`},
-  {id:'weight', up:false, step:()=>25, share:.5, rw:0.6, minGain:(a,b)=>a-b >= 30,
+  {id:'weight', up:false, step:()=>25, share:.5, rw:0.6, u:['kg','كجم'], minGain:(a,b)=>a-b >= 30,
    from:(s)=>s.wt, to:(x)=>x.wt, now:(n)=>n.wt, dec:0,
    goal:(t,A)=>A?`نزّل الوزن تحت ${t} كجم`:`Weight under ${t} kg`},
-  {id:'top', up:true, step:()=>5, share:.5, rw:0.7, minGain:(a,b)=>b-a >= 8,
+  {id:'top', up:true, step:()=>5, share:.5, rw:0.7, u:['km/h','كم/س'], minGain:(a,b)=>b-a >= 8,
    from:(s)=>s.top, to:(x)=>x.top, now:(n)=>n.top, dec:0,
    goal:(t,A)=>A?`اكسر ${t} كم/س`:`Top ${t} km/h`}
 ];
@@ -3707,7 +3707,7 @@ function missionsFor(){
     else    { if(t >= a) t = a - st; if(t < b) t = b; }
     t = Number(t.toFixed(k.dec));
     if(!(k.up ? t > a : t < a)) return;
-    out.push({id:m.id+':'+k.id, kind:k.id, from:a, target:t, dec:k.dec, up:k.up,
+    out.push({id:m.id+':'+k.id, kind:k.id, from:a, target:t, dec:k.dec, up:k.up, unit:A?k.u[1]:k.u[0],
       goal:k.goal(t,A), now:k.now,
       reward: Math.max(500, Math.round(m.price*0.06*(k.rw||1)/250)*250),
       met:(n)=> k.up ? k.now(n) >= t - 1e-9 : k.now(n) <= t + 1e-9 });
@@ -3748,7 +3748,7 @@ function missionsPanel(){
     const back = ms.up ? (cur < ms.from - 1e-9) : (cur > ms.from + 1e-9);
     return `<div class="msrow ${done?'done':''}">
       <span class="msg">${done?'✓ ':''}${ms.goal}</span>
-      <span class="msv"><bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> <bdi dir="ltr">${A?'←':'→'} ${fmt(ms.target)}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
+      <span class="msv"><bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> ${A?'من':'of'} <bdi dir="ltr">${fmt(ms.target)} ${ms.unit}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
       <span class="msb"><i style="width:${pct}%"></i></span>
     </div>`;
   }).join('');
