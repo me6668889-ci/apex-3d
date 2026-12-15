@@ -272,3 +272,16 @@ Measured, BMW 5 Series G30 at 390 x 844:
 The car is centred vertically in the free area: its centre is y 447, the free area's centre is 447.
 
 Still to measure: 768 and 1440. Screenshot: qa/fit-mobile-fixed.png.
+
+## Camera and fit to main's benchmark numbers
+
+- Camera: three-quarter FRONT (the old rig looked at the rear from a raised angle, which flattened the car into a 2.6:1 strip). Eye about 1.5 m off the floor (`dir` y = 0.085), lens 30 degrees instead of 34. Verified by eye: the grille and headlights face the camera on the G30 (`qa/fit-front34-390.png`).
+- Fit: width cap 75% of the canvas, height cap 60% (main's measured 3dtuning numbers: 74.8% and 59.8%, which is 44.7% as a bounding box), car dropped 4.5% of the viewport height so there is less dead space above the roof. The area term was removed: on a portrait phone the car's box is about 2.2:1, so the width cap always binds and an area target would only make the car smaller than the width cap allows.
+
+Measured, G30:
+
+| viewport | car width / canvas | car rect | free area | UI overlap |
+| --- | --- | --- | --- | --- |
+| 390 x 844 | 0.75 (at the cap) | x 49-341, y 415-556 | x 14-376, y 126-769 | none |
+
+On a 390 px portrait screen 75% of the width is only ~22% of the height, because a car box is 2.2:1; the 60% height cap can only bind on a landscape screen. 768 and 1440 still to be measured.

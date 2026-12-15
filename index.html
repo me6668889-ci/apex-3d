@@ -551,7 +551,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x05070a);
 scene.fog = new THREE.Fog(0x05070a, 18, 42);
 
-const camera = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 200);
 camera.position.set(5.0, 1.9, 5.6);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -988,7 +988,9 @@ async function loadModel(entry){
     const vs = (vb ? vb.getSize(new THREE.Vector3()) : size.clone());
     const vc = (vb ? vb.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, size.y/2, 0));
     const C = vc.clone();
-    const dir = new THREE.Vector3(0.70, 0.26, 0.70).normalize();
+    /* Three-quarter front, eye about 1.5 m off the floor, long lens. The old rig looked
+       from the rear at a raised angle, which flattened the car into a 2.6:1 strip. */
+    const dir = new THREE.Vector3(0.72, 0.085, -0.69).normalize();
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
@@ -1043,12 +1045,21 @@ async function loadModel(entry){
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
     for(let it=0; it<10; it++){
       let b = boxPx(C, d);
-      /* main's rule: the car is 65-75% of the canvas width, and its top stays under the
-         top bar while its lowest point stays above the dock. */
-      const tgtW = Math.min(W * 0.72, A.w);
-      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/tgtW, (b.mxy-b.mny)/A.h), 0.4, 2.5);
+      /* Fit on AREA, not width: the benchmark's car covers ~44% of the free area, and
+         never more than 75% of the width or the height. A width-only target left a wide,
+         thin strip of car in a tall empty frame. */
+      const pw = b.mxx-b.mnx, ph = b.mxy-b.mny;
+      /* main's benchmark numbers: the car is 75% of the canvas width and ~60% of its
+         height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
+         is as big as the tighter one allows (on a portrait phone the width always wins,
+         because a car's box is about 2.2:1). */
+      const kW = pw / Math.min(W * 0.75, A.w);
+      const kH = ph / Math.min(H * 0.60, A.h);
+      const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
-      dxp = A.cx - b.cx; dyp = A.cy - b.cy;
+      /* a touch below the free area's centre: less dead space above the roof, and the
+         room under the car stays for the dock */
+      dxp = A.cx - b.cx; dyp = (A.cy + Math.round(H*0.045)) - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
