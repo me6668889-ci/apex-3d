@@ -102,3 +102,8 @@ Rule I am keeping to: a car that looks wrong stays out until it looks right.
 2. G30: footprint inside the file is 4.94 x 4.54 m, square, and no yaw tightens it; the turntable swing (+-0.5 rad) grows the box to 6.34 x 6.14, and the camera fit is computed once at load, so it goes stale and crops. Next: fit the car's real extent and include the swing.
 3. The no-paint filter touches every car, so the Shark and the Booma were re-checked by eye afterwards: no regression.
 Wake set for 04:40 to continue.
+
+## G30, what the next attempt should know
+- Measuring the file with precise vertex boxes instead of the transformed local boxes changes nothing (4.94 x 4.54 before, 5.00 x 4.44 after), so the file really does spread about 4.4 m deep. Only one car is visible, so part of that spread is invisible geometry.
+- Framing the whole turntable swing (+-0.5 rad) in the fit did not stop the crop either: the measured box projected to [374..871] x [31..281], comfortably inside a 950 x 560 frame, and the car was still cut off at the right edge in the same run. So the fit and the render disagree, and the fit is the thing to look at next, not the model: log the camera distance and the projected box of the visible opaque meshes at the moment of the screenshot, and check whether something re-fits or re-scales the root after `applyBuild` (stance, wheel scale) has run.
+- Both experiments were reverted; the tree is back to e94d7bb.
