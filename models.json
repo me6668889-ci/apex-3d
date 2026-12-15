@@ -143,7 +143,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour"
  },
  {
   "id": "2b509d1bce104224b147c81757f6f43a",
@@ -429,7 +431,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour"
  },
  {
   "id": "2c80c667232544649328cf3589921bcd",
@@ -712,7 +716,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour; pop-up lamps render as floating separate pieces"
  },
  {
   "id": "b9604dd71c6546ec842702682019492a",
@@ -740,7 +746,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour, and the body is deformed: front wing cut, wheel outside the car"
  },
  {
   "id": "4af2b6840b8045a5af5e8df8a85f04fa",
@@ -852,7 +860,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)"
  },
  {
   "id": "938d3e3642cf4ea895c62c2a4bf6fc08",
@@ -880,7 +890,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)"
  },
  {
   "id": "e820cf40821940bcafebf24bec693d16",
@@ -993,7 +1005,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rims take the paint colour (red rim in the zoom)"
  },
  {
   "id": "e5e2a1d2238048a1a494b3df983c16bb",
@@ -1049,7 +1063,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "front half of the body stays gold under any paint (large panel outside the paint set)"
  },
  {
   "id": "15e5576f4b724f2db357165caed3492b",
@@ -1077,7 +1093,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "body stays dark in both colours, the paint never reaches it (not in the paint set)"
  },
  {
   "id": "39e77243109f4e5cb7134b6f31c8f619",
@@ -1133,7 +1151,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "the bonnet stays yellow under both colours, a large panel outside the paint set"
  },
  {
   "id": "1a950b81ee274a0eb8014bd84ba047f5",
@@ -1161,7 +1181,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "rear half of the body stays teal under any paint (large panel outside the paint set)"
  },
  {
   "id": "8568d9d14a994b9cae59499f0dbed21e",
@@ -1189,7 +1211,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "texture noise: red/blue speckle across the body, a material defect not a colour"
  },
  {
   "id": "d01b254483794de3819786d93e0e1ebf",
@@ -1274,7 +1298,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "the rims take the paint colour (red in red, dark blue in blue)"
  },
  {
   "id": "5af35a4772f240039a6e58c58998555b",
@@ -1331,7 +1357,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "body stays dark in both colours, the paint never reaches it"
  },
  {
   "id": "80854ba302034431b517f523db328129",
@@ -1359,7 +1387,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "body stays dark, the paint only reaches small parts"
  },
  {
   "id": "b7616ec43ecf4ffd8ed810d94f15eea6",
@@ -1528,7 +1558,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true,
+  "quarantineReason": "the entry never renders: loadModel throws TypeError (reading glassMats of null) and a model resource returns 404; reproduced twice, second time with a 95 s wait"
  },
  {
   "id": "bmw-5-series-sedan-g30-lci-c2910a",
