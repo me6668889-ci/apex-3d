@@ -578,7 +578,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "Two overlapping copies: the body and its wheels sit high while a second set of wheels and a loose black box float below the floor"
  },
  {
   "id": "91a5454aaf02492a9c7e959b8eb6db9f",
