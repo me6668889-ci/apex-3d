@@ -489,3 +489,28 @@ R34's box matches its pixels exactly. Measuring the bodywork and the wheels inst
 made the G30 worse (it dropped the width ratio to 0.79 and pushed the car over the plate), so
 that is not the fix either. Next: measure the box from the meshes that survive the silhouette
 pass per model, and check the result against the pixels on both cars before touching the layout.
+
+## Loading: the splash waits for the car, and the car's bytes start earlier
+
+The splash sat on a fixed 2000 ms timer, so the first car stayed behind a clock even when it was
+already on screen. It now leaves when the first car is fitted (`window.__apexSplash`, called from
+`fitCarView`), with a 400 ms floor so the brand does not flash and an 1800 ms ceiling in case the
+model fails.
+
+`boot()` also starts the first car's bytes with a `fetch` the moment the manifest is parsed, and
+defers the rail, dock and sheet builds (56 cards with thumbnails) until the car is on screen.
+The weld map in the paint classifier uses numeric keys instead of comma-joined strings.
+
+Instrumented breakdown of the first load (`/tmp/marks.py`, desktop viewport, local server):
+
+| phase | ms from loadModel start |
+| --- | --- |
+| GLB fetch + parse | 445 |
+| paint classification | 612 |
+| island split | 73 |
+| first render frame (SwiftShader) | 3859 |
+| fit | 26 |
+
+The 3.8 s is shader compilation and the first frame on the software renderer this sandbox has
+(no GPU), not application code. The real payload before the car is three Plex TTFs (about 720 KB)
+plus three.js core (1.37 MB) and the module graph.

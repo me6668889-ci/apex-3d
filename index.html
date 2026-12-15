@@ -425,8 +425,21 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 (function(){
   var el=document.getElementById('splash'); if(!el) return;
   try{ if(sessionStorage.getItem('apex.splash')==='1'){ el.remove(); return; } sessionStorage.setItem('apex.splash','1'); }catch(e){}
-  function done(){ el.classList.add('out'); setTimeout(function(){ el.remove(); }, 750); }
-  setTimeout(done, 2000);
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var done = false;
+  function finish(){
+    if(done) return; done = true;
+    el.classList.add('out'); setTimeout(function(){ el.remove(); }, 750);
+  }
+  /* The splash used to sit for a fixed 2000 ms, which put the first car behind a timer even
+     when the model was already on screen. It now leaves when the first car is ready, with a
+     400 ms floor so the brand does not flash, and a 1800 ms ceiling in case loading fails. */
+  window.__apexSplash = function(){
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    var wait = Math.max(0, 400 - (now - t0));
+    setTimeout(finish, wait);
+  };
+  setTimeout(finish, 1800);
 })();
 </script>
 <div id="app"></div>
@@ -544,7 +557,7 @@ function applyLang(){
   if(sv) sv.textContent = spin ? d.on : d.off;
   const ld = document.getElementById('load');
   if(ld) ld.textContent = d.loading + '\u2026';
-  renderRail(); renderDock(); renderSheet(); renderHud();
+  if(!window.__BOOT_FAST){ renderRail(); renderDock(); renderSheet(); renderHud(); }
   const selEntry = (typeof MODELS3D !== 'undefined' && MODELS3D.find && MODELS3D.find(m=>m.id===state.model)) || (typeof current !== 'undefined' && current && current.entry);
   if(selEntry) renderCredit(selEntry);
   hsEls.forEach((el,i)=>{ el.innerHTML = `<b>+</b><span class="lb">${d.hotspots[HS[i].cat] || HS[i].label}</span>`; });
@@ -881,10 +894,15 @@ function loadAeroPart(file){
 }
 
 async function loadModel(entry){
+  const __lt = (window.__LT = window.__LT || {});
+  __lt.begin = performance.now();
+  __lt.marks = [];
+  const mark = (n)=>{ try{ __lt.marks.push([n, Math.round(performance.now() - __lt.begin)]); }catch(e){} };
+  mark('start');
   state.model = entry.id;
   /* the rail highlight, the credit and the numbers strip must agree with the car
      being loaded, not with the one that was on screen a second ago */
-  try{ renderRail(); renderCredit(entry); renderHud(); }catch(e){}
+  try{ if(!window.__BOOT_FAST) renderRail(); renderCredit(entry); renderHud(); }catch(e){}
   const kitMats = [];          // every kit material, so the kit finish can be switched live
   let kitCarbonTex = null;
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
@@ -895,6 +913,7 @@ async function loadModel(entry){
       (ev)=>{ if(ev && ev.total) setLoadPct(Math.round(ev.loaded/ev.total*100)); }, rej));
     cache.set(entry.id, gltf);
   }
+  mark('modelFetched');
   if(current){ scene.remove(current.root); if(current.parts) scene.remove(current.parts); }
   const root = gltf.scene.clone(true);
   root.traverse(n=>{ if(n.isMesh){ n.castShadow = true; n.receiveShadow = true; if(n.material) n.material = n.material.clone(); } });
@@ -1003,6 +1022,7 @@ async function loadModel(entry){
        and can be far bigger than the car (the G30's is 4.94 x 4.53 m), which centred
        the envelope on empty space and pushed the roof out of shot. */
     root.updateMatrixWorld(true);
+    mark('fitEnter');
     const vb = shownBox();
     const vs = (vb ? vb.getSize(new THREE.Vector3()) : size.clone());
     const vc = (vb ? vb.getCenter(new THREE.Vector3()) : new THREE.Vector3(0, size.y/2, 0));
@@ -1077,6 +1097,7 @@ async function loadModel(entry){
        probe how a small world step along the camera's right/up axes moves the box
        centre on screen, and take the exact 2x2 step that puts it in the middle.
        Sign-proof, and it accounts for perspective (near corners move faster). */
+    mark('silPts');
     const boxPx = (target, dist)=>{
       camera.position.copy(target).addScaledVector(dir, dist);
       camera.lookAt(target); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
@@ -1086,6 +1107,7 @@ async function loadModel(entry){
         if(px<mnx) mnx=px; if(px>mxx) mxx=px; if(py<mny) mny=py; if(py>mxy) mxy=py; }
       return {mnx, mxx, mny, mxy, cx:(mnx+mxx)/2, cy:(mny+mxy)/2};
     };
+    mark('preSolver');
     let d = rad * 3.4, dxp = 0, dyp = 0;
     window.__FITPOSE = { C: C.clone(), d: 0 };
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
@@ -1183,6 +1205,8 @@ async function loadModel(entry){
       window.__FITRECT = { ratio:+(((b.mxx-b.mnx)/W).toFixed(3)), left:+b.mnx.toFixed(0), right:+b.mxx.toFixed(0),
         top:+b.mny.toFixed(0), bottom:+b.mxy.toFixed(0), free:{x0:+A.x0.toFixed(0),y0:+A.y0.toFixed(0),x1:+A.x1.toFixed(0),y1:+A.y1.toFixed(0)},
         vw:W, vh:H }; }
+    mark('solved');
+    try{ window.__apexSplash && window.__apexSplash(); }catch(e){}
     controls.minDistance = rad*1.2; controls.maxDistance = rad*9;
     controls.update();
     /* controls.update() can move the camera after the fit has solved it, which left the car
@@ -1199,7 +1223,8 @@ async function loadModel(entry){
   };
   // the numbers strip and the dock are laid out after the model lands, so measure
   // the free area on the next frame, not during the load
-  requestAnimationFrame(()=>{ try{ fitCarView(); }catch(e){} });
+  mark('built');
+  requestAnimationFrame(()=>{ try{ fitCarView(); mark('fitted'); }catch(e){} });
 
   // wheels + body parts
   const wheels = [], bodyParts = [];
@@ -2206,6 +2231,7 @@ async function loadModel(entry){
       n.material = glassM; n.userData.noPaint = true; });
   }
 
+  mark('classified');
   if(current && current.shadow){
     scene.remove(current.shadow);
     current.shadow.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
@@ -2223,6 +2249,7 @@ async function loadModel(entry){
     if(mats[0].transparent && mats[0].opacity < 0.95) return;
     try{ if(splitShellIslands(n, carBox, carSize)) current.splitShells.push({ n, orig: mats[0] }); }catch(e){}
   });
+  mark('splitDone');
   if(current.splitShells.length){
     current.paintMeshes = (current.paintMeshes||[]).filter(x=>!x.n.userData.paintSplit);
     current.shellMeshes = (current.shellMeshes||[]).filter(n=>!n.userData.paintSplit);
@@ -2232,6 +2259,7 @@ async function loadModel(entry){
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
+  mark('preAdd');
   scene.add(root);
   /* Elliptical contact shadow, built from the four wheel centres: a shadow map on its own
      leaves the car looking like it floats, because the map is soft and mostly hidden under
@@ -2307,9 +2335,11 @@ function splitShellIslands(mesh, carBox, carSize){
   const vid = new Int32Array(pos.count);
   const weld = new Map();
   for(let i=0;i<pos.count;i++){
+    /* numeric keys, not strings: welding 42k vertices through a Map of comma-joined strings
+       cost three seconds of the first load on its own */
     const k = uv
-      ? 'u'+Math.round(uv.getX(i)*4000)+',v'+Math.round(uv.getY(i)*4000)
-      : Math.round(pos.getX(i)*1000)+','+Math.round(pos.getY(i)*1000)+','+Math.round(pos.getZ(i)*1000);
+      ? (Math.round(uv.getX(i)*4000) + 2000) * 1e6 + (Math.round(uv.getY(i)*4000) + 2000)
+      : ((Math.round(pos.getX(i)*1000) + 1000) * 1e6 + (Math.round(pos.getY(i)*1000) + 1000)) * 1e6 + (Math.round(pos.getZ(i)*1000) + 1000);
     let w = weld.get(k); if(w === undefined){ w = weld.size; weld.set(k, w); }
     vid[i] = w;
   }
@@ -3126,13 +3156,21 @@ async function boot(){
   applyTheme();
   const res = await fetch('models.json');
   MODELS3D = await res.json();
-  state.model = (MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0]).id;
+  const first = MODELS3D.find(x=>x.id==='ff8fb2251dfa4bb9979e7022c5a6666c') || MODELS3D[0];
+  state.model = first.id;
+  /* Start the car's bytes now, in parallel with the first UI build: the rail alone builds 56
+     cards with thumbnails, and that work used to sit between the manifest and the model
+     request, which is most of the five second gap in the waterfall. */
+  try{ fetch(first.file, {cache:'force-cache'}).catch(()=>{}); }catch(e){}
+  window.__BOOT_FAST = true;
   applyLang();
-  renderRail(); renderSheet(); renderHud();
   try{
-    await loadModel(MODELS3D.find(m=>m.id===state.model));
+    await loadModel(first);
+    window.__BOOT_FAST = false;
+    renderRail(); renderDock(); renderSheet(); renderHud();
     tick();
   }catch(err){
+    window.__BOOT_FAST = false;
     console.error(err);
     document.getElementById('load').textContent = dict().failed;
   }
