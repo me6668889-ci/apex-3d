@@ -25,6 +25,13 @@ Fixed: the base map and the emissive map are stripped from the shell material on
 `shark-clean.png` is the result: white paint, dark glass, no livery, no holes, all four wheels seated.
 Left as is: the rims come red in the wheel texture. Say the word and I neutralise them to silver.
 
+## Kit finish: carbon or body colour (main's decision, built)
+The Aero sheet now has a "Kit finish / خامة الكيت" group with two choices on the same parts:
+- Dark carbon: the carbon weave, the race look.
+- Body colour: the same splitter, skirts and diffuser painted with the car, and they follow every paint change because they read the current paint hex at build time.
+
+`kit-finish-carbon.png` and `kit-finish-body.png` are the same R34 in the same place, first on carbon, then repainted Rosso with the kit going red with it. Labels are in both languages (`KIT_FINISH` in data.js, Arabic in i18n.js) and the click handler is the same one every other option uses.
+
 ## R34 kit edge: the conform was never running, now it does
 Main saw the splitter's outer edge as jagged. Turning on the conform log (`__KITDBG`) showed the real fault:
 

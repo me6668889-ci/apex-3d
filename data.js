@@ -67,6 +67,11 @@ const AERO = {
   ]
 };
 
+const KIT_FINISH = [
+  { id:'carbon', name:'Dark carbon',  price:0, wt:0, desc:'Carbon weave. The race look, and it hides stone chips.' },
+  { id:'body',   name:'Body colour',  price:0, wt:0, desc:'The same kit painted with the car. Reads as factory fitted.' }
+];
+
 const STANCE = {
   ride: [
     { id:'stock', name:'Stock height', price:0,    wt:0, grip:0,  drag:0,     desc:'Factory ride height. Best for speed bumps and potholes.' },

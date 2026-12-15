@@ -461,7 +461,7 @@ let MODELS3D = [];   // loaded from models.json (manifest)
 /* ---------- state ---------- */
 const state = { model:'b53782a00cc240a191d5d7d005af1423', paint:'stock', finish:'metallic', tint:'t30', wheelSize:19, ride:'stock', camber:'zero',
   induction:'na', intake:'stock', exhaust:'stock', tune:'stock', tires:'street', weight:'stock', brakes:'stock',
-  suspension:'stock', spoiler:'none', splitter:'stock', skirts:'stock', diffuser:'stock',
+  suspension:'stock', spoiler:'none', splitter:'stock', skirts:'stock', diffuser:'stock', kitFinish:'carbon',
   headers:'stock', intercooler:'stock', cams:'stock', fuel:'pump',
   internals:'stock', nos:'none', cool:'stock', trans:'stock', body:'stock',
   elec:'stock', safety:'stock', lights:'stock', audio:'stock' };
@@ -855,6 +855,8 @@ function loadAeroPart(file){
 
 async function loadModel(entry){
   state.model = entry.id;
+  const kitMats = [];          // every kit material, so the kit finish can be switched live
+  let kitCarbonTex = null;
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
   document.getElementById('load').hidden = false;
   let gltf = cache.get(entry.id);
@@ -1311,7 +1313,8 @@ async function loadModel(entry){
         const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(9,9); return t; })();
       const kitMat = ()=>{ if(window.__KITMAT) return new THREE.MeshStandardMaterial({color:0xff6a00,roughness:.5,metalness:.05,side:THREE.DoubleSide});
         const m=new THREE.MeshStandardMaterial({map:ctex,color:0x2b3138,roughness:.44,metalness:.38,side:THREE.DoubleSide});
-        m.vertexColors=false; return m; };
+        m.vertexColors=false; kitMats.push(m); return m; };
+      kitCarbonTex = ctex;
       /* The cuts were taken off the donor's own body, so on any other car their outer
          edge stands proud of the surface. Walk only the outer band of vertices and drop
          each one onto the host body with a raycast (outside-in, first hit), feathered so
@@ -1604,7 +1607,7 @@ async function loadModel(entry){
       n.material = glassM; n.userData.noPaint = true; });
   }
 
-  current = { rearSign, fitCarView, root, baseY: root.rotation.y, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { rearSign, fitCarView, root, baseY: root.rotation.y, kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });
@@ -1744,6 +1747,17 @@ function applyBuild(){
     const want = new Set(kitMoto ? [] : ['splitter-'+state.splitter, 'skirts-'+state.skirts, 'diffuser-'+state.diffuser]);
     current.kit.visible = !kitMoto;
     current.kit.traverse(o=>{ const v = o.userData.kitVariant; if(v) o.visible = want.has(v); });
+    /* same parts, two finishes: dark carbon weave, or painted with the car */
+    if(current.kitMats && current.kitMats.length){
+      const pm = (current.paintMats||[])[0];
+      let bodyHex = (pm && pm.color) ? pm.color.getHex() : 0xffffff;
+      try{ const ph = paintHex(); if(ph){ bodyHex = parseInt(String(ph).replace('#',''), 16); } }catch(e){}
+      const body = state.kitFinish === 'body';
+      current.kitMats.forEach(m=>{ if(!m) return;
+        if(body){ m.map = null; m.color.setHex(bodyHex); m.roughness = .26; m.metalness = .55; }
+        else { m.map = current.kitCarbonTex || null; m.color.setHex(0x2b3138); m.roughness = .44; m.metalness = .38; }
+        m.needsUpdate = true; });
+    }
   }
   if(current.tips){
     current.tips.visible = state.exhaust !== 'stock';
@@ -2012,6 +2026,7 @@ const CATS = [
      + grp(['Front splitter','السبليتر']) + AERO.splitter.map(o=>optx(o,'splitter','#252a32','AERO.splitter')).join('')
      + grp(['Side skirts','الجناب']) + AERO.skirts.map(o=>optx(o,'skirts','#252a32','AERO.skirts')).join('')
      + grp(['Diffuser','الدفيوزر']) + AERO.diffuser.map(o=>optx(o,'diffuser','#252a32','AERO.diffuser')).join('')
+     + grp(['Kit finish','خامة الكيت']) + KIT_FINISH.map(o=>optx(o,'kitFinish','#1a1f26','KIT_FINISH')).join('')
      + grp(MECH.body.title) + MECH.body.opts.map(o=>optx(o,'body','#20242a')).join('')}
 ];
 function mixHex(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A.map((v,i)=>v+(B[i]-v)*t)); }
