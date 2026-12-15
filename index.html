@@ -75,6 +75,8 @@ html[dir="rtl"] .opt .nm,html[dir="rtl"] .opt .ds{unicode-bidi:plaintext;text-al
 html[dir="rtl"] .sheet h3,html[dir="rtl"] .sheet h3 small{text-align:right}
 html[dir="rtl"] .hud .g,html[dir="rtl"] .credit{text-align:right}
 html[dir="rtl"] .hud .g .v{direction:ltr;unicode-bidi:isolate;text-align:right}
+/* the top-speed tile's qualifier: small, quiet, never mistaken for part of the number */
+.g .v .tmark{font-style:normal;font-size:8px;font-weight:600;letter-spacing:.02em;color:var(--dim);margin-inline-start:4px;vertical-align:middle;opacity:.9}
 html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 
 /* part dock */
@@ -224,8 +226,12 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .brandrow{color:#cdd6e2!important;display:none}
   .mcard{overflow:hidden;max-width:calc(100vw - 44px)}
   .mcard{flex:0 0 auto}
-  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
-  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px}
+  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh;transform:translateY(calc(100% + 90px))}
+  /* the base rule centres the sheet with left:50% and a -50% translate; here it is pinned with
+     left/right, so that translate has to go or the sheet lands half a width off the screen */
+  .sheet.on{transform:none}
+  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;transform:translateY(calc(100% + 90px))}
+  html[dir="rtl"] .sheet.on{transform:none}
   html[dir="rtl"] .hud{left:10px;right:10px;top:auto;bottom:74px}
   html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
   /* The phone leaves a wide band of empty backdrop between the model rail and the car, because
@@ -259,6 +265,15 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 }
 @media (max-width:560px){
   .brand{display:none}
+  /* Eight tabs on a 390 px screen: one scrolling row hid half of them behind an edge with no
+     sign there was more. Two rows of four put every tab under the thumb at once, and the
+     labels stay readable without shrinking to an unreadable size. */
+  .dock{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;overflow:visible;white-space:normal}
+  .dock button{white-space:nowrap;padding:8px 2px;font-size:10.5px;letter-spacing:.01em;text-align:center}
+  /* The numbers block reserved 45% of the screen, which left a dead band between the car and
+     the Current build card. Less reserved height means the car is framed larger in the room
+     that is actually left. */
+  .hud{min-height:39vh}
   /* The turntable button stays on the phone: stopping the turn is a control Mohammed asked
      for by name. It keeps only its On/Off value so it fits the bar. */
   #spinBtn{display:inline-flex!important}
@@ -450,6 +465,24 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   .credit{display:block;max-width:calc(100vw - 28px);font-size:9px;inset-inline-start:14px}
   html[dir="rtl"] .credit{left:auto;right:14px}
 }
+/* compare view: two builds side by side */
+#cmp .gbox{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px}
+#cmp .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#cmp .gh b{font-size:15px}
+#cmp .gh button{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+#cmp .gnow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+#cmp .gnow>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+#cmp .gnow small{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+#cmp .glist{max-height:52vh;overflow:auto}
+
+#cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+#cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
+#cmp .ctab th,#cmp .ctab td{padding:7px 6px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
+#cmp .ctab th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#cmp .ctab td:nth-child(2),#cmp .ctab td:nth-child(3),#cmp .ctab td:nth-child(4){text-align:center}
+#cmp select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font:inherit}
+#cmp .gfoot{font-size:10.5px;color:var(--muted);padding:8px 14px 12px}
+#garage .gcmp{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -1319,7 +1352,7 @@ async function loadModel(entry){
          height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
          is as big as the tighter one allows (on a portrait phone the width always wins,
          because a car's box is about 2.2:1). */
-      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.92 : 0.75), A.w);
+      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.98 : 0.75), A.w);
       const kH = ph / Math.min(H * 0.60, A.h);
       const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
@@ -1396,7 +1429,11 @@ async function loadModel(entry){
       const wpp = (2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*dist)/H;
       const rgt = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
       const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-      const biasY = innerWidth < 600 ? 3 : Math.round(H*0.045);
+      /* A phone leaves a band of empty studio under the car before the Current build card.
+         The car is already as wide as the screen allows, so the only way to close that band
+         is to aim lower: the free space above the roof is under the model rail and reads as
+         air, while the space below reads as a gap. */
+      const biasY = Math.round(H*0.045);
       /* Where the car has to land. On a desktop the measured spec is the middle of the
          CANVAS, not the middle of the free area: centring on the free area (which starts to
          the right of the model rail) left the car 155 px right and 149 px above centre.
@@ -3235,7 +3272,67 @@ function applyBuild(){
 }
 
 /* ---------- sim (reuses data.js + mech.js catalog) ---------- */
-const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
+/* Frontal area per body shape. Every shape the manifest actually uses is listed: a missing
+   key fell back to a saloon's 2.05 m2, which gave a 210 hp motorcycle a 181 km/h top speed
+   and an SUV a supercar's drag. */
+const AREA = {coupe:1.9, sedan:2.05, saloon:2.05, hatch:1.95, sports:1.95, muscle:2.1,
+              super:1.85, suv:2.6, truck:3.2, bike:0.6, moto:0.6};
+/* Quarter mile from the same numbers the dyno and the strip already use: no figure is
+   written here, the run is integrated from power, weight, grip and the car's own drag.
+   Nothing known means nothing claimed: a car without weight or power returns NaN and the
+   tile shows a dash instead of a made-up time. */
+function quarterMile(n, m){
+  const hp = n && n.HP, wt = n && n.wt, t100 = n && n.accel;
+  if(!(hp > 0) || !(wt > 0) || !isFinite(hp) || !isFinite(wt)) return {time: NaN, trap: NaN};
+  /* A drag run is the torque curve through a gearbox, not one flat horsepower number. The
+     curve is the one the dyno already draws, the redline is the model's own, and the gears
+     are spaced to reach the car's top speed. That is why an old peaky engine is slow here
+     and a modern turbo is not, without any per-car correction factor. */
+  const DE = 0.75;                            // driveline loss, crank to the road
+  const redline = Math.max(3000, Number((m && m.eng && m.eng.redline) || 7000));
+  const idle = 900;
+  const vmax = Math.max(30, Number(n.top) || 220) / 3.6;
+  const GEARS = 5, SPACING = 1.3;
+  const vg = [];
+  for(let g = 1; g <= GEARS; g++) vg.push(vmax * Math.pow(g / GEARS, SPACING));
+  const curveShape = t=>{
+    t = Math.max(0, Math.min(1, t));
+    return Math.pow(Math.sin(Math.PI * 0.5 * Math.pow(t, 0.85)), 0.9);
+  };
+  const cd = Math.max(0.18, Number(m && m.cd) || 0.32);
+  const area = AREA[(m && m.shape) || 'sedan'] || 2.05;
+  const rho = 1.225, dt = 0.002;
+  const run = (mu, vStop, dStop)=>{
+    const aTrac = mu * 9.81;
+    let v = 0.5, x = 0, t = 0, g = 0;
+    while(t < 90){
+      if(vStop && v >= vStop) break;
+      if(dStop && x >= dStop) break;
+      while(g < GEARS - 1 && v > vg[g]) g++;
+      let rpm = redline * v / Math.max(1, vg[g]);
+      /* off the line the clutch slips: the engine sits above idle instead of falling with
+         the road speed, which is what a standing start actually sounds like */
+      if(g === 0 && v < vg[0] * 0.55) rpm = Math.max(rpm, 3400);
+      const P = hp * 745.7 * curveShape((rpm - idle) / Math.max(1, redline - idle)) * DE;
+      const Fd = 0.5 * rho * cd * area * v * v;
+      const aPow = (P / Math.max(v, 0.5) - Fd) / wt;
+      const a = Math.max(0.35, Math.min(aTrac, aPow));
+      v += a * dt; x += v * dt; t += dt;
+    }
+    return {t, v};
+  };
+  let mu = 0.55 + Math.min(45, Math.max(0, Number(n.grip) || 0)) * 0.006;
+  if(isFinite(t100) && t100 > 0){
+    let lo = 0.15, hi = 1.80;
+    for(let i = 0; i < 22; i++){
+      const mid = (lo + hi) / 2;
+      if(run(mid, 100 / 3.6, 0).t > t100) lo = mid; else hi = mid;
+    }
+    mu = (lo + hi) / 2;
+  }
+  const q = run(mu, 0, 402.34);
+  return {time: q.t, trap: q.v * 3.6};
+}
 const MECH_TABLE = [
   ['induction', ENGINE.induction], ['intake', ENGINE.intake], ['headers', ENGINE.headers],
   ['intercooler', ENGINE.intercooler], ['cams', ENGINE.cams], ['tune', ENGINE.tune], ['fuel', ENGINE.fuel],
@@ -3248,10 +3345,12 @@ const MECH_TABLE = [
   ['ride', STANCE.ride], ['camber', STANCE.camber], ['weight', CHASSIS.weight]
 ];
 const clampN = (v,a,b)=> Math.max(a, Math.min(b, v));
-function computeNums(stockMode){
-  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0];
+function computeNums(stockMode, altState){
+  /* altState lets the compare screen score a saved build without loading it into the studio */
+  const base = altState || state;
+  const m = MODELS3D.find(x=>x.id===base.model) || MODELS3D[0];
   const pick = (arr,id)=> (arr.find(o=>String(o.id)===String(id))||arr[0]);
-  const s = stockMode ? {} : state;
+  const s = stockMode ? {} : base;
   let hpPct=0, hpFlat=0, tqPct=0, tqFlat=0, wt=m.weight, grip=0, drag=0, df=0, cost=m.price;
   let accelF=1, brakeScore=0, stabExtra=0, coolScore=0, nosHp=0, forged=false, tunePct=0, tuneTq=0;
   MECH_TABLE.forEach(([key,arr])=>{
@@ -3334,6 +3433,7 @@ function drawDyno(cur, base){
 function renderHud(){
   const n = computeNums();
   const b = computeNums(true);
+  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0] || {};
   const d = dict();
   const A = LANG.startsWith('ar');
   const dlt = (v, bv, dec, unit)=> {
@@ -3344,18 +3444,25 @@ function renderHud(){
   };
   const tiles = [
     [d.gauges.hp, Math.round(n.HP), d.units.hp, dlt(n.HP,b.HP,false)],
-    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],
-    /* A model whose maker never published a 0-100 figure shows no acceleration tile:
+    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],    /* A model whose maker never published a 0-100 figure shows no acceleration tile:
        the number here is the app's own estimate, and it must not read as catalogue data. */
     ...(APP.current && APP.current.entry && APP.current.entry.noAccel ? [] :
       [[d.gauges.accel, n.accel.toFixed(1), d.units.accel, dlt(n.accel,b.accel,true)]]),
-    [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false)],
+    (()=>{ const q = quarterMile(n, m), qb = quarterMile(b, m);
+      const val = isFinite(q.time) ? q.time.toFixed(2) : '—';
+      const unit = isFinite(q.trap) ? ('s · ' + Math.round(q.trap) + ' km/h') : 's';
+      const dl = (isFinite(q.time) && isFinite(qb.time)) ? dlt(q.time, qb.time, true, 'brake') : '';
+      return [A ? 'ربع ميل · محاكاة' : '¼ mile · sim', val, unit, dl]; })(),
+    /* A top speed is only catalogue data when the maker published one. The tile says so:
+       "limited" for an electronically capped car, "est." when the number is the app's own. */
+    [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false),
+      m.topLimited ? (A?'محدودة':'limited') : (m.topEstimated ? (A?'تقديري':'est.') : '')],
     [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w, dlt(n.p2w,b.p2w,false)],
     [A?'الثبات':'Stability', Math.round(n.stab), '/100', dlt(n.stab,b.stab,false)],
     [A?'فرملة ١٠٠-٠':'100-0', n.brakeDist.toFixed(1), A?'م':'m', dlt(n.brakeDist,b.brakeDist,true,'brake')]
   ];
-  const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`;
+  const tile = ([k,v,u,dl,note])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small><bdi dir="ltr">${u}</bdi></small>${note?`<i class="tmark">${note}</i>`:''}</div></div>`;
   const hudEl = document.getElementById('hud');
   const wasOpen = hudEl.classList.contains('open');
   const currentEntry = MODELS3D.find(x=>x.id===state.model);
@@ -3426,7 +3533,7 @@ function openGarage(){
   ov = document.createElement('div');
   ov.id='garage';
   ov.innerHTML = `<div class="gbox" dir="${A?'rtl':'ltr'}">
-    <div class="gh"><b>${A?'الجراج':'Garage'}</b><button id="gclose">×</button></div>
+    <div class="gh"><b>${A?'الجراج':'Garage'}</b><span class="gcmp"><button id="gcmpbtn">${A?'قارن':'Compare'}</button><button id="gclose">×</button></span></div>
     <div class="gnow">
       <div><small>${A?'العربية الحالية':'Current build'}</small><b>${m.name}</b></div>
       <div><small>${A?'إجمالي المصروف':'Total spent'}</small><b><bdi dir="ltr">${money(n.cost)}</bdi></b></div>
@@ -3442,6 +3549,7 @@ function openGarage(){
   document.body.appendChild(ov);
   ov.addEventListener('click', e=>{
     if(e.target===ov || e.target.id==='gclose'){ ov.remove(); return; }
+    if(e.target.id==='gcmpbtn'){ ov.remove(); openCompare(); return; }
     const doSave = e.target.id==='gdo';
     if(doSave){
       const nm = (document.getElementById('gname').value||'').trim() || m.name;
@@ -3458,6 +3566,67 @@ function openGarage(){
       const arr = garageList(); arr.splice(Number(e.target.dataset.del),1); garageWrite(arr); ov.remove(); openGarage();
     }
   });
+}
+/* ---------- compare two builds: A against B, same maths, same numbers ---------- */
+function compareSources(){
+  const A = isAr();
+  const list = [{ id:'cur', label: A ? 'العربية الحالية' : 'Current build', st: state }];
+  garageList().forEach((g, i)=> list.push({ id:'g'+i, label: g.name, st: g.state }));
+  if(list.length === 1) list.push({ id:'stock', label: A ? 'ستوك' : 'Stock', st: null });
+  return list;
+}
+function openCompare(){
+  let ov = document.getElementById('cmp');
+  if(ov){ ov.remove(); return; }
+  const A = isAr();
+  const src = compareSources();
+  const rows = (aSt, bSt)=>{
+    const ma = aSt ? (MODELS3D.find(x=>x.id===aSt.model) || MODELS3D[0]) : (MODELS3D.find(x=>x.id===state.model) || MODELS3D[0]);
+    const mb = bSt ? (MODELS3D.find(x=>x.id===bSt.model) || MODELS3D[0]) : (MODELS3D.find(x=>x.id===state.model) || MODELS3D[0]);
+    const na = aSt ? computeNums(false, aSt) : computeNums();
+    const nb = bSt ? computeNums(false, bSt) : computeNums();
+    const qa = quarterMile(na, ma), qb = quarterMile(nb, mb);
+    const fmt = v=> isFinite(v) ? v.toFixed(2) : '—';
+    const line = (label, va, vb, dec, betterLow)=>{
+      const d = (isFinite(va) && isFinite(vb)) ? (vb - va) : NaN;
+      const cls = !isFinite(d) || Math.abs(d) < (dec ? 0.05 : 0.5) ? '' : ((betterLow ? d < 0 : d > 0) ? 'up' : 'dn');
+      const txt = !isFinite(d) ? '' : (d > 0 ? '+' : '') + (dec ? d.toFixed(dec) : Math.round(d));
+      return `<tr><td>${label}</td><td dir="ltr">${isFinite(va) ? (dec ? va.toFixed(dec) : Math.round(va)) : '—'}</td>
+        <td dir="ltr">${isFinite(vb) ? (dec ? vb.toFixed(dec) : Math.round(vb)) : '—'}</td>
+        <td><i class="dlt ${cls}" dir="ltr">${txt}</i></td></tr>`;
+    };
+    return [
+      line(A ? 'القدرة (حصان)' : 'Power (hp)', na.HP, nb.HP, 0, false),
+      line(A ? 'العزم (نيوتن)' : 'Torque (Nm)', na.TQ, nb.TQ, 0, false),
+      line(A ? 'الوزن (كجم)' : 'Weight (kg)', na.wt, nb.wt, 0, true),
+      line(A ? '٠-١٠٠ (ث)' : '0-100 (s)', na.accel, nb.accel, 1, true),
+      line(A ? 'ربع ميل (ث)' : '¼ mile (s)', qa.time, qb.time, 2, true),
+      line(A ? 'سرعة القصوى' : 'Top speed (km/h)', na.top, nb.top, 0, false),
+      line(A ? 'المصروف ($)' : 'Cost ($)', na.cost, nb.cost, 0, true)
+    ].join('');
+  };
+  ov = document.createElement('div');
+  ov.id = 'cmp';
+  ov.innerHTML = `<div class="gbox" dir="${A ? 'rtl' : 'ltr'}">
+    <div class="gh"><b>${A ? 'قارن تعديلين' : 'Compare two builds'}</b><button id="cclose">×</button></div>
+    <div class="gnow" style="grid-template-columns:1fr 1fr">
+      <div><small>${A ? 'أ' : 'A'}</small><select id="cselA">${src.map((o, i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></div>
+      <div><small>${A ? 'ب' : 'B'}</small><select id="cselB">${src.map((o, i)=>`<option value="${i}" ${i === Math.min(1, src.length - 1) ? 'selected' : ''}>${o.label}</option>`).join('')}</select></div>
+    </div>
+    <div class="glist"><table class="ctab"><thead><tr><th></th><th>${A ? 'أ' : 'A'}</th><th>${A ? 'ب' : 'B'}</th><th>${A ? 'الفرق' : 'Δ'}</th></tr></thead>
+      <tbody id="cbody"></tbody></table></div>
+    <div class="gfoot">${A ? 'الفرق محسوب ب نفس محرك الأرقام اللي بيحسب الشريط والدينو.' : 'Deltas come from the same numbers engine that drives the strip and the dyno.'}</div>
+  </div>`;
+  document.body.appendChild(ov);
+  const paint = ()=>{
+    const ia = Number(document.getElementById('cselA').value), ib = Number(document.getElementById('cselB').value);
+    document.getElementById('cbody').innerHTML = rows(src[ia].st, src[ib].st);
+  };
+  ov.addEventListener('change', paint);
+  ov.addEventListener('click', e=>{
+    if(e.target === ov || e.target.id === 'cclose') ov.remove();
+  });
+  paint();
 }
 function addGarageBtn(){
   const host = document.getElementById('spinBtn')?.parentElement || document.querySelector('.topbar') || document.body;
@@ -3663,7 +3832,10 @@ function pixelFitGuard(car){
 
 function availRect(){
   const w = innerWidth, h = innerHeight;
-  let x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
+  /* A phone screen is only 390 px wide: 14 px of margin each side is 7% of the canvas spent on
+     nothing, so the car gets 8 px instead. */
+  const m = w < 600 ? 8 : 14;
+  let x0 = m, y0 = 14, x1 = w - m, y1 = h - 14;
   const rl = document.getElementById('rail');
   if(rl){
     const r = rl.getBoundingClientRect();

@@ -25,7 +25,10 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "accelK": 0.8937,
+  "accelSource": "0-100 km/h 4.9 s: Nissan factory figure (cardata.wiki R34 GT-R 2.6 TT); period tests 5.0-5.2",
+  "topEstimated": true
  },
  {
   "id": "ac3c7013434e403e8faff87948caf422",
@@ -54,6 +57,9 @@
    "body"
   ],
   "wheel": "wheel",
+  "accelK": 1.1467,
+  "accelSource": "0-100 km/h 6.8 s: auto-data.net, BMW M3 Coupe (E30) 2.3 195 hp",
+  "topEstimated": true,
   "quarantine": true,
   "quarantineReason": "Front bumper panel is outside the paint group: the right half and the piece under the grille keep the old paint colour on a white car"
  },
@@ -83,7 +89,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "ffe1a3a1bcb34e0bb80f1aa41c9edb46",
@@ -117,7 +124,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "6da5092ee455446cb050e4c6b4a3ac05",
@@ -147,7 +155,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour"
+  "quarantineReason": "rims take the paint colour",
+  "topEstimated": true
  },
  {
   "id": "2b509d1bce104224b147c81757f6f43a",
@@ -176,7 +185,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "bce35ef0c10d41fdb3f7d8c4225144d2",
@@ -205,7 +215,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "e9c677d1c6a3454ebb4746a160129386",
@@ -234,7 +245,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "2c1f18d2f0214cb7a746fc5dd2baeebe",
@@ -263,7 +275,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "54d229c2c0ff4eac8bc872f50b25e36c",
@@ -292,7 +305,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "38a1fd572beb433fa2d26d8c1070c8fa",
@@ -321,7 +335,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "ee644039cc634ae88be57e68a83c4aeb",
@@ -350,6 +365,7 @@
    "body"
   ],
   "wheel": "wheel",
+  "topEstimated": true,
   "quarantine": true,
   "quarantineReason": "Broken geometry: the body is exploded and the rear wheel renders as a separate ring off the frame"
  },
@@ -379,7 +395,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "8c0632e4c54249758114490390f0b73f",
@@ -407,7 +424,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "52a66c41cfcd4f999fb1b1c49bf24d70",
@@ -437,7 +455,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour"
+  "quarantineReason": "rims take the paint colour",
+  "topEstimated": true
  },
  {
   "id": "2c80c667232544649328cf3589921bcd",
@@ -466,7 +485,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "16c28f5b3ed24991ac3d1208f4a8bc1f",
@@ -495,7 +515,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "80b0cdeb364b4223a006f3be12f16dc4",
@@ -509,7 +530,7 @@
   "brand": "Ferrari",
   "real": true,
   "weight": 1369,
-  "cd": 0.32,
+  "cd": 0.269,
   "df": 20,
   "price": 320000,
   "shape": "super",
@@ -523,7 +544,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 321 km/h measured by Sport Auto (Sep 1988): Wikipedia, Ferrari F40"
  },
  {
   "id": "840ede58ed40499a9cf332e25129f0b2",
@@ -551,7 +573,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "91a5454aaf02492a9c7e959b8eb6db9f",
@@ -579,7 +602,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "dd6c3effdb1e43ecadace447ccbda68d",
@@ -608,7 +632,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "79dc00298bf449d7bcfdf6eb32bd15ac",
@@ -636,7 +661,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "15e67a3076494bb99ba7504c9913ceb5",
@@ -664,7 +690,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "9923aaa519334f48b8dd44fd792475ed",
@@ -692,7 +719,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "1cc15628a00a4739a6b6c01128927c8d",
@@ -722,7 +750,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour; pop-up lamps render as floating separate pieces"
+  "quarantineReason": "rims take the paint colour; pop-up lamps render as floating separate pieces",
+  "topEstimated": true
  },
  {
   "id": "b9604dd71c6546ec842702682019492a",
@@ -752,7 +781,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour, and the body is deformed: front wing cut, wheel outside the car"
+  "quarantineReason": "rims take the paint colour, and the body is deformed: front wing cut, wheel outside the car",
+  "topEstimated": true
  },
  {
   "id": "4af2b6840b8045a5af5e8df8a85f04fa",
@@ -766,7 +796,7 @@
   "brand": "Kawasaki",
   "real": true,
   "weight": 196,
-  "cd": 0.6,
+  "cd": 0.421,
   "df": 0,
   "price": 11000,
   "shape": "bike",
@@ -780,7 +810,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 257-264 km/h: Wikipedia, Kawasaki Ninja ZX-6R"
  },
  {
   "id": "f8edaf55a497426ab38a2650b51448a2",
@@ -794,7 +825,7 @@
   "brand": "Kawasaki",
   "real": true,
   "weight": 216,
-  "cd": 0.6,
+  "cd": 0.503,
   "df": 0,
   "price": 55000,
   "shape": "bike",
@@ -808,7 +839,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 330 km/h stock: Wikipedia, Kawasaki Ninja H2R"
  },
  {
   "id": "0ab38d6e39664b25bfaf9f5c3e0c767c",
@@ -822,7 +854,7 @@
   "brand": "Kawasaki",
   "real": true,
   "weight": 238,
-  "cd": 0.6,
+  "cd": 0.512,
   "df": 0,
   "price": 32000,
   "shape": "bike",
@@ -836,7 +868,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 296 km/h stock: Wikipedia, Kawasaki Ninja H2"
  },
  {
   "id": "d679af35b5694301a185c7454a700c73",
@@ -866,7 +899,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)"
+  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)",
+  "topEstimated": true
  },
  {
   "id": "938d3e3642cf4ea895c62c2a4bf6fc08",
@@ -896,7 +930,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)"
+  "quarantineReason": "rims take the paint colour (red rim in red, blue in blue)",
+  "topEstimated": true
  },
  {
   "id": "e820cf40821940bcafebf24bec693d16",
@@ -910,7 +945,7 @@
   "brand": "McLaren",
   "real": true,
   "weight": 1419,
-  "cd": 0.32,
+  "cd": 0.373,
   "df": 20,
   "price": 300000,
   "shape": "super",
@@ -924,7 +959,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 330 km/h for the Spider: Wikipedia, McLaren 720S"
  },
  {
   "id": "97ea6542578c4ae1a0045c80551bd903",
@@ -938,7 +974,7 @@
   "brand": "McLaren",
   "real": true,
   "weight": 1419,
-  "cd": 0.32,
+  "cd": 0.338,
   "df": 20,
   "price": 300000,
   "shape": "super",
@@ -952,7 +988,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 341 km/h: Wikipedia, McLaren 720S"
  },
  {
   "id": "505241c829c540a4921533000736904e",
@@ -981,7 +1018,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "979f37a878f04b2a8d888b62ea6027e9",
@@ -1011,7 +1049,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rims take the paint colour (red rim in the zoom)"
+  "quarantineReason": "rims take the paint colour (red rim in the zoom)",
+  "topEstimated": true
  },
  {
   "id": "e5e2a1d2238048a1a494b3df983c16bb",
@@ -1025,7 +1064,7 @@
   "brand": "Mercedes-AMG",
   "real": true,
   "weight": 2560,
-  "cd": 0.32,
+  "cd": 0.36,
   "df": 20,
   "price": 190000,
   "shape": "suv",
@@ -1040,6 +1079,9 @@
    "body"
   ],
   "wheel": "wheel",
+  "topSource": "top speed 220 km/h, electronically limited: mercedes-amg.com G-Class page",
+  "topLimited": true,
+  "vmax": 220,
   "quarantine": true,
   "quarantineReason": "Rims render as detached discs floating outside the tyres"
  },
@@ -1071,7 +1113,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "front half of the body stays gold under any paint (large panel outside the paint set)"
+  "quarantineReason": "front half of the body stays gold under any paint (large panel outside the paint set)",
+  "topEstimated": true
  },
  {
   "id": "15e5576f4b724f2db357165caed3492b",
@@ -1101,7 +1144,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "body stays dark in both colours, the paint never reaches it (not in the paint set)"
+  "quarantineReason": "body stays dark in both colours, the paint never reaches it (not in the paint set)",
+  "topEstimated": true
  },
  {
   "id": "39e77243109f4e5cb7134b6f31c8f619",
@@ -1129,7 +1173,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "7b142ea3376e4811a326256c59bbc7a2",
@@ -1159,7 +1204,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "the bonnet stays yellow under both colours, a large panel outside the paint set"
+  "quarantineReason": "the bonnet stays yellow under both colours, a large panel outside the paint set",
+  "topEstimated": true
  },
  {
   "id": "1a950b81ee274a0eb8014bd84ba047f5",
@@ -1189,7 +1235,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "rear half of the body stays teal under any paint (large panel outside the paint set)"
+  "quarantineReason": "rear half of the body stays teal under any paint (large panel outside the paint set)",
+  "topEstimated": true
  },
  {
   "id": "8568d9d14a994b9cae59499f0dbed21e",
@@ -1219,7 +1266,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "texture noise: red/blue speckle across the body, a material defect not a colour"
+  "quarantineReason": "texture noise: red/blue speckle across the body, a material defect not a colour",
+  "topEstimated": true
  },
  {
   "id": "d01b254483794de3819786d93e0e1ebf",
@@ -1247,7 +1295,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "5ef9b845aaf44203b6d04e2c677e444f",
@@ -1276,7 +1325,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "3a602469d7874d1397efa67182198705",
@@ -1306,7 +1356,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "the rims take the paint colour (red in red, dark blue in blue)"
+  "quarantineReason": "the rims take the paint colour (red in red, dark blue in blue)",
+  "topEstimated": true
  },
  {
   "id": "5af35a4772f240039a6e58c58998555b",
@@ -1335,7 +1386,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true
+  "quarantine": true,
+  "topEstimated": true
  },
  {
   "id": "a5737bf3cc9b4179a6e5ebe173ff70d9",
@@ -1365,7 +1417,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "body stays dark in both colours, the paint never reaches it"
+  "quarantineReason": "body stays dark in both colours, the paint never reaches it",
+  "topEstimated": true
  },
  {
   "id": "80854ba302034431b517f523db328129",
@@ -1395,7 +1448,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "body stays dark, the paint only reaches small parts"
+  "quarantineReason": "body stays dark, the paint only reaches small parts",
+  "topEstimated": true
  },
  {
   "id": "b7616ec43ecf4ffd8ed810d94f15eea6",
@@ -1423,7 +1477,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "48919202c90e4a4096714eaadf6769a3",
@@ -1451,7 +1506,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "8a020dc63e3e41139a4d5eea651bdcbc",
@@ -1465,7 +1521,7 @@
   "brand": "Yamaha",
   "real": true,
   "weight": 201,
-  "cd": 0.6,
+  "cd": 0.436,
   "df": 0,
   "price": 20000,
   "shape": "bike",
@@ -1479,7 +1535,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 299 km/h: Wikipedia, Yamaha YZF-R1"
  },
  {
   "id": "7b3343ad0c0f4cbe94238c734e1b731a",
@@ -1493,7 +1550,7 @@
   "brand": "Yamaha",
   "real": true,
   "weight": 201,
-  "cd": 0.32,
+  "cd": 0.436,
   "df": 20,
   "price": 20000,
   "shape": "bike",
@@ -1507,7 +1564,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topSource": "top speed 299 km/h: Wikipedia, Yamaha YZF-R1"
  },
  {
   "id": "5817fe245b472cc4d3a1e8ba367de86f",
@@ -1536,7 +1594,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "topEstimated": true
  },
  {
   "id": "d6671b97e8e08339bab0ad232d4233ca",
@@ -1566,7 +1625,8 @@
   ],
   "wheel": "wheel",
   "quarantine": true,
-  "quarantineReason": "the entry never renders: loadModel throws TypeError (reading glassMats of null) and a model resource returns 404; reproduced twice, second time with a 95 s wait"
+  "quarantineReason": "the entry never renders: loadModel throws TypeError (reading glassMats of null) and a model resource returns 404; reproduced twice, second time with a 95 s wait",
+  "topEstimated": true
  },
  {
   "id": "bmw-5-series-sedan-g30-lci-c2910a",
@@ -1595,7 +1655,8 @@
    "body"
   ],
   "wheel": "wheel",
-  "yaw": -0.7853981633974483
+  "yaw": -0.7853981633974483,
+  "topEstimated": true
  },
  {
   "id": "bmw-5-series-f10-9eac54",
@@ -1625,7 +1686,9 @@
   ],
   "wheel": "wheel",
   "vmax": 250,
-  "accelK": 1.132
+  "accelK": 1.132,
+  "topLimited": true,
+  "topSource": "top speed 250 km/h electronically limited (305 with M Driver's Package): automobilesreview.com 2014 30 Jahre M5"
  },
  {
   "id": "mitsubishi-lancer-ex-5219ad",
@@ -1658,6 +1721,7 @@
   "yaw": 3.141592653589793,
   "noAccel": true,
   "camPad": 1.1,
+  "topEstimated": true,
   "authorUrl": "https://sketchfab.com/iori308408",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
   "sourceTitle": "Mitsubishi Lancer Sedan 2009",
