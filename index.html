@@ -2547,6 +2547,51 @@ async function loadModel(entry){
     });
   } else renderer.toneMappingExposure=1.04;
   /* whole-car meshes: split the paint islands out so the rims, grille and lamps stay unpainted */
+  /* Wheel volumes, measured from the car itself. Donors weld the spokes into the body mesh and
+     paint them in the body-colour atlas region, so no name and no colour tells a rim from a
+     door. Geometry does: the wheels are the only unpainted parts that sit low and reach both
+     sides, so their four clusters give the boxes a spoke triangle has to fall inside. */
+  const wheelZones = [];
+  {
+    const Lc = Math.max(carSize.x, carSize.z);
+    const lowY = carBox.min.y + carSize.y*0.55;
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material || !n.geometry || !n.geometry.attributes || !n.geometry.attributes.position) return;
+      const mats = Array.isArray(n.material)? n.material : [n.material];
+      if(mats.some(m=>m && bodyMats.includes(m))) return;
+      const bb = new THREE.Box3().setFromObject(n);
+      if(!isFinite(bb.min.x) || bb.max.y > lowY) return;
+      const sz = bb.getSize(new THREE.Vector3());
+      if(Math.max(sz.x, sz.z) < Lc*0.45) return;
+      if(sz.y > carSize.y*0.6) return;
+      const q = [[],[],[],[]];
+      const pos2 = n.geometry.attributes.position, pv = new THREE.Vector3();
+      n.updateMatrixWorld(true);
+      for(let i=0;i<pos2.count;i+=Math.max(1,Math.floor(pos2.count/4000))){
+        pv.set(pos2.getX(i), pos2.getY(i), pos2.getZ(i)).applyMatrix4(n.matrixWorld);
+        const a = (carSize.x >= carSize.z)
+          ? (pv.x > (carBox.min.x+carBox.max.x)/2 ? 1 : 0)
+          : (pv.z > (carBox.min.z+carBox.max.z)/2 ? 1 : 0);
+        const b2 = (carSize.x >= carSize.z)
+          ? (pv.z > (carBox.min.z+carBox.max.z)/2 ? 1 : 0)
+          : (pv.x > (carBox.min.x+carBox.max.x)/2 ? 1 : 0);
+        q[a*2+b2].push(pv.x, pv.y, pv.z);
+      }
+      q.forEach(arr=>{
+        if(arr.length < 30) return;
+        const box = new THREE.Box3();
+        for(let i=0;i<arr.length;i+=3) box.expandByPoint(new THREE.Vector3(arr[i],arr[i+1],arr[i+2]));
+        const s2 = box.getSize(new THREE.Vector3());
+        if(Math.max(s2.x,s2.y,s2.z) > Lc*0.30) return;
+        if(Math.max(s2.x,s2.y,s2.z) < Lc*0.08) return;
+        /* no outward expansion: the arch lip sits a couple of centimetres above the tyre,
+           and a padded box eats the fender skin and leaves a black hole over the wheel */
+        box.expandByScalar(-Lc*0.004);
+        wheelZones.push(box);
+      });
+    });
+  }
+  if(window.__PAINTDBG) window.__PAINTDBG.zones = wheelZones.length;
   current.splitShells = [];
   (current.shellMeshes||[]).slice().forEach(n=>{
     const bb = new THREE.Box3().setFromObject(n);
@@ -2556,7 +2601,7 @@ async function loadModel(entry){
     if(mats.length !== 1 || !mats[0]) return;
     if(mats[0].transparent && mats[0].opacity < 0.95) return;
     if((mats[0].transmission||0) > 0.05) return;
-    try{ if(splitShellIslands(n, carBox, carSize)) current.splitShells.push({ n, orig: mats[0] }); }catch(e){}
+    try{ if(splitShellIslands(n, carBox, carSize, wheelZones)) current.splitShells.push({ n, orig: mats[0] }); }catch(e){}
   });
   mark('splitDone');
   if(current.splitShells.length){
@@ -2630,7 +2675,7 @@ const grayCache = new WeakMap();
    split the mesh into connected islands and send the paint islands to their own material slot.
    An island is bodywork if it is long (a door, a bonnet, a bumper) or reaches well up the body
    (a roof, a pillar); a rim, a grille, a lamp or a mirror is short and stays unpainted. */
-function splitShellIslands(mesh, carBox, carSize){
+function splitShellIslands(mesh, carBox, carSize, wheelZones){
   const g = mesh.geometry;
   if(!g || !g.attributes || !g.attributes.position || !g.index) return false;
   const pos = g.attributes.position, index = g.index;
@@ -2763,6 +2808,12 @@ function splitShellIslands(mesh, carBox, carSize){
           const mxT = Math.max(pxT[0],pxT[1],pxT[2]), mnT = Math.min(pxT[0],pxT[1],pxT[2]);
           if(mxT - mnT < 0.12 && p4.y < carBox.min.y + carSize.y*0.45) k = 1;
         }
+      }
+      if(k === 0 && wheelZones && wheelZones.length){
+        p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
+               (pos.getY(ia)+pos.getY(ib)+pos.getY(ic))/3,
+               (pos.getZ(ia)+pos.getZ(ib)+pos.getZ(ic))/3).applyMatrix4(m);
+        for(let wi=0; wi<wheelZones.length; wi++){ if(wheelZones[wi].containsPoint(p4)){ k = 1; break; } }
       }
       if(k === 1){
         p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
