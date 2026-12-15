@@ -2626,7 +2626,9 @@ async function loadModel(entry){
       });
     });
   }
-  if(window.__PAINTDBG) window.__PAINTDBG.zones = wheelZones.length;
+  /* QA: the wheel discs, in world space, so a pixel check can look at the rims instead of a
+     person guessing where they are in the shot. */
+  window.__WHEELZONES = wheelZones.map(z=>({ axle:z.axle, ca:z.ca, cl:z.cl, cy:z.cy, R:z.R, hw:z.hw }));
   current.splitShells = [];
   (current.shellMeshes||[]).slice().forEach(n=>{
     const bb = new THREE.Box3().setFromObject(n);
