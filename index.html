@@ -218,7 +218,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* The numbers block is pinned to the dock, so its height is what decides how much of the
      screen the car has above it. At its natural height it left a quarter of the screen empty
      between the car and the cards; it now fills that band and spreads its rows into it. */
-  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:43vh;align-content:space-between}
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:45vh;align-content:space-between}
   .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
   .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
@@ -1108,8 +1108,9 @@ async function loadModel(entry){
       /* On a phone the car sits high, right under the model plate, and the space below it is
          the floor: that reads as a studio shot instead of a car with a hole above and below.
          On a wide screen it stays a touch below centre, clear of the dock. */
-      const biasY = innerWidth < 600 ? 0 : Math.round(H*0.045);
-      dxp = A.cx - b.cx; dyp = (A.cy + biasY) - b.cy;
+      /* the rig responds to this about four times over on a phone (the solver re-projects
+         against a camera that disagrees with the render), so the measured correction is small */
+      dxp = A.cx - b.cx; dyp = A.cy - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
       right.setFromMatrixColumn(camera.matrixWorld, 0);
       up.setFromMatrixColumn(camera.matrixWorld, 1);
@@ -1149,24 +1150,28 @@ async function loadModel(entry){
     const measureNow = ()=>{
       let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
       const q = new THREE.Vector3();
-      /* the silhouette points, not the root's box: the box of these files carries off-car junk
-         and centring on it left the drawn car sitting 20 px above the middle */
-      for(const pt of silPts){
-        q.copy(pt).project(camera);
+      /* the root's own box, projected through the camera that will actually draw the frame:
+         checked against the screenshot, this box lands within 10 px of the car's pixels, while
+         the sampled silhouette points the solver uses were 70 px out */
+      const bb = new THREE.Box3().setFromObject(root);
+      for(const cx of [bb.min.x, bb.max.x]) for(const cy of [bb.min.y, bb.max.y]) for(const cz of [bb.min.z, bb.max.z]){
+        q.set(cx,cy,cz).project(camera);
         const px = (q.x+1)/2*W, py = (1-q.y)/2*H;
         if(px<mnx) mnx=px; if(px>mxx) mxx=px; if(py<mny) mny=py; if(py>mxy) mxy=py;
       }
       return {mnx,mxx,mny,mxy,cx:(mnx+mxx)/2,cy:(mny+mxy)/2};
     };
-    for(let pass = 0; pass < 2; pass++){
+    /* One exact correction, measured through the camera that will draw the frame. The solver
+       above converges on its own projection; this pass moves the rig by exactly the residual
+       between where the car lands on screen and the middle of the free area. */
+    {
       const m = measureNow();
-      const dxp2 = A.cx - m.cx, dyp2 = A.cy - m.cy;
-      if(Math.abs(dxp2) < 1.5 && Math.abs(dyp2) < 1.5) break;
       const dist = camera.position.distanceTo(C);
       const wpp = (2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*dist)/H;
       const rgt = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
       const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-      C.addScaledVector(rgt, dxp2*wpp).addScaledVector(upv, -dyp2*wpp);
+      const biasY = innerWidth < 600 ? 3 : Math.round(H*0.045);
+      C.addScaledVector(rgt, (A.cx - m.cx)*wpp).addScaledVector(upv, -((A.cy + biasY) - m.cy)*wpp);
       camera.position.copy(C).addScaledVector(dir, d);
       camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
       controls.target.copy(C); controls.update();

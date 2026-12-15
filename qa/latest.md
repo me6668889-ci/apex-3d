@@ -468,3 +468,24 @@ Measured on 390x844 (G30, spin stopped, contact shadow hidden, `/tmp/gap.py`): c
 gap below 77 px (17 over). The drawn car still lands about 30 px above where the projection
 puts it, so the two gaps are not yet balanced; the next step is to feed the pixel measurement
 back into the fit instead of the projected one.
+
+## Phone gaps: one exact correction, measured through the final camera
+
+The solver converges on its own projection, which on a phone disagreed with the render, so a
+second pass now measures the car through the camera that will draw the frame and moves the rig
+by exactly the residual. `__FITRECT` reports that measured box.
+
+Measured at 390x844 with the spin stopped and the contact shadow hidden (`/tmp/gap.py`), band
+173..380, numbers block `min-height: 45vh`:
+
+| car | car pixels | gap above | gap below |
+| --- | --- | --- | --- |
+| BMW G30 530i | 180..296 | 13 | 94 |
+| Nissan Skyline R34 | 230..351 | 63 | 39 |
+
+So one car now sits too high and the other too low. The residual comes from the G30's root box
+carrying off-car junk: its box projects about 60 px lower than the car's pixels, while the
+R34's box matches its pixels exactly. Measuring the bodywork and the wheels instead of the root
+made the G30 worse (it dropped the width ratio to 0.79 and pushed the car over the plate), so
+that is not the fix either. Next: measure the box from the meshes that survive the silhouette
+pass per model, and check the result against the pixels on both cars before touching the layout.
