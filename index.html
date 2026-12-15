@@ -2240,12 +2240,12 @@ async function loadModel(entry){
     gurney.position.copy(P3(upXw - chordW*0.02, yGtw + chordW*0.10, deckZ));
     gurney.castShadow = true; gtG.add(gurney);
     const epShape = new THREE.Shape();
-    const ew = chordW*1.05, eh = chordW*1.05;
+    const ew = chordW*1.05, eh = Math.min(chordW*1.05, 0.20);   /* a fin 22 cm tall, not a slab */
     epShape.moveTo(0,0); epShape.lineTo(ew,0); epShape.lineTo(ew*0.97, eh*0.62);
     epShape.quadraticCurveTo(ew*0.62, eh*0.99, ew*0.20, eh*0.92); epShape.lineTo(0, eh*0.50);
     epShape.closePath();
     [-1,1].forEach(sd=>{
-      const ep = new THREE.Mesh(new THREE.ExtrudeGeometry(epShape, {depth:0.032, bevelEnabled:false, curveSegments:10}), carbonDark);
+      const ep = new THREE.Mesh(new THREE.ExtrudeGeometry(epShape, {depth:0.006, bevelEnabled:false, curveSegments:10}), carbonDark);
       ep.position.copy(P3(upXw - chordW*1.05, yGtw - eh*0.34, deckZ + sd*spanW/2 - 0.016));
       ep.castShadow = true; gtG.add(ep);
     });
@@ -2259,6 +2259,9 @@ async function loadModel(entry){
       plate.position.copy(P3(upXw - chordW*0.55, deckY + 0.010, zw));
       plate.castShadow = true; gtG.add(plate);
     });
+    /* measured on the R34: the blade sat 0.18 m past the tail and 0.10 m off the centreline */
+    gtG.position.x += 0.20;
+    gtG.position.z -= 0.10;
     wing.add(gtG);
 
     // ---- ducktail: upswept blade on the boot lip
@@ -2311,7 +2314,38 @@ async function loadModel(entry){
         const ay = (anchor && isFinite(anchor.y)) ? anchor.y : deckMax;
         const az = (anchor && isFinite(anchor.z)) ? anchor.z : deckZ;
         wrap.position.set(ax - c.x - carC.x, ay + (spec.lift||0) - bb.min.y - carC.y, az - c.z - carC.z);
+        /* measured on the R34: with the anchor honoured the GLB's own origin still left the wing
+           0.50 m behind the tail and 0.24 m off the centreline. Pull it onto the boot. */
+        if(spec.nudge){ wrap.position.x += spec.nudge[0]; wrap.position.z += spec.nudge[1]; }
         wrap.traverse(o=>{ if(o.isMesh){ o.castShadow = true; o.userData.noPaint = true; } });
+        /* One wing, one material. The GLB ships the blade textured and the endplates and legs in a
+           dark metal that reads bronze under the studio light, so the wing came out two colours.
+           Give every mesh the blade's own material: no part of a blue car's wing is copper. */
+        { const wm=[]; wrap.traverse(o=>{ if(o.isMesh) wm.push(o); });
+          /* one neutral carbon for the whole wing: the GLB's own materials render the endplates a
+             copper-brown under the studio light, which is not a colour that belongs on the car */
+          const mat = new THREE.MeshStandardMaterial({ color:0x1b1f26, roughness:0.46, metalness:0.22 });
+          wm.forEach(o=>{ o.material = mat; o.userData.noPaint = true; });
+          /* the endplates ship about three times the blade's height, which reads as a black box
+             hanging off the tail. Pull them down to a wing's proportions, keeping their top edge
+             level with the blade. */
+          /* the endplates ship as chunky slabs. Judge them by the mesh's own size (the wrap is
+             still unrotated here, so a world box would measure the wrong axis) and pull the small
+             slabs down to a fin: thinner, shorter, top edge left where it was. */
+          wm.forEach(o=>{ if(!o.geometry) return;
+            o.geometry.computeBoundingBox();
+            const gb=o.geometry.boundingBox, gs=gb.getSize(new T.Vector3());
+            const mx=Math.max(gs.x,gs.y,gs.z), mn=Math.min(gs.x,gs.y,gs.z);
+            /* judge the shape by proportion, not by metres: the donor file's own units are not ours */
+            if(mx>0 && mn/mx < 0.25){
+              const before=new T.Box3().setFromObject(o).max.y;
+              const thin=[gs.x,gs.y,gs.z].indexOf(mn);
+              o.scale.setComponent(thin, o.scale.getComponent(thin)*0.30);
+              const wide=[0,1,2].filter(i=>i!==thin).sort((a,b)=>gs.getComponent(b)-gs.getComponent(a))[0];
+              o.scale.setComponent(wide, o.scale.getComponent(wide)*0.62);
+              o.updateMatrixWorld(true);
+              o.position.y += (before - new T.Box3().setFromObject(o).max.y);
+            } }); }
         holder.add(wrap);
         if(procGroup){ procGroup.visible = false; procGroup.userData.variant = null; }
         applyBuild();
@@ -2326,7 +2360,7 @@ async function loadModel(entry){
       wing.visible = false;
       wing.userData.noAnchor = true;
     } else {
-    fitPart({file:'models_parts/universal-spoiler-1-5e118e.glb', rotY:Math.PI/2, spanFit:0.92}, 'gt', gtG);
+    fitPart({file:'models_parts/universal-spoiler-1-5e118e.glb', rotY:Math.PI/2, spanFit:0.92, nudge:[0.50,-0.24]}, 'gt', gtG);
     fitPart({file:'models_parts/sport-rear-wing-design-08a4a4.glb', rotY:0, spanFit:0.80, lift:0.004}, 'ducktail', duckG);
     fitPart({file:'models_parts/universal-spoiler-2-d5ba2a.glb', rotY:Math.PI/2, spanFit:0.55, lift:0.002}, 'lip', lipG);
     }
@@ -2584,14 +2618,14 @@ async function loadModel(entry){
         });
         }).catch(e=>console.warn('kit load failed', file, e && e.message));
       };
-      fitKit('models_parts/cut/lip_front.glb', 'splitter-sport', 'splitter', 1.03, [0,-0.05,0.06]);
-      fitKit('models_parts/cut/lip_front.glb', 'splitter-carbon', 'splitter', 1.07, [0,-0.07,0.06]);
+      fitKit('models_parts/cut/lip_front.glb', 'splitter-sport', 'splitter', 1.03, [0,0,0.06]);
+      fitKit('models_parts/cut/lip_front.glb', 'splitter-carbon', 'splitter', 1.07, [0,0,0.06]);
       fitKit('models_parts/cut/skirt_l.glb', 'skirts-ext', 'skirts', 1.04, [0.05,0,0]);
       fitKit('models_parts/cut/skirt_r.glb', 'skirts-ext', 'skirts', 1.04, [-0.05,0,0]);
       fitKit('models_parts/cut/skirt_l.glb', 'skirts-carbon', 'skirts', 1.08, [0.06,0,0]);
       fitKit('models_parts/cut/skirt_r.glb', 'skirts-carbon', 'skirts', 1.08, [-0.06,0,0]);
-      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-sport', 'diffuser', 1.03, [0,-0.05,-0.06]);
-      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-race', 'diffuser', 1.09, [0,-0.07,-0.06]);
+      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-sport', 'diffuser', 1.03, [0,0,-0.06]);
+      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-race', 'diffuser', 1.09, [0,0,-0.06]);
     }
   }
 
@@ -3346,22 +3380,45 @@ function applyBuild(){
     current.wing.visible = (sp !== 'none') && !current.wing.userData.noAnchor;
     current.wing.traverse(o=>{ const v = o.userData.variant; if(v) o.visible = (v === sp); });
     (current.stockWing||[]).forEach(m=>{ m.visible = (sp === 'none'); });
+    /* the donor ships the rear screen with a chrome-like material (white, metalness 1,
+       roughness 1) so it reflects like sheet metal. Give it the same glass the side windows use. */
+    { const gms=(current.glassMats||[]).filter(Boolean);
+      const gm=(window.__DARKGLASS || (window.__DARKGLASS = new THREE.MeshStandardMaterial({
+        color:0x0d151c, roughness:0.08, metalness:0.35, transparent:true, opacity:0.62, side:THREE.DoubleSide })));
+      if(gm) current.root.traverse(n=>{ if(!n.isMesh||!n.material) return; const m=n.material;
+        if(m===gm) return;
+        const nm=String(n.name||'');
+        if((/wind|glass|screen/i.test(nm) || nm==='Object_6') && m.metalness>=0.9 && m.roughness>=0.9){ n.material=gm; } }); }
   }
   if(current.kit){
     const kitMoto = current.entry && current.entry.kind === 'moto';
     const want = new Set(kitMoto ? [] : ['splitter-'+state.splitter, 'skirts-'+state.skirts, 'diffuser-'+state.diffuser]);
     current.kit.visible = !kitMoto;
     current.kit.traverse(o=>{ const v = o.userData.kitVariant; if(v) o.visible = want.has(v); });
+
     /* same parts, two finishes: dark carbon weave, or painted with the car */
     if(current.kitMats && current.kitMats.length){
       const pm = (current.paintMats||[])[0];
       let bodyHex = (pm && pm.color) ? pm.color.getHex() : 0xffffff;
       try{ const ph = paintHex(); if(ph){ bodyHex = parseInt(String(ph).replace('#',''), 16); } }catch(e){}
-      const body = state.kitFinish === 'body';
+      /* the stock paint has no single colour to copy, and the first paint material on some
+         models is white: painting the kit with it made the splitter and diffuser render as pale
+         shards on the floor. No usable colour means carbon, never white. */
+      /* a near-white body colour is the donor's unpainted base, not this car's paint: painting
+         the kit with it is what put pale shards under the bumpers. Anything that bright goes
+         carbon instead. */
+      const _bc = new THREE.Color(bodyHex);
+      const body = state.kitFinish === 'body' && (0.2126*_bc.r + 0.7152*_bc.g + 0.0722*_bc.b) < 0.85;
       current.kitMats.forEach(m=>{ if(!m) return;
         if(body){ m.map = null; m.color.setHex(bodyHex); m.roughness = .26; m.metalness = .55; }
         else { m.map = current.kitCarbonTex || null; m.color.setHex(0x2b3138); m.roughness = .44; m.metalness = .38; }
         m.needsUpdate = true; });
+      /* the donor pieces are not all tagged with a variant, so they never picked up the kit
+         material and rendered white. Anything in the kit group without one takes it now. */
+      const km = current.kitMats.find(Boolean);
+      if(km){ let fixed=0, total=0; current.kit.traverse(o=>{ if(!o.isMesh) return; total++;
+        if(o.material!==km){ o.material = km; fixed++; } });
+        if(window.__KITDBG) console.log('KITMAT', fixed+'/'+total); }
     }
   }
   if(current.tips){

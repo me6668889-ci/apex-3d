@@ -1,10 +1,10 @@
 {
  "_comment": "Per-model aero mount anchors in model world metres. x = along the car (rear = min x), y = base height, z = centre, width = mounting width the spoiler is scaled to. No entry = aero category disabled for that model.",
  "ff8fb2251dfa4bb9979e7022c5a6666c": {
-  "x": -2.16,
-  "y": 0.83,
-  "z": 0.0,
-  "width": 1.45,
+  "x": -1.52,
+  "y": 1.0,
+  "z": -0.2,
+  "width": 1.34,
   "label": "Nissan Skyline R34 GT-R",
   "kitOn": true
  },
