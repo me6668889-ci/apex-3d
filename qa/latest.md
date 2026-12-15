@@ -31,7 +31,12 @@ The Cedia file has 20 materials and zero textures: chrome, grille, headlights an
 
 `booma-lamps.png` is the result: silver badge and trim, glass headlights, clean black grille. Tail lamps are set the same way but I have not seen the rear of the car yet, so that is unverified.
 
-## Decisions for you
+## Decided by main (closed, not reopening)
+1. M3 E30 stays without a kit. No hand-tuning: it is authored at an angle inside its own file, and what matters is that it looks right without a kit.
+2. Kit colour: do not pick one. Two variants in the UI, dark carbon and body colour.
+3. Shark: plain paint, no livery, no stripes.
+
+## Open questions
 1. M3 E30: stays without a kit, or hand-tune its mount?
 2. Kit colour: dark carbon by default. Body colour instead?
 3. Shark: it now takes the normal paint colours with no livery at all. If you wanted a specific Shark look (a stripe, a colour), say which.
