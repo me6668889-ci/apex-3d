@@ -1071,6 +1071,11 @@ async function loadModel(entry){
     window.__YAWDBG.applied = root.rotation.y;
   } else if(needYaw){ root.rotation.y = Math.PI/2; root.updateMatrixWorld(true);
     box = carBoxOf(); size = box.getSize(new THREE.Vector3()); }
+  /* A measured per-model correction for files whose own axis cannot be trusted
+     (the G30's vertex cloud is nearly square: elongation 1.25 against the R34's 8.8).
+     The value is in the manifest, never guessed at runtime. */
+  if(entry.yaw){ root.rotation.y += entry.yaw; root.updateMatrixWorld(true);
+    box = carBoxOf(); size = box.getSize(new THREE.Vector3()); }
   const s = entry.len / Math.max(size.x, size.z, 0.001);
   root.scale.setScalar(s);
   root.updateMatrixWorld(true);
