@@ -3321,10 +3321,12 @@ const MECH_TABLE = [
   ['ride', STANCE.ride], ['camber', STANCE.camber], ['weight', CHASSIS.weight]
 ];
 const clampN = (v,a,b)=> Math.max(a, Math.min(b, v));
-function computeNums(stockMode){
-  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0];
+function computeNums(stockMode, altState){
+  /* altState lets the compare screen score a saved build without loading it into the studio */
+  const base = altState || state;
+  const m = MODELS3D.find(x=>x.id===base.model) || MODELS3D[0];
   const pick = (arr,id)=> (arr.find(o=>String(o.id)===String(id))||arr[0]);
-  const s = stockMode ? {} : state;
+  const s = stockMode ? {} : base;
   let hpPct=0, hpFlat=0, tqPct=0, tqFlat=0, wt=m.weight, grip=0, drag=0, df=0, cost=m.price;
   let accelF=1, brakeScore=0, stabExtra=0, coolScore=0, nosHp=0, forged=false, tunePct=0, tuneTq=0;
   MECH_TABLE.forEach(([key,arr])=>{
@@ -3504,7 +3506,7 @@ function openGarage(){
   ov = document.createElement('div');
   ov.id='garage';
   ov.innerHTML = `<div class="gbox" dir="${A?'rtl':'ltr'}">
-    <div class="gh"><b>${A?'الجراج':'Garage'}</b><button id="gclose">×</button></div>
+    <div class="gh"><b>${A?'الجراج':'Garage'}</b><span class="gcmp"><button id="gcmpbtn">${A?'قارن':'Compare'}</button><button id="gclose">×</button></span></div>
     <div class="gnow">
       <div><small>${A?'العربية الحالية':'Current build'}</small><b>${m.name}</b></div>
       <div><small>${A?'إجمالي المصروف':'Total spent'}</small><b><bdi dir="ltr">${money(n.cost)}</bdi></b></div>
@@ -3520,6 +3522,7 @@ function openGarage(){
   document.body.appendChild(ov);
   ov.addEventListener('click', e=>{
     if(e.target===ov || e.target.id==='gclose'){ ov.remove(); return; }
+    if(e.target.id==='gcmpbtn'){ ov.remove(); openCompare(); return; }
     const doSave = e.target.id==='gdo';
     if(doSave){
       const nm = (document.getElementById('gname').value||'').trim() || m.name;
@@ -3536,6 +3539,76 @@ function openGarage(){
       const arr = garageList(); arr.splice(Number(e.target.dataset.del),1); garageWrite(arr); ov.remove(); openGarage();
     }
   });
+}
+/* ---------- compare two builds: A against B, same maths, same numbers ---------- */
+/* compare table */
+#cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+#cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
+#cmp .ctab th,#cmp .ctab td{padding:7px 6px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
+#cmp .ctab th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#cmp .ctab td:nth-child(2),#cmp .ctab td:nth-child(3),#cmp .ctab td:nth-child(4){text-align:center}
+#cmp select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font:inherit}
+#cmp .gfoot{font-size:10.5px;color:var(--muted);padding:8px 14px 12px}
+#garage .gcmp{display:flex;gap:6px}
+function compareSources(){
+  const A = isAr();
+  const list = [{ id:'cur', label: A ? 'العربية الحالية' : 'Current build', st: state }];
+  garageList().forEach((g, i)=> list.push({ id:'g'+i, label: g.name, st: g.state }));
+  if(list.length === 1) list.push({ id:'stock', label: A ? 'ستوك' : 'Stock', st: null });
+  return list;
+}
+function openCompare(){
+  let ov = document.getElementById('cmp');
+  if(ov){ ov.remove(); return; }
+  const A = isAr();
+  const src = compareSources();
+  const rows = (aSt, bSt)=>{
+    const ma = aSt ? (MODELS3D.find(x=>x.id===aSt.model) || MODELS3D[0]) : (MODELS3D.find(x=>x.id===state.model) || MODELS3D[0]);
+    const mb = bSt ? (MODELS3D.find(x=>x.id===bSt.model) || MODELS3D[0]) : (MODELS3D.find(x=>x.id===state.model) || MODELS3D[0]);
+    const na = aSt ? computeNums(false, aSt) : computeNums();
+    const nb = bSt ? computeNums(false, bSt) : computeNums();
+    const qa = quarterMile(na, ma), qb = quarterMile(nb, mb);
+    const fmt = v=> isFinite(v) ? v.toFixed(2) : '—';
+    const line = (label, va, vb, dec, betterLow)=>{
+      const d = (isFinite(va) && isFinite(vb)) ? (vb - va) : NaN;
+      const cls = !isFinite(d) || Math.abs(d) < (dec ? 0.05 : 0.5) ? '' : ((betterLow ? d < 0 : d > 0) ? 'up' : 'dn');
+      const txt = !isFinite(d) ? '' : (d > 0 ? '+' : '') + (dec ? d.toFixed(dec) : Math.round(d));
+      return `<tr><td>${label}</td><td dir="ltr">${isFinite(va) ? (dec ? va.toFixed(dec) : Math.round(va)) : '—'}</td>
+        <td dir="ltr">${isFinite(vb) ? (dec ? vb.toFixed(dec) : Math.round(vb)) : '—'}</td>
+        <td><i class="dlt ${cls}" dir="ltr">${txt}</i></td></tr>`;
+    };
+    return [
+      line(A ? 'القدرة (حصان)' : 'Power (hp)', na.HP, nb.HP, 0, false),
+      line(A ? 'العزم (نيوتن)' : 'Torque (Nm)', na.TQ, nb.TQ, 0, false),
+      line(A ? 'الوزن (كجم)' : 'Weight (kg)', na.wt, nb.wt, 0, true),
+      line(A ? '٠-١٠٠ (ث)' : '0-100 (s)', na.accel, nb.accel, 1, true),
+      line(A ? 'ربع ميل (ث)' : '¼ mile (s)', qa.time, qb.time, 2, true),
+      line(A ? 'سرعة القصوى' : 'Top speed (km/h)', na.top, nb.top, 0, false),
+      line(A ? 'المصروف ($)' : 'Cost ($)', na.cost, nb.cost, 0, true)
+    ].join('');
+  };
+  ov = document.createElement('div');
+  ov.id = 'cmp';
+  ov.innerHTML = `<div class="gbox" dir="${A ? 'rtl' : 'ltr'}">
+    <div class="gh"><b>${A ? 'قارن تعديلين' : 'Compare two builds'}</b><button id="cclose">×</button></div>
+    <div class="gnow" style="grid-template-columns:1fr 1fr">
+      <div><small>${A ? 'أ' : 'A'}</small><select id="cselA">${src.map((o, i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></div>
+      <div><small>${A ? 'ب' : 'B'}</small><select id="cselB">${src.map((o, i)=>`<option value="${i}" ${i === Math.min(1, src.length - 1) ? 'selected' : ''}>${o.label}</option>`).join('')}</select></div>
+    </div>
+    <div class="glist"><table class="ctab"><thead><tr><th></th><th>${A ? 'أ' : 'A'}</th><th>${A ? 'ب' : 'B'}</th><th>${A ? 'الفرق' : 'Δ'}</th></tr></thead>
+      <tbody id="cbody"></tbody></table></div>
+    <div class="gfoot">${A ? 'الفرق محسوب ب نفس محرك الأرقام اللي بيحسب الشريط والدينو.' : 'Deltas come from the same numbers engine that drives the strip and the dyno.'}</div>
+  </div>`;
+  document.body.appendChild(ov);
+  const paint = ()=>{
+    const ia = Number(document.getElementById('cselA').value), ib = Number(document.getElementById('cselB').value);
+    document.getElementById('cbody').innerHTML = rows(src[ia].st, src[ib].st);
+  };
+  ov.addEventListener('change', paint);
+  ov.addEventListener('click', e=>{
+    if(e.target === ov || e.target.id === 'cclose') ov.remove();
+  });
+  paint();
 }
 function addGarageBtn(){
   const host = document.getElementById('spinBtn')?.parentElement || document.querySelector('.topbar') || document.body;
