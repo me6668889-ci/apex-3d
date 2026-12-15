@@ -255,3 +255,20 @@ Verified on a 390 x 844 phone viewport (`qa/mobile-hotspots.png`):
 - Tapping a dot opens it: the label shows and the panel opens (measured after a real `touchscreen.tap`: class `open`, width 43 px, label "Paint"). Hover still works on desktop; the two states share one CSS rule.
 
 New problem found in the same shot, and it is a mobile-only framing bug: at 390 px the car is massively over-zoomed and cropped (one wheel fills a third of the screen), and the model rail overlaps it. The same car at 950 px is too small. So the fit is not scale-aware on phones. This is now the top framing item, together with the vertex-based silhouette fit and main's 65-75% width check.
+
+## Screen-aware fit (main's single priority)
+
+Two changes, both measured:
+
+1. `availRect()` read the model rail as a side column even when it is a horizontal strip across the top of a phone screen. On a 390 px viewport that made `x0` land past `x1` and the free width **negative**, which inverted the fit and pushed the camera inside the car (that is the over-zoomed, cropped phone shot). The rail is now judged by its shape: tall and narrow means a side column, wide and short means a top strip that only raises `y0`. Degenerate rects fall back to the full viewport instead of a negative width.
+2. The fit no longer uses the 8 corners of the car's box. It samples up to ~320 vertices of the visible body meshes and fits those points, in the load pose and at both ends of the turntable swing, to a target width of `min(72% of the canvas, free width)` with the height constrained to the free area. `window.__FITRECT` publishes the measured rect so the check is programmatic.
+
+Measured, BMW 5 Series G30 at 390 x 844:
+
+| viewport | car width / canvas | car rect | free area | UI overlap |
+| --- | --- | --- | --- | --- |
+| 390 x 844 | **0.719** (target 0.65-0.75) | x 55-335, y 394-500 | x 14-376, y 126-769 | none (rail, top bar, numbers cards, dock) |
+
+The car is centred vertically in the free area: its centre is y 447, the free area's centre is 447.
+
+Still to measure: 768 and 1440. Screenshot: qa/fit-mobile-fixed.png.

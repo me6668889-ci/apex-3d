@@ -992,14 +992,35 @@ async function loadModel(entry){
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
-    const SWING = 0.30, corners = [];
-    for(const x of [-vs.x/2, vs.x/2]) for(const y of [-vs.y/2, vs.y/2]) for(const z of [-vs.z/2, vs.z/2]){
-      corners.push(new THREE.Vector3(vc.x + x, vc.y + y, vc.z + z));
-      for(const a of [-SWING, SWING]){
+    const SWING = 0.30;
+    /* Frame the car's own silhouette, not the corners of its box. At three-quarter view a
+       box projects far wider than the car inside it, so fitting the box left the car small
+       in a big empty frame. Sample the body itself, in the load pose and at both ends of
+       the turntable swing, and fit those points. */
+    const tmpP = new THREE.Vector3();
+    const silPts = (()=>{
+      const meshes = [], src = [];
+      root.traverse(o=>{ if(!o.isMesh || !o.visible) return;
+        for(let q = o; q && q !== root; q = q.parent){ if(q.visible === false) return; }
+        const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+        if(pa) meshes.push({ o, pa }); });
+      meshes.sort((a,b)=> b.pa.count - a.pa.count);
+      const per = Math.max(12, Math.floor(320 / Math.max(1, meshes.length)));
+      meshes.forEach(({o,pa})=>{
+        const step = Math.max(1, Math.floor(pa.count / per));
+        for(let i = 0; i < pa.count; i += step){
+          tmpP.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+          src.push(tmpP.clone());
+        }
+      });
+      const out = [];
+      [0, -SWING, SWING].forEach(a=>{
         const ca = Math.cos(a), sa = Math.sin(a);
-        corners.push(new THREE.Vector3(vc.x + x*ca + z*sa, vc.y + y, vc.z - x*sa + z*ca));
-      }
-    }
+        src.forEach(q=>{ const x = q.x - vc.x, z = q.z - vc.z;
+          out.push(new THREE.Vector3(vc.x + x*ca + z*sa, q.y, vc.z - x*sa + z*ca)); });
+      });
+      return out;
+    })();
     /* Put the free area's centre at the canvas centre, then slide the camera rig
        (target + eye together) until the car's box really sits there. A view offset
        only translates the picture, so the corner maths alone cannot centre it. */
@@ -1013,16 +1034,19 @@ async function loadModel(entry){
       camera.position.copy(target).addScaledVector(dir, dist);
       camera.lookAt(target); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
       let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
-      corners.forEach(p=>{ const q=p.clone().project(camera);
+      for(const p of silPts){ const q=tmpP.copy(p).project(camera);
         const px=(q.x+1)/2*W, py=(1-q.y)/2*H;
-        mnx=Math.min(mnx,px); mxx=Math.max(mxx,px); mny=Math.min(mny,py); mxy=Math.max(mxy,py); });
+        if(px<mnx) mnx=px; if(px>mxx) mxx=px; if(py<mny) mny=py; if(py>mxy) mxy=py; }
       return {mnx, mxx, mny, mxy, cx:(mnx+mxx)/2, cy:(mny+mxy)/2};
     };
     let d = rad * 3.4, dxp = 0, dyp = 0;
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
     for(let it=0; it<10; it++){
       let b = boxPx(C, d);
-      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/(A.w*0.88), (b.mxy-b.mny)/(A.h*0.88)), 0.5, 2);
+      /* main's rule: the car is 65-75% of the canvas width, and its top stays under the
+         top bar while its lowest point stays above the dock. */
+      const tgtW = Math.min(W * 0.72, A.w);
+      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/tgtW, (b.mxy-b.mny)/A.h), 0.4, 2.5);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
       dxp = A.cx - b.cx; dyp = A.cy - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
@@ -1043,6 +1067,11 @@ async function loadModel(entry){
     camera.position.copy(C).addScaledVector(dir, d);
     camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
     controls.target.copy(C);
+    /* measured result, for the verification runs: the car's own screen rect */
+    { const b = boxPx(C, d);
+      window.__FITRECT = { ratio:+(((b.mxx-b.mnx)/W).toFixed(3)), left:+b.mnx.toFixed(0), right:+b.mxx.toFixed(0),
+        top:+b.mny.toFixed(0), bottom:+b.mxy.toFixed(0), free:{x0:+A.x0.toFixed(0),y0:+A.y0.toFixed(0),x1:+A.x1.toFixed(0),y1:+A.y1.toFixed(0)},
+        vw:W, vh:H }; }
     controls.minDistance = rad*1.2; controls.maxDistance = rad*9;
     controls.update();
     if(window.__FITDBG){
@@ -2477,7 +2506,14 @@ function availRect(){
   const rl = document.getElementById('rail');
   if(rl){
     const r = rl.getBoundingClientRect();
-    if(r.width > 40){ if(r.left > w*0.5) x1 = Math.min(x1, r.left - 10); else x0 = Math.max(x0, r.right + 10); }
+    /* On a phone the rail is a horizontal strip across the top, not a side column. Reading
+       it as a column made x0 land past x1 and the free width negative, which inverted the
+       fit and pushed the camera inside the car. Judge it by its shape. */
+    if(r.width > 40){
+      const sideRail = r.height > r.width * 0.6;
+      if(sideRail){ if(r.left > w*0.5) x1 = Math.min(x1, r.left - 10); else x0 = Math.max(x0, r.right + 10); }
+      else if(r.bottom < h * 0.45){ y0 = Math.max(y0, r.bottom + 8); }
+    }
   }
   const top = document.getElementById('top') || document.querySelector('.top');
   if(top){ const r = top.getBoundingClientRect(); if(r.height > 10) y0 = Math.max(y0, r.bottom + 8); }
@@ -2487,8 +2523,8 @@ function availRect(){
     const r = el.getBoundingClientRect();
     if(r.height > 10 && r.top > h*0.30) y1 = Math.min(y1, r.top - 10);
   });
-  if(x1 - x0 < w*0.3) x1 = w - 14;
-  if(y1 - y0 < h*0.3) y1 = h - 14;
+  if(x1 - x0 < w*0.35){ x0 = 14; x1 = w - 14; }
+  if(y1 - y0 < h*0.3){ y0 = 14; y1 = h - 14; }
   return {x0, y0, x1, y1, w:x1-x0, h:y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2};
 }
 function applyViewOffset(){
