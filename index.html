@@ -131,7 +131,7 @@ body.nohud .hud .g.dyno{display:none}
 .hud .g.dyno{min-width:236px}
 .hud .g.dyno canvas{width:100%;height:auto;display:block;margin-top:4px;border-radius:6px}
 .hud .dlt{font-family:var(--mono);font-size:9px;font-weight:700;margin-inline-start:4px}
-body.loading .hud{opacity:.4;transition:opacity .15s}
+body.loading .hud{opacity:.92;transition:opacity .15s}
 body.loading .plate{opacity:.4}
 .hud .dlt.up{color:#3ecf8e}
 .hud .dlt.dn{color:#e2503f}
@@ -189,7 +189,7 @@ body.loading .plate{opacity:.4}
 .hs.off{display:none}
 
 /* loading + toast */
-.load{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:rgba(5,7,10,.72);backdrop-filter:blur(4px);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.load{position:fixed;inset:0;display:grid;place-items:center;z-index:16;background:rgba(5,7,10,.30);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .load[hidden]{display:none}
 .loadbox{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:220px}
 .loadbox i{display:block;width:220px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -1008,6 +1008,11 @@ async function loadModel(entry){
      The strip is redrawn at the end of this function, and dimmed meanwhile so it reads as stale. */
   try{ if(!window.__BOOT_FAST) renderRail(); renderCredit(entry); }catch(e){}
   document.body.classList.add('loading');
+  /* The rail and the credit change on the click, but the file takes tens of seconds. Left alone
+     the previous car sits there under the new name and the new numbers, which reads as the wrong
+     car. Hide it the moment the pick lands: an empty studio under the loader says "loading",
+     a BMW under an R34 badge says "broken". */
+  try{ if(current){ [current.root, current.parts, current.shadow].forEach(o=>{ if(o) o.visible = false; }); } }catch(e){}
   const kitMats = [];          // every kit material, so the kit finish can be switched live
   let kitCarbonTex = null;
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
