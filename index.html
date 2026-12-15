@@ -75,6 +75,8 @@ html[dir="rtl"] .opt .nm,html[dir="rtl"] .opt .ds{unicode-bidi:plaintext;text-al
 html[dir="rtl"] .sheet h3,html[dir="rtl"] .sheet h3 small{text-align:right}
 html[dir="rtl"] .hud .g,html[dir="rtl"] .credit{text-align:right}
 html[dir="rtl"] .hud .g .v{direction:ltr;unicode-bidi:isolate;text-align:right}
+/* the top-speed tile's qualifier: small, quiet, never mistaken for part of the number */
+.g .v .tmark{font-style:normal;font-size:8px;font-weight:600;letter-spacing:.02em;color:var(--dim);margin-inline-start:4px;vertical-align:middle;opacity:.9}
 html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 
 /* part dock */
@@ -463,6 +465,15 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   .credit{display:block;max-width:calc(100vw - 28px);font-size:9px;inset-inline-start:14px}
   html[dir="rtl"] .credit{left:auto;right:14px}
 }
+/* compare view: two builds side by side */
+#cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+#cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
+#cmp .ctab th,#cmp .ctab td{padding:7px 6px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
+#cmp .ctab th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#cmp .ctab td:nth-child(2),#cmp .ctab td:nth-child(3),#cmp .ctab td:nth-child(4){text-align:center}
+#cmp select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font:inherit}
+#cmp .gfoot{font-size:10.5px;color:var(--muted);padding:8px 14px 12px}
+#garage .gcmp{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -3252,7 +3263,11 @@ function applyBuild(){
 }
 
 /* ---------- sim (reuses data.js + mech.js catalog) ---------- */
-const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
+/* Frontal area per body shape. Every shape the manifest actually uses is listed: a missing
+   key fell back to a saloon's 2.05 m2, which gave a 210 hp motorcycle a 181 km/h top speed
+   and an SUV a supercar's drag. */
+const AREA = {coupe:1.9, sedan:2.05, saloon:2.05, hatch:1.95, sports:1.95, muscle:2.1,
+              super:1.85, suv:2.6, truck:3.2, bike:0.6, moto:0.6};
 /* Quarter mile from the same numbers the dyno and the strip already use: no figure is
    written here, the run is integrated from power, weight, grip and the car's own drag.
    Nothing known means nothing claimed: a car without weight or power returns NaN and the
@@ -3429,13 +3444,16 @@ function renderHud(){
       const unit = isFinite(q.trap) ? ('s · ' + Math.round(q.trap) + ' km/h') : 's';
       const dl = (isFinite(q.time) && isFinite(qb.time)) ? dlt(q.time, qb.time, true, 'brake') : '';
       return [A ? 'ربع ميل · محاكاة' : '¼ mile · sim', val, unit, dl]; })(),
-    [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false)],
+    /* A top speed is only catalogue data when the maker published one. The tile says so:
+       "limited" for an electronically capped car, "est." when the number is the app's own. */
+    [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false),
+      m.topLimited ? (A?'محدودة':'limited') : (m.topEstimated ? (A?'تقديري':'est.') : '')],
     [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w, dlt(n.p2w,b.p2w,false)],
     [A?'الثبات':'Stability', Math.round(n.stab), '/100', dlt(n.stab,b.stab,false)],
     [A?'فرملة ١٠٠-٠':'100-0', n.brakeDist.toFixed(1), A?'م':'m', dlt(n.brakeDist,b.brakeDist,true,'brake')]
   ];
-  const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small><bdi dir="ltr">${u}</bdi></small></div></div>`;
+  const tile = ([k,v,u,dl,note])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small><bdi dir="ltr">${u}</bdi></small>${note?`<i class="tmark">${note}</i>`:''}</div></div>`;
   const hudEl = document.getElementById('hud');
   const wasOpen = hudEl.classList.contains('open');
   const currentEntry = MODELS3D.find(x=>x.id===state.model);
@@ -3541,15 +3559,6 @@ function openGarage(){
   });
 }
 /* ---------- compare two builds: A against B, same maths, same numbers ---------- */
-/* compare table */
-#cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
-#cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
-#cmp .ctab th,#cmp .ctab td{padding:7px 6px;text-align:start;border-bottom:1px solid rgba(255,255,255,.06)}
-#cmp .ctab th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-#cmp .ctab td:nth-child(2),#cmp .ctab td:nth-child(3),#cmp .ctab td:nth-child(4){text-align:center}
-#cmp select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font:inherit}
-#cmp .gfoot{font-size:10.5px;color:var(--muted);padding:8px 14px 12px}
-#garage .gcmp{display:flex;gap:6px}
 function compareSources(){
   const A = isAr();
   const list = [{ id:'cur', label: A ? 'العربية الحالية' : 'Current build', st: state }];
