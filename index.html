@@ -604,12 +604,16 @@ function buildEnv(kind){
   const boxMat = (c,r,m2)=> new THREE.MeshStandardMaterial({color:c, roughness:r, metalness:m2||0});
 
   if(kind==='studio'){
+    /* One vertical gradient behind everything, and a floor that is only a shadow
+       receiver: the old lit floor disc ended in a hard edge with a different colour from
+       the backdrop, which read as a horizon line across the middle of the screen. */
     scene.background = gradTex();
-    scene.fog = new THREE.Fog(THEME==='light'?0xe9eef7:0x0b1017, 24, 50);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.MeshStandardMaterial({map:floorTex, roughness:THEME==='light'?.92:.95, metalness:THEME==='light'?.06:0, color:THEME==='light'?0xffffff:0x141a24}));
+    scene.fog = null;
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(26,64), new THREE.ShadowMaterial({opacity:THEME==='light'?0.20:0.44}));
+    disc.material.transparent = true;
     disc.rotation.x = -Math.PI/2; disc.receiveShadow = true; add(disc);
     const l1 = new THREE.DirectionalLight(0xffffff, THEME==='light'?2.1:1.7); l1.position.set(5,9,6); l1.castShadow=true;
-    l1.shadow.mapSize.set(2048,2048); l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
+    l1.shadow.mapSize.set(2048,2048); l1.shadow.radius = 8; l1.shadow.camera.left=-9; l1.shadow.camera.right=9; l1.shadow.camera.top=9; l1.shadow.camera.bottom=-9; l1.shadow.bias=-0.0006;
     add(l1);
     const l2 = new THREE.DirectionalLight(0x7fb8ff, 1.2); l2.position.set(-7,4,-6); add(l2);
     const l3 = new THREE.DirectionalLight(0xff8a5c, 1.0); l3.position.set(-4,2,7); add(l3);
@@ -990,7 +994,10 @@ async function loadModel(entry){
     const C = vc.clone();
     /* Three-quarter front, eye about 1.5 m off the floor, long lens. The old rig looked
        from the rear at a raised angle, which flattened the car into a 2.6:1 strip. */
-    const dir = new THREE.Vector3(0.72, 0.085, -0.69).normalize();
+    /* A portrait phone needs a taller car, so the angle comes round towards the nose there
+       (about 28 degrees off the front axis instead of a full three-quarter). */
+    const narrow = innerWidth < 600;
+    const dir = (narrow ? new THREE.Vector3(0.88, 0.10, 0.47) : new THREE.Vector3(0.72, 0.085, -0.69)).normalize();
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
@@ -1053,7 +1060,7 @@ async function loadModel(entry){
          height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
          is as big as the tighter one allows (on a portrait phone the width always wins,
          because a car's box is about 2.2:1). */
-      const kW = pw / Math.min(W * 0.75, A.w);
+      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.92 : 0.75), A.w);
       const kH = ph / Math.min(H * 0.60, A.h);
       const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }

@@ -285,3 +285,15 @@ Measured, G30:
 | 390 x 844 | 0.75 (at the cap) | x 49-341, y 415-556 | x 14-376, y 126-769 | none |
 
 On a 390 px portrait screen 75% of the width is only ~22% of the height, because a car box is 2.2:1; the 60% height cap can only bind on a landscape screen. 768 and 1440 still to be measured.
+
+## Backdrop: no horizon line (main's pixel measurement)
+
+The studio had a lit floor disc with a texture and its own colour, ending in a hard edge against the gradient backdrop. That edge was the horizon line main measured ((33,44,58) above, (43,32,34) below, ~40 px transition). Now:
+- `scene.fog = null` for the studio, and the floor is a `ShadowMaterial` plane: it draws shadows and nothing else, so there is no floor colour and no edge.
+- The backdrop is one vertical gradient over the whole viewport.
+
+Measured pixel columns on the 390 x 844 shot (car now spans x 15-375, so the sample column has to sit outside it at x = 4):
+- top (8,13,19) -> middle (34,45,59) -> bottom (4,5,8): one smooth ramp, no colour change at the old horizon.
+- Residual: a 30/255 step at y 486, which is the edge of the cast shadow, not a floor edge. `shadow.radius` is now 8 to soften it, and the soft elliptical contact-shadow layer (next item) replaces that hard penumbra.
+
+Phone framing also changed per main: the angle comes round to about 28 degrees off the nose on narrow screens, and the width cap is 92% of the canvas there. Measured G30 at 390 x 844: width ratio **0.921**, car rect x 15-375 y 419-551, no UI overlap.
