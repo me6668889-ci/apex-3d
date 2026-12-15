@@ -159,7 +159,11 @@ body.nohud .hud .g.dyno{display:none}
 /* hotspots */
 /* A dot on the car, not a pill across it: the words appear on hover or focus, so the
    car itself stays visible. */
-.hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:0;padding:0;width:19px;height:19px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(10,13,18,.55);backdrop-filter:blur(6px);font-size:9px;font-weight:600;letter-spacing:.01em;color:#e4ebf4;white-space:nowrap;overflow:hidden;justify-content:center;transition:width .16s,padding .16s,background .16s,border-color .16s;opacity:.72}
+.hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:0;padding:0;width:19px;height:19px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(10,13,18,.55);backdrop-filter:blur(6px);font-size:9px;font-weight:600;letter-spacing:.01em;color:#e4ebf4;white-space:nowrap;justify-content:center;transition:width .16s,padding .16s,background .16s,border-color .16s;opacity:.72}
+/* 19 px dot, 44 px finger: a transparent target around it, so a phone can hit it */
+.hs::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);border-radius:999px}
+.hs.open{border-color:var(--accent);background:rgba(12,16,22,.9);opacity:1;width:auto;gap:6px;padding:3px 9px 3px 4px;justify-content:flex-start}
+.hs.open .lb{width:auto;opacity:1}
 .hs .lb{display:inline-block;width:0;opacity:0;overflow:hidden;transition:opacity .14s .02s,width .16s}
 .hs:hover,.hs:focus-visible{border-color:var(--accent);background:rgba(12,16,22,.9);opacity:1;width:auto;gap:6px;padding:3px 9px 3px 4px;justify-content:flex-start}
 .hs:hover .lb,.hs:focus-visible .lb{width:auto;opacity:1}
@@ -2541,7 +2545,10 @@ const hsEls = HS.map(h=>{
   const el=document.createElement('div'); el.className='hs off';
   el.innerHTML=`<b>+</b>${h.label}`;
   el.onclick=()=>{ cat=h.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.cat===h.cat)); renderSheet(); };
-  el.dataset.hs = h.label.toLowerCase(); document.body.appendChild(el); return el;
+  el.dataset.hs = h.label.toLowerCase();
+  /* a tap (phone) opens the same label a hover shows on desktop */
+  el.addEventListener('pointerdown', ()=>{ hsEls.forEach(x=>{ if(x!==el) x.classList.remove('open'); }); el.classList.add('open'); });
+  document.body.appendChild(el); return el;
 });
 
 function updateHotspots(){

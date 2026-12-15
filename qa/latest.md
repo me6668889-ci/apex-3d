@@ -247,3 +247,11 @@ Screenshots: qa/ground-g30.png, qa/ground-e34.png, qa/ground-r34.png.
 3. Raw (unfiltered) model boxes for the record: G30 6.46 x 1.62 x 6.29, E34 5.06 x 2.76 x 3.88, R34 4.96 x 1.34 x 3.29. The gap between these and the real car dimensions is the junk the filter now ignores.
 
 Still open: E34 renders almost black with pale geometric patches on both front wings (materials/normals, and its default paint should start lighter), and its cast shadow sits further forward than the G30's so it still reads as floating. Next: contact shadow under each car, then the E34 material pass, then the full audit.
+
+## Mobile: hotspot touch targets (verified) and a mobile-only fit bug (new)
+
+Verified on a 390 x 844 phone viewport (`qa/mobile-hotspots.png`):
+- Visual dot is 22 px on phones; the transparent tap target around it is 44 x 44 px (`.hs::after`), and the closest two dots on the G30 are 72 px apart, so the targets never overlap.
+- Tapping a dot opens it: the label shows and the panel opens (measured after a real `touchscreen.tap`: class `open`, width 43 px, label "Paint"). Hover still works on desktop; the two states share one CSS rule.
+
+New problem found in the same shot, and it is a mobile-only framing bug: at 390 px the car is massively over-zoomed and cropped (one wheel fills a third of the screen), and the model rail overlaps it. The same car at 950 px is too small. So the fit is not scale-aware on phones. This is now the top framing item, together with the vertex-based silhouette fit and main's 65-75% width check.
