@@ -724,7 +724,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "Frame only: the file carries no tank, seat or body panels, so there is nothing to paint"
  },
  {
   "id": "1cc15628a00a4739a6b6c01128927c8d",
@@ -844,7 +846,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topSource": "top speed 330 km/h stock: Wikipedia, Kawasaki Ninja H2R"
+  "topSource": "top speed 330 km/h stock: Wikipedia, Kawasaki Ninja H2R",
+  "quarantine": true,
+  "quarantineReason": "The shell is shredded: under any paint it renders as loose white and red fragments, no bike shape"
  },
  {
   "id": "0ab38d6e39664b25bfaf9f5c3e0c767c",
@@ -873,7 +877,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topSource": "top speed 296 km/h stock: Wikipedia, Kawasaki Ninja H2"
+  "topSource": "top speed 296 km/h stock: Wikipedia, Kawasaki Ninja H2",
+  "quarantine": true,
+  "quarantineReason": "Large white patches and broken shell edges under any paint: the shell is torn, not a colour problem"
  },
  {
   "id": "d679af35b5694301a185c7454a700c73",
