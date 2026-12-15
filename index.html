@@ -1008,6 +1008,21 @@ async function loadModel(entry){
      material name instead of by texture: chrome gets real metalness, lenses get glass and a
      little emissive so they read as lamps, plastic goes satin black. */
   const MAT_RECIPE = {
+    '9eac54': {   // BMW 5 Series F10: three overlapping body shells and 46 materials, only the main shell may take paint
+      'BMWM5F10_glass':        { color:0x0e161d, rough:.06, metal:.35, op:.62, noPaint:true },
+      'BMWM5F10_chrome':       { color:0xdfe3e6, rough:.18, metal:1.0, noPaint:true },
+      'BMWM5F10_lights_misc':  { color:0xe9eef2, rough:.08, metal:0.0, em:0xfff4dc, emI:.30, noPaint:true },
+      'Lamp.001':              { color:0xe9eef2, rough:.08, metal:0.0, em:0xfff4dc, emI:.30, noPaint:true },
+      'BMWM5F10_black':        { color:0x0e1114, rough:.52, metal:.18, noPaint:true },
+      'BMWM5F10_black2':       { color:0x0e1114, rough:.52, metal:.18, noPaint:true },
+      'BMWM5F10_plastic':      { color:0x14181c, rough:.55, metal:.15, noPaint:true },
+      'BMWM5F10_plastic2':     { color:0x14181c, rough:.55, metal:.15, noPaint:true },
+      'BMWM5F10_plastic3':     { color:0x14181c, rough:.55, metal:.15, noPaint:true },
+      'BMWM5F10_interior':     { noPaint:true }, 'BMWM5F10_leather': { noPaint:true },
+      'BMWM5F10_carpet':       { noPaint:true }, 'BMWM5F10_headliner': { noPaint:true },
+      'BMWM5F10_frame':        { noPaint:true }, 'BMWM5F10_undercarriage': { noPaint:true },
+      'BMWM5F10_nodamage':     { noPaint:true }, 'BMWM5F10_nodamage2': { noPaint:true }
+    },
     '3c67b5': {
       'emi_light':   { color:0xeef2f5, rough:.06, metal:0.0, em:0xfff6e2, emI:.45, noPaint:true },
       'back_lights': { color:0xd01820, rough:.12, metal:0.0, em:0xff2a12, emI:.40, noPaint:true },
@@ -1607,7 +1622,7 @@ async function loadModel(entry){
       n.material = glassM; n.userData.noPaint = true; });
   }
 
-  current = { rearSign, fitCarView, root, baseY: root.rotation.y, kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])], entry };
+  current = { rearSign, fitCarView, root, baseY: root.rotation.y, kitMats, kitCarbonTex, parts, wing, kit: kitG, tips, stockWing, proposeAnchor: wing.userData.proposeAnchor, caliperMats:[...new Set(caliperMats)], tyreMats:[...new Set(tyreMats)], rimMats:[...new Set(rimMats)], wheelScaleMeshes:[...rimMeshes, ...tyreMeshes].filter(m=>{ const bb=new THREE.Box3().setFromObject(m); const sz=bb.getSize(new THREE.Vector3()); return sz.x < size.x*0.35; }), wheels, bodyParts, bodyMats:[...new Set(bodyMats)], glassMats:[...new Set(glassMats)], rimMats:[...new Set(rimMats)], trimMats:[...new Set(trimMats)], origMats, paintMats:[...new Set([...bodyMats, ...trimMats])].filter(m=>!(m.userData&&m.userData.noPaint)), entry };
   // our own procedural parts never take the body paint
   wing.traverse(o=>{ o.userData.noPaint = true; });
   tips.traverse(o=>{ o.userData.noPaint = true; });

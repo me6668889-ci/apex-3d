@@ -1,4 +1,4 @@
-# Car configurator QA - 15 Dec 02:00
+# Car configurator QA - 15 Dec 03:35
 
 ## Shark (Lancer Evo X) retexture
 The livery was NOT a separate texture. It is baked into the body's base colour map (image 1, 1024x1024, `shark-old-livery-texture.png`): 3D-TUNING lettering, Mitsubishi Motors and HPI logos, the red/blue stripes and the carbon areas all live in that one image. The model also carries 13 separate `logo_metallic` decal meshes with no texture of their own.
@@ -49,7 +49,7 @@ On top of that, the relax pass main asked for is on: each border vertex is avera
 
 Checked by eye with the kit in orange: `r34-kit-edge.png` (R34 splitter now follows the bumper as one continuous lip instead of a pointed wedge) and the skirts sit along the sill. The Booma was re-checked the same way and its splitter and skirts still sit on the body, so the fix does not break the other car.
 
-## Booma grille and lights## Booma grille and lights (by material)
+## Booma grille and lights (by material)
 The Cedia file has 20 materials and zero textures: chrome, grille, headlights and tail lights are all plain grey factors plus a flat pure red. Finished them by material name (`MAT_RECIPE` in index.html, keyed per model):
 - chrome trim, window surrounds and the Mitsubishi badge: real metal, roughness .16-.20, and excluded from body paint so they stay chrome when you change colour
 - headlight lenses: clear glass with a warm emissive core
@@ -74,11 +74,23 @@ Both files load and both carry their own real numbers (auto-data.net):
 - G30 530i: 252 hp, 350 Nm, 1540 kg, 4936 mm, 0-100 6.2 s official, 250 km/h
 - F10 528i: 245 hp, 350 Nm, 1610 kg, 4899 mm, 0-100 6.2 s official, 250 km/h
 
-Neither is in the catalogue yet because both look wrong on screen:
-- `bmw-g30-framing.png`: the car loads and paints correctly but the studio camera sits far too close, the car is cropped in frame. The fit is reading the wrong bounding box for this model.
-- `bmw-f10-patchy.png`: the body renders as grey/white/dark patches. Looks like a baked texture on the shell, the same class of problem the Shark had, and it needs the same treatment before anyone sees it.
+Neither is in the catalogue yet because both look wrong on screen. What I measured since:
+
+### G30: the crop is the file's own bounding box, plus the turntable
+- The car is a 4.94 m sedan, but its horizontal footprint inside the file measures **4.94 x 4.54 m**, nearly square. A yaw sweep over 90 angles found **no** angle that tightens it (best aspect 1.09), so the geometry spreads diagonally and no rotation of the root fixes it.
+- Two things then read a box that is much wider than the car: the scale step (it normalises on the widest horizontal side) and the camera fit (it frames the box corners).
+- The turntable swings the root by +-0.5 rad around the load pose. That alone grows the axis-aligned box from 4.94 x 4.54 to **6.34 x 6.14**, so a fit computed once at load goes stale the moment the car swings. That is the crop in `bmw-g30-framing.png`.
+- Tried and reverted: a root yaw sweep at load. It picks 0 deg on this file and 0 deg on a healthy car, so it bought nothing and cost 90 box measurements per load.
+
+### F10: three overlapping body shells, not a bad texture
+The grey/white/dark patches are geometry, not a baked map: the file carries **three** body shells (`BMWM5F10` 22 meshes, `BMWM5F10_nodamage` 18, `BMWM5F10_nodamage2` 1) and 46 materials, and all 177 paint materials were taking paint at once.
+Fixed so far: `MAT_RECIPE` key `9eac54` marks glass, chrome, lamps, interior, plastic and both `nodamage` shells as no-paint, and the paint list now filters those out. Paint materials drop from 177 to 78.
+Result: `bmw-f10-front.png` paints correctly, with the BMW kidneys, chrome and lamps clean. Still wrong in the wide shot (`bmw-f10-wide.png`): the body reads two-tone silver/grey, and the wheels are pale flat discs.
 
 Rule I am keeping to: a car that looks wrong stays out until it looks right.
 
 ## Next
-BMW G30 fit/camera box, BMW F10 body map, then both into the catalogue. Then anchors for all four new cars (Shark, Booma, G30, F10), then sound, drag, share, PWA.
+1. G30: fit the camera to the car's real extent instead of the file's box, and include the turntable swing (+-0.5 rad) in the fit so it cannot go stale.
+2. G30: find what makes the footprint square, mesh by mesh.
+3. F10: hide the two duplicate `nodamage` shells (likely the silver/grey second body) and look at the rim and tyre materials (pale discs).
+4. Then both into the catalogue with their numbers, then anchors for all four new cars (Shark, Booma, G30, F10), then sound, drag, share, PWA.
