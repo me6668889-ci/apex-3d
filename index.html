@@ -991,6 +991,42 @@ async function loadModel(entry){
     root.traverse(n=>{ if(n.isMesh && /logo/i.test(((n.material && n.material.name)||'') + ' ' + (n.name||''))) n.visible = false; });
   }
 
+  /* Some donors ship every surface as a flat colour factor with no textures at all: the
+     Lancer Cedia (Booma) has 20 materials and zero images, so its chrome, grille, headlight
+     lenses and tail lights are all plain greys and a flat pure red. Finish those parts by
+     material name instead of by texture: chrome gets real metalness, lenses get glass and a
+     little emissive so they read as lamps, plastic goes satin black. */
+  const MAT_RECIPE = {
+    '36a509': {
+      'metal':       { color:0xdfe3e6, rough:.20, metal:1.0, noPaint:true },
+      'metal3':      { color:0xdfe3e6, rough:.16, metal:1.0, noPaint:true },
+      'plt1':        { color:0xe9eef2, rough:.05, metal:0.0, em:0xfff4dc, emI:.35, op:.92, trans:.35, noPaint:true },
+      'plt2':        { color:0xffa23a, rough:.18, metal:0.0, em:0xff8c14, emI:.30, op:.96, noPaint:true },
+      'reer_light':  { color:0xcf1f26, rough:.12, metal:0.0, em:0xff2a12, emI:.45, op:.96, noPaint:true },
+      'Black_Plastic':{ color:0x0e1114, rough:.55, metal:.15 },
+      'tire':        { color:0x0b0c0d, rough:.85, metal:0.0 }
+    }
+  };
+  const recipe = Object.keys(MAT_RECIPE).find(k=>String(entry.id||'').includes(k) || String(entry.file||'').includes(k));
+  if(recipe){
+    const R = MAT_RECIPE[recipe], done = new Set();
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material) return;
+      (Array.isArray(n.material)? n.material : [n.material]).forEach(m=>{
+        if(!m || done.has(m.uuid)) return;
+        const r = R[m.name]; if(!r) return; done.add(m.uuid);
+        if(r.color != null) m.color = new THREE.Color(r.color);
+        if(r.rough != null) m.roughness = r.rough;
+        if(r.metal != null) m.metalness = r.metal;
+        if(r.em != null){ m.emissive = new THREE.Color(r.em); m.emissiveIntensity = r.emI == null ? 1 : r.emI; }
+        if(r.op != null){ m.transparent = r.op < 1; m.opacity = r.op; }
+        if(r.trans != null && 'transmission' in m) m.transmission = r.trans;
+        if(r.noPaint){ m.userData.noPaint = true; n.userData.noPaint = true; }
+        m.needsUpdate = true;
+      });
+    });
+  }
+
   // procedural parts are authored in world metres on a counter-scaled mount
   const off = root.position.clone();
   const mount = new THREE.Group();

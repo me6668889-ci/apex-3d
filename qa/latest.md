@@ -14,6 +14,16 @@ What I did: for this model the body shell now drops its base colour map (keeping
 | BMW M3 E30 | Kit OFF, the model sits at an angle inside its own file. |
 | BMW M2 donor | Reference only, not in the catalogue. |
 
+## Booma grille and lights (by material)
+The Cedia file has 20 materials and zero textures: chrome, grille, headlights and tail lights are all plain grey factors plus a flat pure red. Finished them by material name (`MAT_RECIPE` in index.html, keyed per model):
+- chrome trim, window surrounds and the Mitsubishi badge: real metal, roughness .16-.20, and excluded from body paint so they stay chrome when you change colour
+- headlight lenses: clear glass with a warm emissive core
+- indicators: amber
+- tail lights: red lens with emissive
+- black plastic: satin dark
+
+`booma-lamps.png` is the result: silver badge and trim, glass headlights, clean black grille. Tail lamps are set the same way but I have not seen the rear of the car yet, so that is unverified.
+
 ## Decisions for you
 1. M3 E30: stays without a kit, or hand-tune its mount?
 2. Kit colour: dark carbon by default. Body colour instead?
