@@ -596,6 +596,8 @@ const state = { model:'b53782a00cc240a191d5d7d005af1423', paint:'stock', finish:
   headers:'stock', intercooler:'stock', cams:'stock', fuel:'pump',
   internals:'stock', nos:'none', cool:'stock', trans:'stock', body:'stock',
   elec:'stock', safety:'stock', lights:'stock', audio:'stock' };
+/* the build as it left the factory, frozen at boot: the compare view needs it to show what a change actually did */
+const STOCK_STATE = JSON.parse(JSON.stringify(state));
 
 const PAINTS = PALETTE;
 const FIN = FINISHES;
@@ -3627,7 +3629,7 @@ function openGarage(){
     <div class="gh"><b>${A?'الجراج':'Garage'}</b><span class="gcmp"><button id="gcmpbtn">${A?'قارن':'Compare'}</button><button id="gclose">×</button></span></div>
     <div class="gnow">
       <div><small>${A?'العربية الحالية':'Current build'}</small><b>${m.name}</b></div>
-      <div><small>${A?'إجمالي المصروف':'Total spent'}</small><b><bdi dir="ltr">${money(n.cost)}</bdi></b></div>
+      <div><small>${A?'قيمة العربية':'Car value'}</small><b><bdi dir="ltr">${money(n.cost)}</bdi></b></div>
       <div><small>${A?'القدرة':'Power'}</small><b><bdi dir="ltr">${Math.round(n.HP)}</bdi> ${A?'حصان':'hp'}</b></div>
     </div>
     <div class="gsave">
@@ -3635,7 +3637,8 @@ function openGarage(){
       <button id="gdo">${A?'احفظ العربية':'Save build'}</button>
     </div>
     <div class="glist">${rows}</div>
-    <div class="gfoot">${A?'محفوظ في المتصفح على الجهاز ده · مجموع اللي اتصرف على كل المحفوظات:':'Saved in this browser · total across saves:'} <b dir="ltr">${money(spent)}</b></div>
+    <div class="gfoot">${A?'محفوظ في المتصفح على الجهاز ده · قيمة كل المحفوظات:':'Saved in this browser · value of all saved builds:'} <b dir="ltr">${money(spent)}</b></div>
+    <div class="gfoot" style="opacity:.72">${A?'سعر الموديل في اللعبة تقدير توازن لعب، مش سعر سوق.':'The model price is a game-balance figure, not a market price.'}</div>
   </div>`;
   document.body.appendChild(ov);
   ov.addEventListener('click', e=>{
@@ -3663,7 +3666,8 @@ function compareSources(){
   const A = isAr();
   const list = [{ id:'cur', label: A ? 'العربية الحالية' : 'Current build', st: state }];
   garageList().forEach((g, i)=> list.push({ id:'g'+i, label: g.name, st: g.state }));
-  if(list.length === 1) list.push({ id:'stock', label: A ? 'ستوك' : 'Stock', st: null });
+  /* stock is always offered: comparing two identical builds shows a column of dashes */
+  list.push({ id:'stock', label: A ? 'ستوك (زي ما نزلت)' : 'Stock (as built)', st: Object.assign({}, STOCK_STATE, { model: state.model }) });
   return list;
 }
 function openCompare(){
@@ -3702,8 +3706,8 @@ function openCompare(){
   ov.innerHTML = `<div class="gbox" dir="${A ? 'rtl' : 'ltr'}">
     <div class="gh"><b>${A ? 'قارن تعديلين' : 'Compare two builds'}</b><button id="cclose">×</button></div>
     <div class="gnow" style="grid-template-columns:1fr 1fr">
-      <div><small>${A ? 'أ' : 'A'}</small><select id="cselA">${src.map((o, i)=>`<option value="${i}">${o.label}</option>`).join('')}</select></div>
-      <div><small>${A ? 'ب' : 'B'}</small><select id="cselB">${src.map((o, i)=>`<option value="${i}" ${i === Math.min(1, src.length - 1) ? 'selected' : ''}>${o.label}</option>`).join('')}</select></div>
+      <div><small>${A ? 'أ' : 'A'}</small><select id="cselA">${src.map((o, i)=>`<option value="${i}" ${i === src.length - 1 ? 'selected' : ''}>${o.label}</option>`).join('')}</select></div>
+      <div><small>${A ? 'ب' : 'B'}</small><select id="cselB">${src.map((o, i)=>`<option value="${i}" ${i === 0 ? 'selected' : ''}>${o.label}</option>`).join('')}</select></div>
     </div>
     <div class="glist"><table class="ctab"><thead><tr><th></th><th>${A ? 'أ' : 'A'}</th><th>${A ? 'ب' : 'B'}</th><th>${A ? 'الفرق' : 'Δ'}</th></tr></thead>
       <tbody id="cbody"></tbody></table></div>
