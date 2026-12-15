@@ -978,6 +978,10 @@ async function loadModel(entry){
       if(v > bodyV){ bodyV = v; body = bb; }
     });
     if(!body) return null;
+    /* The body shell alone: the union below can be pulled long by a floor slab or a
+       plate plane that sits inside the grown limit, and a box like that flips the
+       long-axis test below and yaws the whole car 90 degrees. */
+    carBoxOf.bodyBox = body;
     /* Only the car: these files ship floor slabs, shadow catchers and number-plate planes
        far outside the body (the G30's raw box measures 6.4 x 6.2 m for a 4.94 m sedan,
        the E34's 2.76 m tall for a 1.4 m car). Anything whose centre sits outside the body
@@ -994,7 +998,78 @@ async function loadModel(entry){
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = carBoxOf();
   let size = box.getSize(new THREE.Vector3());
-  if(size.z > size.x){ root.rotation.y = Math.PI/2; root.updateMatrixWorld(true);
+  /* Which way the car points is measured from the car's own vertices, not from a bounding
+     box. These files lie about boxes: the G30's meshes are split by MATERIAL, so every one
+     of them spans the whole car, and its box comes out 5.24 x 4.87 for a 4.94 m sedan - a
+     diagonal hull. A box test on that is a coin flip, and when it lands wrong the car is
+     left at an angle under a camera that is already three-quarter, so it reads as a flat
+     side view. The principal axis of the sampled vertices in the ground plane is the car's
+     length, whatever the boxes say. */
+  const principalYaw = (()=>{
+    root.updateMatrixWorld(true);
+    const pts = [], tmp = new THREE.Vector3();
+    let budget = 4000;
+    root.traverse(o=>{ if(!o.isMesh || budget <= 0) return;
+      for(let q=o; q && q!==root; q=q.parent){ if(q.visible === false) return; }
+      const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+      if(!pa) return;
+      const stride = Math.max(1, Math.floor(pa.count / 300));
+      for(let i=0; i<pa.count && budget>0; i+=stride){ tmp.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+        if(isFinite(tmp.x) && isFinite(tmp.z)){ pts.push(tmp.x, tmp.z); budget--; } } });
+    const n = pts.length / 2;
+    if(n < 40) return null;
+    let sx=0, sz=0; for(let i=0;i<pts.length;i+=2){ sx+=pts[i]; sz+=pts[i+1]; }
+    const cx=sx/n, cz=sz/n;
+    let sxx=0, szz=0, sxz=0;
+    for(let i=0;i<pts.length;i+=2){ const dx=pts[i]-cx, dz=pts[i+1]-cz;
+      sxx+=dx*dx; szz+=dz*dz; sxz+=dx*dz; }
+    sxx/=n; szz/=n; sxz/=n;
+    if(Math.abs(sxz) < 1e-9 && Math.abs(sxx-szz) < 1e-9) return null;
+    /* angle of the major axis measured from +X, in (-pi/2, pi/2] */
+    const theta = 0.5 * Math.atan2(2*sxz, sxx - szz);
+    const elong = Math.max(sxx,szz) / Math.max(1e-9, Math.min(sxx,szz));
+    return { theta, elong, n };
+  })();
+  let bodySz0 = (carBoxOf.bodyBox || box).getSize(new THREE.Vector3());
+  let needYaw = bodySz0.z > bodySz0.x;
+  window.__YAWDBG = { principalYaw, bodySz: [bodySz0.x, bodySz0.y, bodySz0.z], rotated: needYaw };
+  if(principalYaw && principalYaw.elong > 1.6){
+    /* Turn the car's own length onto X, then keep the existing 90 degree convention on top
+       so every model still loads nose-forwards under the fixed three-quarter camera. */
+    root.rotation.y = -principalYaw.theta; root.updateMatrixWorld(true);
+    box = carBoxOf(); size = box.getSize(new THREE.Vector3());
+    bodySz0 = (carBoxOf.bodyBox || box).getSize(new THREE.Vector3());
+    needYaw = bodySz0.z > bodySz0.x;
+    if(needYaw){ root.rotation.y = -principalYaw.theta + Math.PI/2; }
+    root.updateMatrixWorld(true);
+    /* Now point the nose down +X. The tip that sits lower is the nose: a bonnet falls away
+       below the boot lid or the wing on every car in this set, which is the same rule the
+       aero code already uses to find the rear. No guessing: if the two tips are within a
+       few centimetres of each other the model keeps the convention it loaded with and is
+       listed for review. */
+    { const al = carBoxOf(); const asz = al.getSize(new THREE.Vector3());
+      const tipTop = (sx)=>{ let top = -1e9; const v = new THREE.Vector3();
+        root.traverse(o=>{ if(!o.isMesh) return;
+          for(let q=o; q && q!==root; q=q.parent){ if(q.visible === false) return; }
+          const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position; if(!pa) return;
+          const stride = Math.max(1, Math.floor(pa.count/240));
+          for(let i=0;i<pa.count;i+=stride){ v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+            if((sx < 0 ? (v.x < al.min.x + asz.x*0.12) : (v.x > al.max.x - asz.x*0.12)) && v.y > top) top = v.y; } });
+        return top; };
+      const front = tipTop(-1), back = tipTop(1);
+      if(isFinite(front) && isFinite(back) && Math.abs(front - back) > asz.y*0.02 && front < back){
+        root.rotation.y += Math.PI; root.updateMatrixWorld(true);
+        box = carBoxOf(); size = box.getSize(new THREE.Vector3());
+        window.__YAWDBG.flipped = true;
+      } else if(isFinite(front) && isFinite(back)){
+        window.__YAWDBG.flipUncertain = Math.abs(front - back) <= asz.y*0.02;
+      }
+      window.__YAWDBG.tips = [ +front.toFixed(2), +back.toFixed(2) ];
+    }
+    box = carBoxOf(); size = box.getSize(new THREE.Vector3());
+    window.__YAWDBG.rotated = true;
+    window.__YAWDBG.applied = root.rotation.y;
+  } else if(needYaw){ root.rotation.y = Math.PI/2; root.updateMatrixWorld(true);
     box = carBoxOf(); size = box.getSize(new THREE.Vector3()); }
   const s = entry.len / Math.max(size.x, size.z, 0.001);
   root.scale.setScalar(s);
@@ -3184,6 +3259,10 @@ async function boot(){
   }
 }
 boot();
+/* cache the shell and the models so a second visit starts from disk */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 
 try{ addGarageBtn(); }catch(e){ console.warn(e); }
 window.APP = {THREE, state, applyBuild, loadModel, computeNums, openGarage, get MODELS3D(){return MODELS3D}, buildEnv, camera, scene, renderer, controls,
