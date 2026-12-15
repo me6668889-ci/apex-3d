@@ -546,7 +546,6 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildProcCar } from './preview/carproc.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -974,13 +973,6 @@ async function loadModel(entry){
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
   document.getElementById('load').hidden = false;
   let gltf = cache.get(entry.id);
-  /* A code-built car: no file to fetch, the mesh graph is generated in the page. It keeps
-     the same shape a loaded GLB has, so every pass below treats it like any other model. */
-  if(!gltf && entry.proc){
-    gltf = { scene: buildProcCar(entry.proc) };
-    cache.set(entry.id, gltf);
-    setLoadPct(100);
-  }
   if(!gltf){
     gltf = await new Promise((res, rej)=>loader.load(entry.file, res,
       (ev)=>{ if(ev && ev.total) setLoadPct(Math.round(ev.loaded/ev.total*100)); }, rej));
@@ -1069,9 +1061,7 @@ async function loadModel(entry){
      left at an angle under a camera that is already three-quarter, so it reads as a flat
      side view. The principal axis of the sampled vertices in the ground plane is the car's
      length, whatever the boxes say. */
-  /* A code-built car is authored in metres along +X with the nose forwards: it needs no
-     principal-axis fit, no length scaling and no tip flip, only centring on its own box. */
-  const principalYaw = entry.proc ? null : (()=>{
+  const principalYaw = (()=>{
     root.updateMatrixWorld(true);
     const pts = [], tmp = new THREE.Vector3();
     let budget = 4000;
@@ -1166,7 +1156,7 @@ async function loadModel(entry){
   })();
   const coreSz = coreBox ? coreBox.getSize(new THREE.Vector3()) : size;
   window.__COREDBG = coreBox ? { size: [+coreSz.x.toFixed(2), +coreSz.y.toFixed(2), +coreSz.z.toFixed(2)], box: [+size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2)] } : null;
-  const s = entry.proc ? 1 : entry.len / Math.max(coreSz.x, coreSz.z, 0.001);
+  const s = entry.len / Math.max(coreSz.x, coreSz.z, 0.001);
   root.scale.setScalar(s);
   root.updateMatrixWorld(true);
   box = carBoxOf();
@@ -1184,11 +1174,9 @@ async function loadModel(entry){
       const pc = (arr, p)=>{ const a = arr.slice().sort((m,n)=>m-n); return a[Math.min(a.length-1, Math.max(0, Math.floor(a.length*p)))]; };
       return new THREE.Box3(new THREE.Vector3(pc(xs,0.02), pc(ys,0.02), pc(zs,0.02)),
                             new THREE.Vector3(pc(xs,0.98), pc(ys,0.98), pc(zs,0.98))); })();
-    const c = entry.proc ? new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3())
-                         : (cb ? cb.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3()));
+    const c = cb ? cb.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
     root.position.x -= c.x; root.position.z -= c.z;
-    root.position.y -= (entry.proc ? new THREE.Box3().setFromObject(root).min.y
-                                   : (cb ? cb.min.y : box.min.y)); }
+    root.position.y -= (cb ? cb.min.y : box.min.y); }
   /* Then ground on the whole car as drawn: the length box is one shell, so its floor line
      is not the car's floor line, and a hidden duplicate shell used to set it. Lowest
      visible point (a tyre) lands exactly on y = 0. */
@@ -1983,10 +1971,7 @@ async function loadModel(entry){
   const P = 1;   // parts live in the scene, so their units are world metres
   const parts = new THREE.Group();
   parts.position.copy(carC);
-  /* A code-built car ships no aero kit: the kit meshes are modelled for the imported
-     donors and would stand around it as bare white slabs. Build the group, keep it out
-     of the scene. */
-  if(!entry.proc) scene.add(parts);
+  scene.add(parts);
   const P3 = (wx, wy, wz) => new THREE.Vector3(wx - carC.x, wy - carC.y, wz - carC.z);
   const ray = new THREE.Raycaster();
   const partMeshes = []; root.traverse(n=>{ if(n.isMesh) partMeshes.push(n); });
