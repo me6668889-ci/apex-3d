@@ -239,3 +239,11 @@ Still open on the same topic:
 - Shadow direction/softness not yet re-checked by eye after the grounding fix.
 
 Screenshots: qa/ground-g30.png, qa/ground-e34.png, qa/ground-r34.png.
+
+## Hotspots and the framing box (main's 06:28 review)
+
+1. Hotspots: the six pills (Aero/Glass/Paint/Wheels/Engine/Stance) covered about half the car in a phone-sized frame. They are now 19 px dots on the car; the word appears only on hover or keyboard focus, so the car stays visible. Same markup, CSS-only change plus wrapping the label in `.lb`.
+2. Framing box: `shownBox()` now measures the car only. It takes the biggest mesh as the body shell, grows that box by a quarter of its size, and drops any mesh whose centre falls outside it (floor slabs, shadow catchers, number-plate planes). Those were what made the G30's raw box 6.4 x 6.2 m for a 4.94 m sedan and the E34's 2.76 m tall for a 1.4 m car. Grounding and framing both read this box.
+3. Raw (unfiltered) model boxes for the record: G30 6.46 x 1.62 x 6.29, E34 5.06 x 2.76 x 3.88, R34 4.96 x 1.34 x 3.29. The gap between these and the real car dimensions is the junk the filter now ignores.
+
+Still open: E34 renders almost black with pale geometric patches on both front wings (materials/normals, and its default paint should start lighter), and its cast shadow sits further forward than the G30's so it still reads as floating. Next: contact shadow under each car, then the E34 material pass, then the full audit.

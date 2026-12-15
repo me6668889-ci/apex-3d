@@ -157,9 +157,13 @@ body.nohud .hud .g.dyno{display:none}
 .g .v small{font-size:9px;color:var(--muted);margin-inline-start:3px;font-weight:600}
 
 /* hotspots */
-.hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:5px;padding:3px 7px 3px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(10,13,18,.62);backdrop-filter:blur(6px);font-size:9px;font-weight:600;letter-spacing:.01em;color:#e4ebf4;white-space:nowrap;transition:.18s;opacity:.8}
-.hs:hover{border-color:var(--accent);background:rgba(255,77,46,.2);transform:translate(-50%,-50%) scale(1.06)}
-.hs b{width:12px;height:12px;border-radius:50%;background:var(--accent);color:#180703;display:grid;place-items:center;font-size:8.5px;line-height:1}
+/* A dot on the car, not a pill across it: the words appear on hover or focus, so the
+   car itself stays visible. */
+.hs{position:fixed;z-index:14;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:0;padding:0;width:19px;height:19px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(10,13,18,.55);backdrop-filter:blur(6px);font-size:9px;font-weight:600;letter-spacing:.01em;color:#e4ebf4;white-space:nowrap;overflow:hidden;justify-content:center;transition:width .16s,padding .16s,background .16s,border-color .16s;opacity:.72}
+.hs .lb{display:inline-block;width:0;opacity:0;overflow:hidden;transition:opacity .14s .02s,width .16s}
+.hs:hover,.hs:focus-visible{border-color:var(--accent);background:rgba(12,16,22,.9);opacity:1;width:auto;gap:6px;padding:3px 9px 3px 4px;justify-content:flex-start}
+.hs:hover .lb,.hs:focus-visible .lb{width:auto;opacity:1}
+.hs b{width:13px;height:13px;border-radius:50%;background:var(--accent);color:#180703;display:grid;place-items:center;font-size:9px;line-height:1;flex:none}
 .hs.off{display:none}
 
 /* loading + toast */
@@ -208,7 +212,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .opt{padding:8px 9px}
   .opt .nm{font-size:13.5px;line-height:1.3}
   .opt .ds{display:none}
-  .hs{padding:4px 8px 4px 5px;font-size:9.5px}
+  .hs{width:22px;height:22px}
   .hud.hidesm{display:none}
   .credit{display:none}
   .dock{left:10px;right:10px;transform:none;justify-content:flex-start}
@@ -524,7 +528,7 @@ function applyLang(){
   renderRail(); renderDock(); renderSheet(); renderHud();
   const selEntry = (typeof MODELS3D !== 'undefined' && MODELS3D.find && MODELS3D.find(m=>m.id===state.model)) || (typeof current !== 'undefined' && current && current.entry);
   if(selEntry) renderCredit(selEntry);
-  hsEls.forEach((el,i)=>{ el.innerHTML = `<b>+</b>${d.hotspots[HS[i].cat] || HS[i].label}`; });
+  hsEls.forEach((el,i)=>{ el.innerHTML = `<b>+</b><span class="lb">${d.hotspots[HS[i].cat] || HS[i].label}</span>`; });
 }
 
 
@@ -912,15 +916,29 @@ async function loadModel(entry){
      is why cars sat above the studio floor with a shadow underneath. */
   const shownBox = ()=>{
     root.updateMatrixWorld(true);
-    const b = new THREE.Box3(); let any = false;
+    const items = []; let body = null, bodyV = 0;
     root.traverse(o=>{
       if(!o.isMesh || !o.visible) return;
       for(let q = o; q && q !== root; q = q.parent){ if(q.visible === false) return; }
       const bb = new THREE.Box3().setFromObject(o);
       if(!isFinite(bb.min.x)) return;
-      b.union(bb); any = true;
+      const sz = bb.getSize(new THREE.Vector3()), v = sz.x*sz.y*sz.z;
+      items.push(bb);
+      if(v > bodyV){ bodyV = v; body = bb; }
     });
-    return any ? b : null;
+    if(!body) return null;
+    /* Only the car: these files ship floor slabs, shadow catchers and number-plate planes
+       far outside the body (the G30's raw box measures 6.4 x 6.2 m for a 4.94 m sedan,
+       the E34's 2.76 m tall for a 1.4 m car). Anything whose centre sits outside the body
+       shell grown by a quarter of its size is not the car, so it cannot set the floor
+       line or the framing box. */
+    const bs = body.getSize(new THREE.Vector3());
+    const pad = bs.clone().multiplyScalar(0.25);
+    const lim = new THREE.Box3(body.min.clone().sub(pad), body.max.clone().add(pad));
+    const b = new THREE.Box3(); let any = false;
+    items.forEach(bb=>{ if(!lim.containsPoint(bb.getCenter(new THREE.Vector3()))) return;
+      b.union(bb); any = true; });
+    return any ? b : body;
   };
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = carBoxOf();
