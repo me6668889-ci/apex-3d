@@ -666,7 +666,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "The front end is torn: under any paint the fender and engine guard break into loose white and red shards"
  },
  {
   "id": "15e67a3076494bb99ba7504c9913ceb5",
