@@ -27,5 +27,12 @@
   "width": 1.4,
   "label": "Mitsubishi Lancer Cedia 2003",
   "kitOn": true
+ },
+ "mitsubishi-lancer-ex-5219ad": {
+  "x": -2.0,
+  "y": 0.88,
+  "z": 0.0,
+  "width": 1.35,
+  "label": "Mitsubishi Lancer EX"
  }
 }

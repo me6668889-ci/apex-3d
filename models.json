@@ -1596,7 +1596,6 @@
   "name": "BMW M5 F10 30 Jahre",
   "kind": "car",
   "len": 4.899,
-  "quarantine": true,
   "file": "models_cars/bmw-5-series-f10-9eac54-hierarchy.glb",
   "license": "Not listed",
   "author": "Unlisted author",
@@ -1621,5 +1620,37 @@
   "wheel": "wheel",
   "vmax": 250,
   "accelK": 1.132
+ },
+ {
+  "id": "mitsubishi-lancer-ex-5219ad",
+  "name": "Mitsubishi Lancer EX",
+  "kind": "car",
+  "len": 4.57,
+  "file": "models_cars/mitsubishi-lancer-ex-5219ad.glb",
+  "license": "Not listed",
+  "author": "Unlisted author",
+  "source": "",
+  "brand": "Mitsubishi",
+  "real": true,
+  "weight": 1335,
+  "cd": 0.29,
+  "df": 22,
+  "price": 22000,
+  "shape": "saloon",
+  "eng": {
+   "hp": 155,
+   "tq": 199,
+   "redline": 6500,
+   "asp": "na"
+  },
+  "body": [
+   "paint",
+   "body"
+  ],
+  "wheel": "wheel",
+  "vmax": 200,
+  "yaw": 3.141592653589793,
+  "noAccel": true,
+  "camPad": 1.1
  }
 ]
