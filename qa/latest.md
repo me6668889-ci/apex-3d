@@ -514,3 +514,25 @@ Instrumented breakdown of the first load (`/tmp/marks.py`, desktop viewport, loc
 The 3.8 s is shader compilation and the first frame on the software renderer this sandbox has
 (no GPU), not application code. The real payload before the car is three Plex TTFs (about 720 KB)
 plus three.js core (1.37 MB) and the module graph.
+
+## Loading: payload before the first car
+
+Measured with `/tmp/waterfall.py` and `/tmp/perf.py` on the local server, with and without a
+250 ms delay per request:
+
+| what | before | after |
+| --- | --- | --- |
+| splash | fixed 2000 ms timer | leaves when the car is fitted, 400 ms floor, 1800 ms ceiling |
+| aero spoiler GLBs before the car | 2.83 MB (975 + 954 + 902 KB) | deferred to `requestIdleCallback` |
+| UI font before the car | 720 KB blocking | `media="print"` swap, non-blocking |
+| rail / dock / sheet builds | before the model request | after the car is on screen |
+| bytes before the first car | ~5.3 MB | ~2.46 MB (three.js 1.96 MB + the car 0.50 MB) |
+
+Time to the first car in this sandbox is 15-19 s and does not move with these changes, because
+the sandbox renders with SwiftShader (no GPU): the instrumented breakdown puts 3.9 s in the
+first render frame alone, against 0.45 s to fetch and parse the car, 0.6 s of paint
+classification and 0.07 s of island splitting. Those local seconds are not a phone's seconds,
+and the payload table above is the device-independent part.
+
+Next: Draco or meshopt on every GLB, split the big files (lancer 41.8 MB, porsche 22 MB, m2
+16 MB) out of the first load, cap textures at 1024, and add a service worker for repeat visits.

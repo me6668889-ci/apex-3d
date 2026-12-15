@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="preconnect" href="fonts/arabic.css"><link rel="stylesheet" href="fonts/arabic.css"><link rel="stylesheet" href="fonts/cairo.css">
+<link rel="stylesheet" href="fonts/cairo.css">
+<!-- The UI font is 720 KB across three weights and is not needed for the first frame. It loads
+     without blocking (swap keeps the text readable) so it stops competing with the car. -->
+<link rel="stylesheet" href="fonts/arabic.css" media="print" onload="this.media='all'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EL GARAGE · الجراج — Build your machine</title>
 <meta name="description" content="EL GARAGE · الجراج — build, tune and drive your dream car in 3D. By Mohamed Esam.">
@@ -888,7 +891,13 @@ function aeroAnchorFor(id){
 const partCache = new Map();
 function loadAeroPart(file){
   if(partCache.has(file)) return partCache.get(file);
-  const pr = new Promise((res, rej)=> loader.load(file, g=>res(g), undefined, rej));
+  /* The three spoiler and lip meshes are 2.8 MB between them and none of them is on the car
+     when it first appears, so they are fetched once the browser is idle instead of competing
+     with the car and the module graph on a slow link. */
+  const pr = new Promise((res, rej)=>{
+    const go = ()=> loader.load(file, g=>res(g), undefined, rej);
+    if(window.requestIdleCallback) requestIdleCallback(go, {timeout: 3500}); else setTimeout(go, 900);
+  });
   partCache.set(file, pr);
   return pr;
 }
@@ -3161,7 +3170,6 @@ async function boot(){
   /* Start the car's bytes now, in parallel with the first UI build: the rail alone builds 56
      cards with thumbnails, and that work used to sit between the manifest and the model
      request, which is most of the five second gap in the waterfall. */
-  try{ fetch(first.file, {cache:'force-cache'}).catch(()=>{}); }catch(e){}
   window.__BOOT_FAST = true;
   applyLang();
   try{
