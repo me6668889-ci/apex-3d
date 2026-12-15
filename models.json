@@ -1,1570 +1,1572 @@
 [
- {
-  "id": "ff8fb2251dfa4bb9979e7022c5a6666c",
-  "name": "Nissan Skyline R34 GT-R",
-  "kind": "car",
-  "len": 4.6,
-  "file": "models_real_c/nissan-skyline-r34-gt-r-ff8fb2.glb",
-  "license": "CC Attribution",
-  "author": "Lexyc16",
-  "source": "https://sketchfab.com/3d-models/none-ff8fb2251dfa4bb9979e7022c5a6666c",
-  "brand": "Nissan",
-  "real": true,
-  "weight": 1560,
-  "cd": 0.32,
-  "df": 20,
-  "price": 55000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 276,
-   "tq": 392,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "ff8fb2251dfa4bb9979e7022c5a6666c",
+    "name": "Nissan Skyline R34 GT-R",
+    "kind": "car",
+    "len": 4.6,
+    "file": "models_real_c/nissan-skyline-r34-gt-r-ff8fb2.glb",
+    "license": "CC Attribution",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/none-ff8fb2251dfa4bb9979e7022c5a6666c",
+    "brand": "Nissan",
+    "real": true,
+    "weight": 1560,
+    "cd": 0.32,
+    "df": 20,
+    "price": 55000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 276,
+      "tq": 392,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "ac3c7013434e403e8faff87948caf422",
-  "name": "BMW M3 E30",
-  "kind": "car",
-  "len": 4.36,
-  "file": "models_real_c/free-bmw-m3-e30-ac3c70.glb",
-  "license": "CC Attribution",
-  "author": "Martin Trafas",
-  "source": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1200,
-  "cd": 0.32,
-  "df": 20,
-  "price": 42000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 192,
-   "tq": 230,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "ac3c7013434e403e8faff87948caf422",
+    "name": "BMW M3 E30",
+    "kind": "car",
+    "len": 4.36,
+    "file": "models_real_c/free-bmw-m3-e30-ac3c70.glb",
+    "license": "CC Attribution",
+    "author": "Martin Trafas",
+    "source": "https://sketchfab.com/3d-models/none-ac3c7013434e403e8faff87948caf422",
+    "brand": "BMW",
+    "real": true,
+    "weight": 1200,
+    "cd": 0.32,
+    "df": 20,
+    "price": 42000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 192,
+      "tq": 230,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "8e87379f40fd40dcac0a751e22c1a188",
-  "name": "BMW M4 f82",
-  "kind": "car",
-  "len": 4.67,
-  "file": "models_real_c/bmw-m4-f82-8e8737.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-8e87379f40fd40dcac0a751e22c1a188",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1572,
-  "cd": 0.32,
-  "df": 20,
-  "price": 78000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 425,
-   "tq": 550,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "8e87379f40fd40dcac0a751e22c1a188",
+    "name": "BMW M4 f82",
+    "kind": "car",
+    "len": 4.67,
+    "file": "models_real_c/bmw-m4-f82-8e8737.glb",
+    "license": "CC Attribution",
+    "author": "Black Snow",
+    "source": "https://sketchfab.com/3d-models/none-8e87379f40fd40dcac0a751e22c1a188",
+    "brand": "BMW",
+    "real": true,
+    "weight": 1572,
+    "cd": 0.32,
+    "df": 20,
+    "price": 78000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 425,
+      "tq": 550,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "ffe1a3a1bcb34e0bb80f1aa41c9edb46",
-  "name": "BMW E34",
-  "kind": "car",
-  "len": 4.72,
-  "file": "models_real_c/bmw-e34-stance-style-ffe1a3.glb",
-  "license": "CC Attribution",
-  "author": "Myedsu",
-  "source": "https://sketchfab.com/3d-models/none-ffe1a3a1bcb34e0bb80f1aa41c9edb46",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1450,
-  "cd": 0.32,
-  "df": 20,
-  "price": 38000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 190,
-   "tq": 250,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "ffe1a3a1bcb34e0bb80f1aa41c9edb46",
+    "name": "BMW E34",
+    "kind": "car",
+    "len": 4.72,
+    "file": "models_real_c/bmw-e34-stance-style-ffe1a3.glb",
+    "license": "CC Attribution",
+    "author": "Myedsu",
+    "source": "https://sketchfab.com/3d-models/none-ffe1a3a1bcb34e0bb80f1aa41c9edb46",
+    "brand": "BMW",
+    "real": true,
+    "weight": 1450,
+    "cd": 0.32,
+    "df": 20,
+    "price": 38000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 190,
+      "tq": 250,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "6da5092ee455446cb050e4c6b4a3ac05",
-  "name": "2023 Bugatti Chiron Profilee",
-  "kind": "car",
-  "len": 4.54,
-  "file": "models_real_c/2023-bugatti-chiron-profilee-6da509.glb",
-  "license": "CC Attribution",
-  "author": "DisneyCars",
-  "source": "https://sketchfab.com/3d-models/none-6da5092ee455446cb050e4c6b4a3ac05",
-  "brand": "Bugatti",
-  "real": true,
-  "weight": 1996,
-  "cd": 0.32,
-  "df": 20,
-  "price": 2400000,
-  "shape": "super",
-  "eng": {
-   "hp": 1500,
-   "tq": 1600,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "6da5092ee455446cb050e4c6b4a3ac05",
+    "name": "2023 Bugatti Chiron Profilee",
+    "kind": "car",
+    "len": 4.54,
+    "file": "models_real_c/2023-bugatti-chiron-profilee-6da509.glb",
+    "license": "CC Attribution",
+    "author": "DisneyCars",
+    "source": "https://sketchfab.com/3d-models/none-6da5092ee455446cb050e4c6b4a3ac05",
+    "brand": "Bugatti",
+    "real": true,
+    "weight": 1996,
+    "cd": 0.32,
+    "df": 20,
+    "price": 2400000,
+    "shape": "super",
+    "eng": {
+      "hp": 1500,
+      "tq": 1600,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "2b509d1bce104224b147c81757f6f43a",
-  "name": "Chevrolet Corvette",
-  "kind": "car",
-  "len": 4.49,
-  "file": "models_real_c/chevrolet-corvette-c7-2b509d.glb",
-  "license": "CC Attribution",
-  "author": "Martin Trafas",
-  "source": "https://sketchfab.com/3d-models/none-2b509d1bce104224b147c81757f6f43a",
-  "brand": "Chevrolet",
-  "real": true,
-  "weight": 1567,
-  "cd": 0.32,
-  "df": 20,
-  "price": 72000,
-  "shape": "sports",
-  "eng": {
-   "hp": 455,
-   "tq": 624,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "2b509d1bce104224b147c81757f6f43a",
+    "name": "Chevrolet Corvette",
+    "kind": "car",
+    "len": 4.49,
+    "file": "models_real_c/chevrolet-corvette-c7-2b509d.glb",
+    "license": "CC Attribution",
+    "author": "Martin Trafas",
+    "source": "https://sketchfab.com/3d-models/none-2b509d1bce104224b147c81757f6f43a",
+    "brand": "Chevrolet",
+    "real": true,
+    "weight": 1567,
+    "cd": 0.32,
+    "df": 20,
+    "price": 72000,
+    "shape": "sports",
+    "eng": {
+      "hp": 455,
+      "tq": 624,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "bce35ef0c10d41fdb3f7d8c4225144d2",
-  "name": "Chevrolet Impala 1967",
-  "kind": "car",
-  "len": 5.3,
-  "file": "models_real_c/chevrolet-impala-1967-bce35e.glb",
-  "license": "CC Attribution",
-  "author": "Eques_inferno",
-  "source": "https://sketchfab.com/3d-models/none-bce35ef0c10d41fdb3f7d8c4225144d2",
-  "brand": "Chevrolet",
-  "real": true,
-  "weight": 1700,
-  "cd": 0.32,
-  "df": 20,
-  "price": 34000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 325,
-   "tq": 480,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "bce35ef0c10d41fdb3f7d8c4225144d2",
+    "name": "Chevrolet Impala 1967",
+    "kind": "car",
+    "len": 5.3,
+    "file": "models_real_c/chevrolet-impala-1967-bce35e.glb",
+    "license": "CC Attribution",
+    "author": "Eques_inferno",
+    "source": "https://sketchfab.com/3d-models/none-bce35ef0c10d41fdb3f7d8c4225144d2",
+    "brand": "Chevrolet",
+    "real": true,
+    "weight": 1700,
+    "cd": 0.32,
+    "df": 20,
+    "price": 34000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 325,
+      "tq": 480,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "e9c677d1c6a3454ebb4746a160129386",
-  "name": "Camaro LS-DC",
-  "kind": "car",
-  "len": 4.78,
-  "file": "models_real_c/camaro-ls-dc-e9c677.glb",
-  "license": "CC Attribution",
-  "author": "SDC PERFORMANCE\u2122\ufe0f",
-  "source": "https://sketchfab.com/3d-models/none-e9c677d1c6a3454ebb4746a160129386",
-  "brand": "Chevrolet",
-  "real": true,
-  "weight": 1700,
-  "cd": 0.32,
-  "df": 20,
-  "price": 48000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 455,
-   "tq": 614,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "e9c677d1c6a3454ebb4746a160129386",
+    "name": "Camaro LS-DC",
+    "kind": "car",
+    "len": 4.78,
+    "file": "models_real_c/camaro-ls-dc-e9c677.glb",
+    "license": "CC Attribution",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/none-e9c677d1c6a3454ebb4746a160129386",
+    "brand": "Chevrolet",
+    "real": true,
+    "weight": 1700,
+    "cd": 0.32,
+    "df": 20,
+    "price": 48000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 455,
+      "tq": 614,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "2c1f18d2f0214cb7a746fc5dd2baeebe",
-  "name": "Dodge CHALLENGER",
-  "kind": "car",
-  "len": 5.02,
-  "file": "models_real_c/dodge-challenger-2c1f18.glb",
-  "license": "CC Attribution",
-  "author": "Gesy",
-  "source": "https://sketchfab.com/3d-models/none-2c1f18d2f0214cb7a746fc5dd2baeebe",
-  "brand": "Dodge",
-  "real": true,
-  "weight": 1900,
-  "cd": 0.32,
-  "df": 20,
-  "price": 45000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 485,
-   "tq": 644,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "2c1f18d2f0214cb7a746fc5dd2baeebe",
+    "name": "Dodge CHALLENGER",
+    "kind": "car",
+    "len": 5.02,
+    "file": "models_real_c/dodge-challenger-2c1f18.glb",
+    "license": "CC Attribution",
+    "author": "Gesy",
+    "source": "https://sketchfab.com/3d-models/none-2c1f18d2f0214cb7a746fc5dd2baeebe",
+    "brand": "Dodge",
+    "real": true,
+    "weight": 1900,
+    "cd": 0.32,
+    "df": 20,
+    "price": 45000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 485,
+      "tq": 644,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "54d229c2c0ff4eac8bc872f50b25e36c",
-  "name": "Dodge Challenger SRT DEMON",
-  "kind": "car",
-  "len": 5.01,
-  "file": "models_real_c/dodge-challenger-srt-demon-sdc-54d229.glb",
-  "license": "CC Attribution",
-  "author": "SDC PERFORMANCE\u2122\ufe0f",
-  "source": "https://sketchfab.com/3d-models/none-54d229c2c0ff4eac8bc872f50b25e36c",
-  "brand": "Dodge",
-  "real": true,
-  "weight": 1941,
-  "cd": 0.32,
-  "df": 20,
-  "price": 90000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 840,
-   "tq": 1044,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "54d229c2c0ff4eac8bc872f50b25e36c",
+    "name": "Dodge Challenger SRT DEMON",
+    "kind": "car",
+    "len": 5.01,
+    "file": "models_real_c/dodge-challenger-srt-demon-sdc-54d229.glb",
+    "license": "CC Attribution",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/none-54d229c2c0ff4eac8bc872f50b25e36c",
+    "brand": "Dodge",
+    "real": true,
+    "weight": 1941,
+    "cd": 0.32,
+    "df": 20,
+    "price": 90000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 840,
+      "tq": 1044,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "38a1fd572beb433fa2d26d8c1070c8fa",
-  "name": "Dodge Challenger SRT",
-  "kind": "car",
-  "len": 5.02,
-  "file": "models_real_c/free-dodge-challenger-srt-38a1fd.glb",
-  "license": "CC Attribution",
-  "author": "SDC PERFORMANCE\u2122\ufe0f",
-  "source": "https://sketchfab.com/3d-models/none-38a1fd572beb433fa2d26d8c1070c8fa",
-  "brand": "Dodge",
-  "real": true,
-  "weight": 1900,
-  "cd": 0.32,
-  "df": 20,
-  "price": 45000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 485,
-   "tq": 644,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "38a1fd572beb433fa2d26d8c1070c8fa",
+    "name": "Dodge Challenger SRT",
+    "kind": "car",
+    "len": 5.02,
+    "file": "models_real_c/free-dodge-challenger-srt-38a1fd.glb",
+    "license": "CC Attribution",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/none-38a1fd572beb433fa2d26d8c1070c8fa",
+    "brand": "Dodge",
+    "real": true,
+    "weight": 1900,
+    "cd": 0.32,
+    "df": 20,
+    "price": 45000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 485,
+      "tq": 644,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "ee644039cc634ae88be57e68a83c4aeb",
-  "name": "Motorcycle",
-  "kind": "moto",
-  "len": 2.07,
-  "file": "models_real_c/motorcycle-ducati-super-sports-ee6440.glb",
-  "license": "CC Attribution",
-  "author": "Noah",
-  "source": "https://sketchfab.com/3d-models/none-ee644039cc634ae88be57e68a83c4aeb",
-  "brand": "Ducati",
-  "real": true,
-  "weight": 200,
-  "cd": 0.6,
-  "df": 0,
-  "price": 22000,
-  "shape": "bike",
-  "eng": {
-   "hp": 210,
-   "tq": 130,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "ee644039cc634ae88be57e68a83c4aeb",
+    "name": "Motorcycle",
+    "kind": "moto",
+    "len": 2.07,
+    "file": "models_real_c/motorcycle-ducati-super-sports-ee6440.glb",
+    "license": "CC Attribution",
+    "author": "Noah",
+    "source": "https://sketchfab.com/3d-models/none-ee644039cc634ae88be57e68a83c4aeb",
+    "brand": "Ducati",
+    "real": true,
+    "weight": 200,
+    "cd": 0.6,
+    "df": 0,
+    "price": 22000,
+    "shape": "bike",
+    "eng": {
+      "hp": 210,
+      "tq": 130,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "47f87e3d70f644289e34cbff91255d0c",
-  "name": "Ducati Panigale V4",
-  "kind": "moto",
-  "len": 2.1,
-  "file": "models_real_c/ducati-panigale-v4-47f87e.glb",
-  "license": "CC Attribution",
-  "author": "ROY",
-  "source": "https://sketchfab.com/3d-models/none-47f87e3d70f644289e34cbff91255d0c",
-  "brand": "Ducati",
-  "real": true,
-  "weight": 195,
-  "cd": 0.6,
-  "df": 0,
-  "price": 26000,
-  "shape": "bike",
-  "eng": {
-   "hp": 214,
-   "tq": 124,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "47f87e3d70f644289e34cbff91255d0c",
+    "name": "Ducati Panigale V4",
+    "kind": "moto",
+    "len": 2.1,
+    "file": "models_real_c/ducati-panigale-v4-47f87e.glb",
+    "license": "CC Attribution",
+    "author": "ROY",
+    "source": "https://sketchfab.com/3d-models/none-47f87e3d70f644289e34cbff91255d0c",
+    "brand": "Ducati",
+    "real": true,
+    "weight": 195,
+    "cd": 0.6,
+    "df": 0,
+    "price": 26000,
+    "shape": "bike",
+    "eng": {
+      "hp": 214,
+      "tq": 124,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "8c0632e4c54249758114490390f0b73f",
-  "name": "2021 Ducati Panigale V4 SP",
-  "kind": "moto",
-  "len": 2.1,
-  "file": "models_real_c/2021-ducati-panigale-v4-sp-8c0632.glb",
-  "license": "CC Attribution",
-  "author": "Carlito",
-  "source": "https://sketchfab.com/3d-models/none-8c0632e4c54249758114490390f0b73f",
-  "brand": "Ducati",
-  "real": true,
-  "weight": 194,
-  "cd": 0.6,
-  "df": 0,
-  "price": 32000,
-  "shape": "bike",
-  "eng": {
-   "hp": 214,
-   "tq": 124,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "8c0632e4c54249758114490390f0b73f",
+    "name": "2021 Ducati Panigale V4 SP",
+    "kind": "moto",
+    "len": 2.1,
+    "file": "models_real_c/2021-ducati-panigale-v4-sp-8c0632.glb",
+    "license": "CC Attribution",
+    "author": "Carlito",
+    "source": "https://sketchfab.com/3d-models/none-8c0632e4c54249758114490390f0b73f",
+    "brand": "Ducati",
+    "real": true,
+    "weight": 194,
+    "cd": 0.6,
+    "df": 0,
+    "price": 32000,
+    "shape": "bike",
+    "eng": {
+      "hp": 214,
+      "tq": 124,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "52a66c41cfcd4f999fb1b1c49bf24d70",
-  "name": "Ferrari f40",
-  "kind": "car",
-  "len": 4.36,
-  "file": "models_real_c/ferrari-f40-52a66c.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-52a66c41cfcd4f999fb1b1c49bf24d70",
-  "brand": "Ferrari",
-  "real": true,
-  "weight": 1369,
-  "cd": 0.32,
-  "df": 20,
-  "price": 320000,
-  "shape": "super",
-  "eng": {
-   "hp": 471,
-   "tq": 577,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "52a66c41cfcd4f999fb1b1c49bf24d70",
+    "name": "Ferrari f40",
+    "kind": "car",
+    "len": 4.36,
+    "file": "models_real_c/ferrari-f40-52a66c.glb",
+    "license": "CC Attribution",
+    "author": "Black Snow",
+    "source": "https://sketchfab.com/3d-models/none-52a66c41cfcd4f999fb1b1c49bf24d70",
+    "brand": "Ferrari",
+    "real": true,
+    "weight": 1369,
+    "cd": 0.32,
+    "df": 20,
+    "price": 320000,
+    "shape": "super",
+    "eng": {
+      "hp": 471,
+      "tq": 577,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "2c80c667232544649328cf3589921bcd",
-  "name": "2023 Ferrari SF90 XX Stradale",
-  "kind": "car",
-  "len": 4.85,
-  "file": "models_real_c/2023-ferrari-sf90-xx-stradale-2c80c6.glb",
-  "license": "CC Attribution",
-  "author": "Ddiaz Design",
-  "source": "https://sketchfab.com/3d-models/none-2c80c667232544649328cf3589921bcd",
-  "brand": "Ferrari",
-  "real": true,
-  "weight": 1560,
-  "cd": 0.32,
-  "df": 20,
-  "price": 480000,
-  "shape": "super",
-  "eng": {
-   "hp": 1030,
-   "tq": 804,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "2c80c667232544649328cf3589921bcd",
+    "name": "2023 Ferrari SF90 XX Stradale",
+    "kind": "car",
+    "len": 4.85,
+    "file": "models_real_c/2023-ferrari-sf90-xx-stradale-2c80c6.glb",
+    "license": "CC Attribution",
+    "author": "Ddiaz Design",
+    "source": "https://sketchfab.com/3d-models/none-2c80c667232544649328cf3589921bcd",
+    "brand": "Ferrari",
+    "real": true,
+    "weight": 1560,
+    "cd": 0.32,
+    "df": 20,
+    "price": 480000,
+    "shape": "super",
+    "eng": {
+      "hp": 1030,
+      "tq": 804,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "16c28f5b3ed24991ac3d1208f4a8bc1f",
-  "name": "Ferrari 488 Pista Widebody",
-  "kind": "car",
-  "len": 4.61,
-  "file": "models_real_c/ferrari-488-pista-widebody-16c28f.glb",
-  "license": "CC Attribution",
-  "author": "gg7747boyz",
-  "source": "https://sketchfab.com/3d-models/none-16c28f5b3ed24991ac3d1208f4a8bc1f",
-  "brand": "Ferrari",
-  "real": true,
-  "weight": 1385,
-  "cd": 0.32,
-  "df": 20,
-  "price": 280000,
-  "shape": "super",
-  "eng": {
-   "hp": 710,
-   "tq": 770,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "16c28f5b3ed24991ac3d1208f4a8bc1f",
+    "name": "Ferrari 488 Pista Widebody",
+    "kind": "car",
+    "len": 4.61,
+    "file": "models_real_c/ferrari-488-pista-widebody-16c28f.glb",
+    "license": "CC Attribution",
+    "author": "gg7747boyz",
+    "source": "https://sketchfab.com/3d-models/none-16c28f5b3ed24991ac3d1208f4a8bc1f",
+    "brand": "Ferrari",
+    "real": true,
+    "weight": 1385,
+    "cd": 0.32,
+    "df": 20,
+    "price": 280000,
+    "shape": "super",
+    "eng": {
+      "hp": 710,
+      "tq": 770,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "80b0cdeb364b4223a006f3be12f16dc4",
-  "name": "1987 Ferrari F40",
-  "kind": "car",
-  "len": 4.36,
-  "file": "models_real_c/1987-ferrari-f40-80b0cd.glb",
-  "license": "CC Attribution",
-  "author": "Ddiaz Design",
-  "source": "https://sketchfab.com/3d-models/none-80b0cdeb364b4223a006f3be12f16dc4",
-  "brand": "Ferrari",
-  "real": true,
-  "weight": 1369,
-  "cd": 0.32,
-  "df": 20,
-  "price": 320000,
-  "shape": "super",
-  "eng": {
-   "hp": 471,
-   "tq": 577,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "80b0cdeb364b4223a006f3be12f16dc4",
+    "name": "1987 Ferrari F40",
+    "kind": "car",
+    "len": 4.36,
+    "file": "models_real_c/1987-ferrari-f40-80b0cd.glb",
+    "license": "CC Attribution",
+    "author": "Ddiaz Design",
+    "source": "https://sketchfab.com/3d-models/none-80b0cdeb364b4223a006f3be12f16dc4",
+    "brand": "Ferrari",
+    "real": true,
+    "weight": 1369,
+    "cd": 0.32,
+    "df": 20,
+    "price": 320000,
+    "shape": "super",
+    "eng": {
+      "hp": 471,
+      "tq": 577,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "840ede58ed40499a9cf332e25129f0b2",
-  "name": "Ford F150 Raptor Police",
-  "kind": "car",
-  "len": 5.9,
-  "file": "models_real_c/ford-f150-raptor-police-2026-update-840ede.glb",
-  "license": "CC Attribution",
-  "author": "Vehsource | VHS Mods",
-  "source": "https://sketchfab.com/3d-models/none-840ede58ed40499a9cf332e25129f0b2",
-  "brand": "Ford",
-  "real": true,
-  "weight": 2500,
-  "cd": 0.32,
-  "df": 20,
-  "price": 68000,
-  "shape": "truck",
-  "eng": {
-   "hp": 450,
-   "tq": 690,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "840ede58ed40499a9cf332e25129f0b2",
+    "name": "Ford F150 Raptor Police",
+    "kind": "car",
+    "len": 5.9,
+    "file": "models_real_c/ford-f150-raptor-police-2026-update-840ede.glb",
+    "license": "CC Attribution",
+    "author": "Vehsource | VHS Mods",
+    "source": "https://sketchfab.com/3d-models/none-840ede58ed40499a9cf332e25129f0b2",
+    "brand": "Ford",
+    "real": true,
+    "weight": 2500,
+    "cd": 0.32,
+    "df": 20,
+    "price": 68000,
+    "shape": "truck",
+    "eng": {
+      "hp": 450,
+      "tq": 690,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "91a5454aaf02492a9c7e959b8eb6db9f",
-  "name": "Ford Mustang John Bowe 1969",
-  "kind": "car",
-  "len": 4.92,
-  "file": "models_real_c/ford-mustang-john-bowe-1969-www-vecarz-com-91a545.glb",
-  "license": "CC Attribution",
-  "author": "vecarz",
-  "source": "https://sketchfab.com/3d-models/none-91a5454aaf02492a9c7e959b8eb6db9f",
-  "brand": "Ford",
-  "real": true,
-  "weight": 1500,
-  "cd": 0.32,
-  "df": 20,
-  "price": 52000,
-  "shape": "muscle",
-  "eng": {
-   "hp": 335,
-   "tq": 550,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "91a5454aaf02492a9c7e959b8eb6db9f",
+    "name": "Ford Mustang John Bowe 1969",
+    "kind": "car",
+    "len": 4.92,
+    "file": "models_real_c/ford-mustang-john-bowe-1969-www-vecarz-com-91a545.glb",
+    "license": "CC Attribution",
+    "author": "vecarz",
+    "source": "https://sketchfab.com/3d-models/none-91a5454aaf02492a9c7e959b8eb6db9f",
+    "brand": "Ford",
+    "real": true,
+    "weight": 1500,
+    "cd": 0.32,
+    "df": 20,
+    "price": 52000,
+    "shape": "muscle",
+    "eng": {
+      "hp": 335,
+      "tq": 550,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "dd6c3effdb1e43ecadace447ccbda68d",
-  "name": "2006 Ford GT LM Spec ll Test Car",
-  "kind": "car",
-  "len": 4.65,
-  "file": "models_real_c/2006-ford-gt-lm-spec-ll-test-car-dd6c3e.glb",
-  "license": "CC Attribution",
-  "author": "kevin (\u30b1\u30d3\u30f3)",
-  "source": "https://sketchfab.com/3d-models/none-dd6c3effdb1e43ecadace447ccbda68d",
-  "brand": "Ford",
-  "real": true,
-  "weight": 1200,
-  "cd": 0.32,
-  "df": 20,
-  "price": 250000,
-  "shape": "super",
-  "eng": {
-   "hp": 500,
-   "tq": 700,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "dd6c3effdb1e43ecadace447ccbda68d",
+    "name": "2006 Ford GT LM Spec ll Test Car",
+    "kind": "car",
+    "len": 4.65,
+    "file": "models_real_c/2006-ford-gt-lm-spec-ll-test-car-dd6c3e.glb",
+    "license": "CC Attribution",
+    "author": "kevin (ケビン)",
+    "source": "https://sketchfab.com/3d-models/none-dd6c3effdb1e43ecadace447ccbda68d",
+    "brand": "Ford",
+    "real": true,
+    "weight": 1200,
+    "cd": 0.32,
+    "df": 20,
+    "price": 250000,
+    "shape": "super",
+    "eng": {
+      "hp": 500,
+      "tq": 700,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "79dc00298bf449d7bcfdf6eb32bd15ac",
-  "name": "Harley-Davidson Police",
-  "kind": "moto",
-  "len": 2.4,
-  "file": "models_real_c/harley-davidson-police-79dc00.glb",
-  "license": "CC Attribution",
-  "author": "Comrade1280",
-  "source": "https://sketchfab.com/3d-models/none-79dc00298bf449d7bcfdf6eb32bd15ac",
-  "brand": "Harley-Davidson",
-  "real": true,
-  "weight": 350,
-  "cd": 0.6,
-  "df": 0,
-  "price": 21000,
-  "shape": "bike",
-  "eng": {
-   "hp": 90,
-   "tq": 150,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "79dc00298bf449d7bcfdf6eb32bd15ac",
+    "name": "Harley-Davidson Police",
+    "kind": "moto",
+    "len": 2.4,
+    "file": "models_real_c/harley-davidson-police-79dc00.glb",
+    "license": "CC Attribution",
+    "author": "Comrade1280",
+    "source": "https://sketchfab.com/3d-models/none-79dc00298bf449d7bcfdf6eb32bd15ac",
+    "brand": "Harley-Davidson",
+    "real": true,
+    "weight": 350,
+    "cd": 0.6,
+    "df": 0,
+    "price": 21000,
+    "shape": "bike",
+    "eng": {
+      "hp": 90,
+      "tq": 150,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "15e67a3076494bb99ba7504c9913ceb5",
-  "name": "Harley-Davidson Seventy-Two HD FXT 2015",
-  "kind": "moto",
-  "len": 2.35,
-  "file": "models_real_c/harley-davidson-seventy-two-hd-fxt-2015-15e67a.glb",
-  "license": "CC Attribution",
-  "author": "\u15e9\u14aaE\u166d. K\u15e9.\ud83d\ude97",
-  "source": "https://sketchfab.com/3d-models/none-15e67a3076494bb99ba7504c9913ceb5",
-  "brand": "Harley-Davidson",
-  "real": true,
-  "weight": 250,
-  "cd": 0.6,
-  "df": 0,
-  "price": 14000,
-  "shape": "bike",
-  "eng": {
-   "hp": 75,
-   "tq": 130,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "15e67a3076494bb99ba7504c9913ceb5",
+    "name": "Harley-Davidson Seventy-Two HD FXT 2015",
+    "kind": "moto",
+    "len": 2.35,
+    "file": "models_real_c/harley-davidson-seventy-two-hd-fxt-2015-15e67a.glb",
+    "license": "CC Attribution",
+    "author": "ᗩᒪE᙭. Kᗩ.🚗",
+    "source": "https://sketchfab.com/3d-models/none-15e67a3076494bb99ba7504c9913ceb5",
+    "brand": "Harley-Davidson",
+    "real": true,
+    "weight": 250,
+    "cd": 0.6,
+    "df": 0,
+    "price": 14000,
+    "shape": "bike",
+    "eng": {
+      "hp": 75,
+      "tq": 130,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "9923aaa519334f48b8dd44fd792475ed",
-  "name": "Harley Davidson Motorcycle EL OHV V-TWIN",
-  "kind": "moto",
-  "len": 2.3,
-  "file": "models_real_c/harley-davidson-motorcycle-el-ohv-v-twin-9923aa.glb",
-  "license": "CC Attribution",
-  "author": "matias_romero",
-  "source": "https://sketchfab.com/3d-models/none-9923aaa519334f48b8dd44fd792475ed",
-  "brand": "Harley-Davidson",
-  "real": true,
-  "weight": 220,
-  "cd": 0.6,
-  "df": 0,
-  "price": 18000,
-  "shape": "bike",
-  "eng": {
-   "hp": 40,
-   "tq": 90,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "9923aaa519334f48b8dd44fd792475ed",
+    "name": "Harley Davidson Motorcycle EL OHV V-TWIN",
+    "kind": "moto",
+    "len": 2.3,
+    "file": "models_real_c/harley-davidson-motorcycle-el-ohv-v-twin-9923aa.glb",
+    "license": "CC Attribution",
+    "author": "matias_romero",
+    "source": "https://sketchfab.com/3d-models/none-9923aaa519334f48b8dd44fd792475ed",
+    "brand": "Harley-Davidson",
+    "real": true,
+    "weight": 220,
+    "cd": 0.6,
+    "df": 0,
+    "price": 18000,
+    "shape": "bike",
+    "eng": {
+      "hp": 40,
+      "tq": 90,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "1cc15628a00a4739a6b6c01128927c8d",
-  "name": "Honda NSX 1990",
-  "kind": "car",
-  "len": 4.43,
-  "file": "models_real_c/honda-nsx-1990-1cc156.glb",
-  "license": "CC Attribution",
-  "author": "Lexyc16",
-  "source": "https://sketchfab.com/3d-models/none-1cc15628a00a4739a6b6c01128927c8d",
-  "brand": "Honda",
-  "real": true,
-  "weight": 1370,
-  "cd": 0.32,
-  "df": 20,
-  "price": 88000,
-  "shape": "sports",
-  "eng": {
-   "hp": 270,
-   "tq": 285,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "1cc15628a00a4739a6b6c01128927c8d",
+    "name": "Honda NSX 1990",
+    "kind": "car",
+    "len": 4.43,
+    "file": "models_real_c/honda-nsx-1990-1cc156.glb",
+    "license": "CC Attribution",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/none-1cc15628a00a4739a6b6c01128927c8d",
+    "brand": "Honda",
+    "real": true,
+    "weight": 1370,
+    "cd": 0.32,
+    "df": 20,
+    "price": 88000,
+    "shape": "sports",
+    "eng": {
+      "hp": 270,
+      "tq": 285,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "b9604dd71c6546ec842702682019492a",
-  "name": "Honda Civic Type R -98",
-  "kind": "car",
-  "len": 4.19,
-  "file": "models_real_c/honda-civic-type-r-98-free-asset-b9604d.glb",
-  "license": "CC Attribution",
-  "author": "tiedtke",
-  "source": "https://sketchfab.com/3d-models/none-b9604dd71c6546ec842702682019492a",
-  "brand": "Honda",
-  "real": true,
-  "weight": 1100,
-  "cd": 0.32,
-  "df": 20,
-  "price": 24000,
-  "shape": "hatch",
-  "eng": {
-   "hp": 182,
-   "tq": 160,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "b9604dd71c6546ec842702682019492a",
+    "name": "Honda Civic Type R -98",
+    "kind": "car",
+    "len": 4.19,
+    "file": "models_real_c/honda-civic-type-r-98-free-asset-b9604d.glb",
+    "license": "CC Attribution",
+    "author": "tiedtke",
+    "source": "https://sketchfab.com/3d-models/none-b9604dd71c6546ec842702682019492a",
+    "brand": "Honda",
+    "real": true,
+    "weight": 1100,
+    "cd": 0.32,
+    "df": 20,
+    "price": 24000,
+    "shape": "hatch",
+    "eng": {
+      "hp": 182,
+      "tq": 160,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "4af2b6840b8045a5af5e8df8a85f04fa",
-  "name": "Kawasaki ninja ZX-6R",
-  "kind": "moto",
-  "len": 2.03,
-  "file": "models_real_c/kawasaki-ninja-zx-6r-4af2b6.glb",
-  "license": "CC Attribution",
-  "author": "valvetin",
-  "source": "https://sketchfab.com/3d-models/none-4af2b6840b8045a5af5e8df8a85f04fa",
-  "brand": "Kawasaki",
-  "real": true,
-  "weight": 196,
-  "cd": 0.6,
-  "df": 0,
-  "price": 11000,
-  "shape": "bike",
-  "eng": {
-   "hp": 130,
-   "tq": 70,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "4af2b6840b8045a5af5e8df8a85f04fa",
+    "name": "Kawasaki ninja ZX-6R",
+    "kind": "moto",
+    "len": 2.03,
+    "file": "models_real_c/kawasaki-ninja-zx-6r-4af2b6.glb",
+    "license": "CC Attribution",
+    "author": "valvetin",
+    "source": "https://sketchfab.com/3d-models/none-4af2b6840b8045a5af5e8df8a85f04fa",
+    "brand": "Kawasaki",
+    "real": true,
+    "weight": 196,
+    "cd": 0.6,
+    "df": 0,
+    "price": 11000,
+    "shape": "bike",
+    "eng": {
+      "hp": 130,
+      "tq": 70,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "f8edaf55a497426ab38a2650b51448a2",
-  "name": "Kawasaki ninja h2r super bike",
-  "kind": "moto",
-  "len": 2.05,
-  "file": "models_real_c/kawasaki-ninja-h2r-super-bike-3d-model-f8edaf.glb",
-  "license": "CC Attribution",
-  "author": "ARTIST ANKUR SHEORAN",
-  "source": "https://sketchfab.com/3d-models/none-f8edaf55a497426ab38a2650b51448a2",
-  "brand": "Kawasaki",
-  "real": true,
-  "weight": 216,
-  "cd": 0.6,
-  "df": 0,
-  "price": 55000,
-  "shape": "bike",
-  "eng": {
-   "hp": 310,
-   "tq": 165,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "f8edaf55a497426ab38a2650b51448a2",
+    "name": "Kawasaki ninja h2r super bike",
+    "kind": "moto",
+    "len": 2.05,
+    "file": "models_real_c/kawasaki-ninja-h2r-super-bike-3d-model-f8edaf.glb",
+    "license": "CC Attribution",
+    "author": "ARTIST ANKUR SHEORAN",
+    "source": "https://sketchfab.com/3d-models/none-f8edaf55a497426ab38a2650b51448a2",
+    "brand": "Kawasaki",
+    "real": true,
+    "weight": 216,
+    "cd": 0.6,
+    "df": 0,
+    "price": 55000,
+    "shape": "bike",
+    "eng": {
+      "hp": 310,
+      "tq": 165,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "0ab38d6e39664b25bfaf9f5c3e0c767c",
-  "name": "Kawasaki Ninja H2",
-  "kind": "moto",
-  "len": 2.08,
-  "file": "models_real_c/kawasaki-ninja-h2-free-0ab38d.glb",
-  "license": "CC Attribution",
-  "author": "Anshuman dutta",
-  "source": "https://sketchfab.com/3d-models/none-0ab38d6e39664b25bfaf9f5c3e0c767c",
-  "brand": "Kawasaki",
-  "real": true,
-  "weight": 238,
-  "cd": 0.6,
-  "df": 0,
-  "price": 32000,
-  "shape": "bike",
-  "eng": {
-   "hp": 228,
-   "tq": 141,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "0ab38d6e39664b25bfaf9f5c3e0c767c",
+    "name": "Kawasaki Ninja H2",
+    "kind": "moto",
+    "len": 2.08,
+    "file": "models_real_c/kawasaki-ninja-h2-free-0ab38d.glb",
+    "license": "CC Attribution",
+    "author": "Anshuman dutta",
+    "source": "https://sketchfab.com/3d-models/none-0ab38d6e39664b25bfaf9f5c3e0c767c",
+    "brand": "Kawasaki",
+    "real": true,
+    "weight": 238,
+    "cd": 0.6,
+    "df": 0,
+    "price": 32000,
+    "shape": "bike",
+    "eng": {
+      "hp": 228,
+      "tq": 141,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "d679af35b5694301a185c7454a700c73",
-  "name": "Lamborghini Centenario LP-770 Interior",
-  "kind": "car",
-  "len": 4.92,
-  "file": "models_real_c/lamborghini-centenario-lp-770-interior-sdc-d679af.glb",
-  "license": "CC Attribution",
-  "author": "SDC PERFORMANCE\u2122\ufe0f",
-  "source": "https://sketchfab.com/3d-models/none-d679af35b5694301a185c7454a700c73",
-  "brand": "Lamborghini",
-  "real": true,
-  "weight": 1520,
-  "cd": 0.32,
-  "df": 20,
-  "price": 400000,
-  "shape": "super",
-  "eng": {
-   "hp": 770,
-   "tq": 690,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "d679af35b5694301a185c7454a700c73",
+    "name": "Lamborghini Centenario LP-770 Interior",
+    "kind": "car",
+    "len": 4.92,
+    "file": "models_real_c/lamborghini-centenario-lp-770-interior-sdc-d679af.glb",
+    "license": "CC Attribution",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/none-d679af35b5694301a185c7454a700c73",
+    "brand": "Lamborghini",
+    "real": true,
+    "weight": 1520,
+    "cd": 0.32,
+    "df": 20,
+    "price": 400000,
+    "shape": "super",
+    "eng": {
+      "hp": 770,
+      "tq": 690,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "938d3e3642cf4ea895c62c2a4bf6fc08",
-  "name": "Lamborghini Centenario Roadster",
-  "kind": "car",
-  "len": 4.92,
-  "file": "models_real_c/lamborghini-centenario-roadster-sdc-938d3e.glb",
-  "license": "CC Attribution",
-  "author": "SDC PERFORMANCE\u2122\ufe0f",
-  "source": "https://sketchfab.com/3d-models/none-938d3e3642cf4ea895c62c2a4bf6fc08",
-  "brand": "Lamborghini",
-  "real": true,
-  "weight": 1520,
-  "cd": 0.32,
-  "df": 20,
-  "price": 400000,
-  "shape": "super",
-  "eng": {
-   "hp": 770,
-   "tq": 690,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "938d3e3642cf4ea895c62c2a4bf6fc08",
+    "name": "Lamborghini Centenario Roadster",
+    "kind": "car",
+    "len": 4.92,
+    "file": "models_real_c/lamborghini-centenario-roadster-sdc-938d3e.glb",
+    "license": "CC Attribution",
+    "author": "SDC PERFORMANCE™️",
+    "source": "https://sketchfab.com/3d-models/none-938d3e3642cf4ea895c62c2a4bf6fc08",
+    "brand": "Lamborghini",
+    "real": true,
+    "weight": 1520,
+    "cd": 0.32,
+    "df": 20,
+    "price": 400000,
+    "shape": "super",
+    "eng": {
+      "hp": 770,
+      "tq": 690,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "e820cf40821940bcafebf24bec693d16",
-  "name": "McLaren 720s Spider",
-  "kind": "car",
-  "len": 4.54,
-  "file": "models_real_c/mclaren-720s-spider-e820cf.glb",
-  "license": "CC Attribution",
-  "author": "Mpgs.studio3DModels",
-  "source": "https://sketchfab.com/3d-models/none-e820cf40821940bcafebf24bec693d16",
-  "brand": "McLaren",
-  "real": true,
-  "weight": 1419,
-  "cd": 0.32,
-  "df": 20,
-  "price": 300000,
-  "shape": "super",
-  "eng": {
-   "hp": 710,
-   "tq": 770,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "e820cf40821940bcafebf24bec693d16",
+    "name": "McLaren 720s Spider",
+    "kind": "car",
+    "len": 4.54,
+    "file": "models_real_c/mclaren-720s-spider-e820cf.glb",
+    "license": "CC Attribution",
+    "author": "Mpgs.studio3DModels",
+    "source": "https://sketchfab.com/3d-models/none-e820cf40821940bcafebf24bec693d16",
+    "brand": "McLaren",
+    "real": true,
+    "weight": 1419,
+    "cd": 0.32,
+    "df": 20,
+    "price": 300000,
+    "shape": "super",
+    "eng": {
+      "hp": 710,
+      "tq": 770,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "97ea6542578c4ae1a0045c80551bd903",
-  "name": "2017 McLaren 720s",
-  "kind": "car",
-  "len": 4.54,
-  "file": "models_real_c/2017-mclaren-720s-lb-works-97ea65.glb",
-  "license": "CC Attribution",
-  "author": "Ddiaz Design",
-  "source": "https://sketchfab.com/3d-models/none-97ea6542578c4ae1a0045c80551bd903",
-  "brand": "McLaren",
-  "real": true,
-  "weight": 1419,
-  "cd": 0.32,
-  "df": 20,
-  "price": 300000,
-  "shape": "super",
-  "eng": {
-   "hp": 710,
-   "tq": 770,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "97ea6542578c4ae1a0045c80551bd903",
+    "name": "2017 McLaren 720s",
+    "kind": "car",
+    "len": 4.54,
+    "file": "models_real_c/2017-mclaren-720s-lb-works-97ea65.glb",
+    "license": "CC Attribution",
+    "author": "Ddiaz Design",
+    "source": "https://sketchfab.com/3d-models/none-97ea6542578c4ae1a0045c80551bd903",
+    "brand": "McLaren",
+    "real": true,
+    "weight": 1419,
+    "cd": 0.32,
+    "df": 20,
+    "price": 300000,
+    "shape": "super",
+    "eng": {
+      "hp": 710,
+      "tq": 770,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "505241c829c540a4921533000736904e",
-  "name": "Mercedes-Benz 300 SL Gullwing",
-  "kind": "car",
-  "len": 4.52,
-  "file": "models_real_c/mercedes-benz-300-sl-gullwing-505241.glb",
-  "license": "CC Attribution",
-  "author": "Lexyc16",
-  "source": "https://sketchfab.com/3d-models/none-505241c829c540a4921533000736904e",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 1295,
-  "cd": 0.32,
-  "df": 20,
-  "price": 180000,
-  "shape": "sports",
-  "eng": {
-   "hp": 215,
-   "tq": 275,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "505241c829c540a4921533000736904e",
+    "name": "Mercedes-Benz 300 SL Gullwing",
+    "kind": "car",
+    "len": 4.52,
+    "file": "models_real_c/mercedes-benz-300-sl-gullwing-505241.glb",
+    "license": "CC Attribution",
+    "author": "Lexyc16",
+    "source": "https://sketchfab.com/3d-models/none-505241c829c540a4921533000736904e",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 1295,
+    "cd": 0.32,
+    "df": 20,
+    "price": 180000,
+    "shape": "sports",
+    "eng": {
+      "hp": 215,
+      "tq": 275,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "979f37a878f04b2a8d888b62ea6027e9",
-  "name": "Mercedes-Benz Maybach 2022",
-  "kind": "car",
-  "len": 5.47,
-  "file": "models_real_c/mercedes-benz-maybach-2022-979f37.glb",
-  "license": "CC Attribution",
-  "author": "Mpgs.studio3DModels",
-  "source": "https://sketchfab.com/3d-models/none-979f37a878f04b2a8d888b62ea6027e9",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 2400,
-  "cd": 0.32,
-  "df": 20,
-  "price": 210000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 496,
-   "tq": 700,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "979f37a878f04b2a8d888b62ea6027e9",
+    "name": "Mercedes-Benz Maybach 2022",
+    "kind": "car",
+    "len": 5.47,
+    "file": "models_real_c/mercedes-benz-maybach-2022-979f37.glb",
+    "license": "CC Attribution",
+    "author": "Mpgs.studio3DModels",
+    "source": "https://sketchfab.com/3d-models/none-979f37a878f04b2a8d888b62ea6027e9",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 2400,
+    "cd": 0.32,
+    "df": 20,
+    "price": 210000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 496,
+      "tq": 700,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "e5e2a1d2238048a1a494b3df983c16bb",
-  "name": "Mercedes-Benz G63 AMG",
-  "kind": "car",
-  "len": 4.87,
-  "file": "models_real_c/mersedes-benz-g63-amg-e5e2a1.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-e5e2a1d2238048a1a494b3df983c16bb",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 2560,
-  "cd": 0.32,
-  "df": 20,
-  "price": 190000,
-  "shape": "suv",
-  "eng": {
-   "hp": 585,
-   "tq": 850,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "e5e2a1d2238048a1a494b3df983c16bb",
+    "name": "Mercedes-Benz G63 AMG",
+    "kind": "car",
+    "len": 4.87,
+    "file": "models_real_c/mersedes-benz-g63-amg-e5e2a1.glb",
+    "license": "CC Attribution",
+    "author": "Black Snow",
+    "source": "https://sketchfab.com/3d-models/none-e5e2a1d2238048a1a494b3df983c16bb",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 2560,
+    "cd": 0.32,
+    "df": 20,
+    "price": 190000,
+    "shape": "suv",
+    "eng": {
+      "hp": 585,
+      "tq": 850,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "f7a625e6f5de425e89e84ae2e92cad65",
-  "name": "Mercedes-Benz SL63 AMG",
-  "kind": "car",
-  "len": 4.64,
-  "file": "models_real_c/mersedes-benz-sl63-amg-free-f7a625.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-f7a625e6f5de425e89e84ae2e92cad65",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 1870,
-  "cd": 0.32,
-  "df": 20,
-  "price": 165000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 585,
-   "tq": 800,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "f7a625e6f5de425e89e84ae2e92cad65",
+    "name": "Mercedes-Benz SL63 AMG",
+    "kind": "car",
+    "len": 4.64,
+    "file": "models_real_c/mersedes-benz-sl63-amg-free-f7a625.glb",
+    "license": "CC Attribution",
+    "author": "Black Snow",
+    "source": "https://sketchfab.com/3d-models/none-f7a625e6f5de425e89e84ae2e92cad65",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 1870,
+    "cd": 0.32,
+    "df": 20,
+    "price": 165000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 585,
+      "tq": 800,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "15e5576f4b724f2db357165caed3492b",
-  "name": "Mercedes 190E EVO 1982",
-  "kind": "car",
-  "len": 4.54,
-  "file": "models_real_c/mercedes-190e-evo-1982-3d-model-free-15e557.glb",
-  "license": "CC Attribution",
-  "author": "Betier Models",
-  "source": "https://sketchfab.com/3d-models/none-15e5576f4b724f2db357165caed3492b",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 1200,
-  "cd": 0.32,
-  "df": 20,
-  "price": 40000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 235,
-   "tq": 245,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "15e5576f4b724f2db357165caed3492b",
+    "name": "Mercedes 190E EVO 1982",
+    "kind": "car",
+    "len": 4.54,
+    "file": "models_real_c/mercedes-190e-evo-1982-3d-model-free-15e557.glb",
+    "license": "CC Attribution",
+    "author": "Betier Models",
+    "source": "https://sketchfab.com/3d-models/none-15e5576f4b724f2db357165caed3492b",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 1200,
+    "cd": 0.32,
+    "df": 20,
+    "price": 40000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 235,
+      "tq": 245,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "39e77243109f4e5cb7134b6f31c8f619",
-  "name": "Mercedes AMG GT3 Evo 2020",
-  "kind": "car",
-  "len": 4.75,
-  "file": "models_real_c/mercedes-amg-gt3-evo-2020-www-vecarz-com-39e772.glb",
-  "license": "CC Attribution",
-  "author": "vecarz",
-  "source": "https://sketchfab.com/3d-models/none-39e77243109f4e5cb7134b6f31c8f619",
-  "brand": "Mercedes-AMG",
-  "real": true,
-  "weight": 1300,
-  "cd": 0.32,
-  "df": 20,
-  "price": 200000,
-  "shape": "super",
-  "eng": {
-   "hp": 550,
-   "tq": 700,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "39e77243109f4e5cb7134b6f31c8f619",
+    "name": "Mercedes AMG GT3 Evo 2020",
+    "kind": "car",
+    "len": 4.75,
+    "file": "models_real_c/mercedes-amg-gt3-evo-2020-www-vecarz-com-39e772.glb",
+    "license": "CC Attribution",
+    "author": "vecarz",
+    "source": "https://sketchfab.com/3d-models/none-39e77243109f4e5cb7134b6f31c8f619",
+    "brand": "Mercedes-AMG",
+    "real": true,
+    "weight": 1300,
+    "cd": 0.32,
+    "df": 20,
+    "price": 200000,
+    "shape": "super",
+    "eng": {
+      "hp": 550,
+      "tq": 700,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "7b142ea3376e4811a326256c59bbc7a2",
-  "name": "Nissan Skyline GTR r35",
-  "kind": "car",
-  "len": 4.55,
-  "file": "models_real_c/nissan-skyline-gtr-r35-7b142e.glb",
-  "license": "CC Attribution",
-  "author": "Black Snow",
-  "source": "https://sketchfab.com/3d-models/none-7b142ea3376e4811a326256c59bbc7a2",
-  "brand": "Nissan",
-  "real": true,
-  "weight": 1450,
-  "cd": 0.32,
-  "df": 20,
-  "price": 40000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 280,
-   "tq": 350,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "7b142ea3376e4811a326256c59bbc7a2",
+    "name": "Nissan Skyline GTR r35",
+    "kind": "car",
+    "len": 4.55,
+    "file": "models_real_c/nissan-skyline-gtr-r35-7b142e.glb",
+    "license": "CC Attribution",
+    "author": "Black Snow",
+    "source": "https://sketchfab.com/3d-models/none-7b142ea3376e4811a326256c59bbc7a2",
+    "brand": "Nissan",
+    "real": true,
+    "weight": 1450,
+    "cd": 0.32,
+    "df": 20,
+    "price": 40000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 280,
+      "tq": 350,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "1a950b81ee274a0eb8014bd84ba047f5",
-  "name": "Nissan Skyline GT-R C110 Kenmeri 73",
-  "kind": "car",
-  "len": 4.46,
-  "file": "models_real_c/nissan-skyline-gt-r-c110-kenmeri-73-1a950b.glb",
-  "license": "CC Attribution",
-  "author": "Martin Trafas",
-  "source": "https://sketchfab.com/3d-models/none-1a950b81ee274a0eb8014bd84ba047f5",
-  "brand": "Nissan",
-  "real": true,
-  "weight": 1300,
-  "cd": 0.32,
-  "df": 20,
-  "price": 32000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 160,
-   "tq": 177,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "1a950b81ee274a0eb8014bd84ba047f5",
+    "name": "Nissan Skyline GT-R C110 Kenmeri 73",
+    "kind": "car",
+    "len": 4.46,
+    "file": "models_real_c/nissan-skyline-gt-r-c110-kenmeri-73-1a950b.glb",
+    "license": "CC Attribution",
+    "author": "Martin Trafas",
+    "source": "https://sketchfab.com/3d-models/none-1a950b81ee274a0eb8014bd84ba047f5",
+    "brand": "Nissan",
+    "real": true,
+    "weight": 1300,
+    "cd": 0.32,
+    "df": 20,
+    "price": 32000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 160,
+      "tq": 177,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "8568d9d14a994b9cae59499f0dbed21e",
-  "name": "1975 Porsche 911 Turbo",
-  "kind": "car",
-  "len": 4.29,
-  "file": "models_real_c/free-1975-porsche-911-930-turbo-8568d9.glb",
-  "license": "CC Attribution",
-  "author": "Lionsharp Studios",
-  "source": "https://sketchfab.com/3d-models/none-8568d9d14a994b9cae59499f0dbed21e",
-  "brand": "Porsche",
-  "real": true,
-  "weight": 1140,
-  "cd": 0.32,
-  "df": 20,
-  "price": 76000,
-  "shape": "sports",
-  "eng": {
-   "hp": 260,
-   "tq": 343,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "8568d9d14a994b9cae59499f0dbed21e",
+    "name": "1975 Porsche 911 Turbo",
+    "kind": "car",
+    "len": 4.29,
+    "file": "models_real_c/free-1975-porsche-911-930-turbo-8568d9.glb",
+    "license": "CC Attribution",
+    "author": "Lionsharp Studios",
+    "source": "https://sketchfab.com/3d-models/none-8568d9d14a994b9cae59499f0dbed21e",
+    "brand": "Porsche",
+    "real": true,
+    "weight": 1140,
+    "cd": 0.32,
+    "df": 20,
+    "price": 76000,
+    "shape": "sports",
+    "eng": {
+      "hp": 260,
+      "tq": 343,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "d01b254483794de3819786d93e0e1ebf",
-  "name": "Porsche 911 Carrera 4S",
-  "kind": "car",
-  "len": 4.52,
-  "file": "models_real_c/free-porsche-911-carrera-4s-d01b25.glb",
-  "license": "CC Attribution-ShareAlike",
-  "author": "Lionsharp Studios",
-  "source": "https://sketchfab.com/3d-models/none-d01b254483794de3819786d93e0e1ebf",
-  "brand": "Porsche",
-  "real": true,
-  "weight": 1565,
-  "cd": 0.32,
-  "df": 20,
-  "price": 120000,
-  "shape": "sports",
-  "eng": {
-   "hp": 443,
-   "tq": 530,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "d01b254483794de3819786d93e0e1ebf",
+    "name": "Porsche 911 Carrera 4S",
+    "kind": "car",
+    "len": 4.52,
+    "file": "models_real_c/free-porsche-911-carrera-4s-d01b25.glb",
+    "license": "CC Attribution-ShareAlike",
+    "author": "Lionsharp Studios",
+    "source": "https://sketchfab.com/3d-models/none-d01b254483794de3819786d93e0e1ebf",
+    "brand": "Porsche",
+    "real": true,
+    "weight": 1565,
+    "cd": 0.32,
+    "df": 20,
+    "price": 120000,
+    "shape": "sports",
+    "eng": {
+      "hp": 443,
+      "tq": 530,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "5ef9b845aaf44203b6d04e2c677e444f",
-  "name": "Tesla 2018 Model 3",
-  "kind": "car",
-  "len": 4.69,
-  "file": "models_real_c/tesla-2018-model-3-5ef9b8.glb",
-  "license": "CC Attribution",
-  "author": "Ameer Studio",
-  "source": "https://sketchfab.com/3d-models/none-5ef9b845aaf44203b6d04e2c677e444f",
-  "brand": "Tesla",
-  "real": true,
-  "weight": 1611,
-  "cd": 0.32,
-  "df": 20,
-  "price": 42000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 283,
-   "tq": 420,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "5ef9b845aaf44203b6d04e2c677e444f",
+    "name": "Tesla 2018 Model 3",
+    "kind": "car",
+    "len": 4.69,
+    "file": "models_real_c/tesla-2018-model-3-5ef9b8.glb",
+    "license": "CC Attribution",
+    "author": "Ameer Studio",
+    "source": "https://sketchfab.com/3d-models/none-5ef9b845aaf44203b6d04e2c677e444f",
+    "brand": "Tesla",
+    "real": true,
+    "weight": 1611,
+    "cd": 0.32,
+    "df": 20,
+    "price": 42000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 283,
+      "tq": 420,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "3a602469d7874d1397efa67182198705",
-  "name": "Tesla M3 model",
-  "kind": "car",
-  "len": 4.69,
-  "file": "models_real_c/tesla-m3-model-3a6024.glb",
-  "license": "CC Attribution",
-  "author": "wintrez",
-  "source": "https://sketchfab.com/3d-models/none-3a602469d7874d1397efa67182198705",
-  "brand": "Tesla",
-  "real": true,
-  "weight": 1611,
-  "cd": 0.32,
-  "df": 20,
-  "price": 42000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 283,
-   "tq": 420,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "3a602469d7874d1397efa67182198705",
+    "name": "Tesla M3 model",
+    "kind": "car",
+    "len": 4.69,
+    "file": "models_real_c/tesla-m3-model-3a6024.glb",
+    "license": "CC Attribution",
+    "author": "wintrez",
+    "source": "https://sketchfab.com/3d-models/none-3a602469d7874d1397efa67182198705",
+    "brand": "Tesla",
+    "real": true,
+    "weight": 1611,
+    "cd": 0.32,
+    "df": 20,
+    "price": 42000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 283,
+      "tq": 420,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "5af35a4772f240039a6e58c58998555b",
-  "name": "Tesla model 3",
-  "kind": "car",
-  "len": 4.69,
-  "file": "models_real_c/tesla-model-3-5af35a.glb",
-  "license": "CC Attribution",
-  "author": "dannzjs",
-  "source": "https://sketchfab.com/3d-models/none-5af35a4772f240039a6e58c58998555b",
-  "brand": "Tesla",
-  "real": true,
-  "weight": 1611,
-  "cd": 0.32,
-  "df": 20,
-  "price": 42000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 283,
-   "tq": 420,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "5af35a4772f240039a6e58c58998555b",
+    "name": "Tesla model 3",
+    "kind": "car",
+    "len": 4.69,
+    "file": "models_real_c/tesla-model-3-5af35a.glb",
+    "license": "CC Attribution",
+    "author": "dannzjs",
+    "source": "https://sketchfab.com/3d-models/none-5af35a4772f240039a6e58c58998555b",
+    "brand": "Tesla",
+    "real": true,
+    "weight": 1611,
+    "cd": 0.32,
+    "df": 20,
+    "price": 42000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 283,
+      "tq": 420,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "a5737bf3cc9b4179a6e5ebe173ff70d9",
-  "name": "Toyota AE86 Sprinter Trueno Zenki",
-  "kind": "car",
-  "len": 4.18,
-  "file": "models_real_c/toyota-ae86-sprinter-trueno-zenki-a5737b.glb",
-  "license": "CC Attribution",
-  "author": "Martin Trafas",
-  "source": "https://sketchfab.com/3d-models/none-a5737bf3cc9b4179a6e5ebe173ff70d9",
-  "brand": "Toyota",
-  "real": true,
-  "weight": 940,
-  "cd": 0.32,
-  "df": 20,
-  "price": 28000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 128,
-   "tq": 149,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "a5737bf3cc9b4179a6e5ebe173ff70d9",
+    "name": "Toyota AE86 Sprinter Trueno Zenki",
+    "kind": "car",
+    "len": 4.18,
+    "file": "models_real_c/toyota-ae86-sprinter-trueno-zenki-a5737b.glb",
+    "license": "CC Attribution",
+    "author": "Martin Trafas",
+    "source": "https://sketchfab.com/3d-models/none-a5737bf3cc9b4179a6e5ebe173ff70d9",
+    "brand": "Toyota",
+    "real": true,
+    "weight": 940,
+    "cd": 0.32,
+    "df": 20,
+    "price": 28000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 128,
+      "tq": 149,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "80854ba302034431b517f523db328129",
-  "name": "Toyota AE86 Black Limited Kouki",
-  "kind": "car",
-  "len": 4.18,
-  "file": "models_real_c/toyota-ae86-black-limited-kouki-80854b.glb",
-  "license": "CC Attribution",
-  "author": "Martin Trafas",
-  "source": "https://sketchfab.com/3d-models/none-80854ba302034431b517f523db328129",
-  "brand": "Toyota",
-  "real": true,
-  "weight": 940,
-  "cd": 0.32,
-  "df": 20,
-  "price": 28000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 128,
-   "tq": 149,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "80854ba302034431b517f523db328129",
+    "name": "Toyota AE86 Black Limited Kouki",
+    "kind": "car",
+    "len": 4.18,
+    "file": "models_real_c/toyota-ae86-black-limited-kouki-80854b.glb",
+    "license": "CC Attribution",
+    "author": "Martin Trafas",
+    "source": "https://sketchfab.com/3d-models/none-80854ba302034431b517f523db328129",
+    "brand": "Toyota",
+    "real": true,
+    "weight": 940,
+    "cd": 0.32,
+    "df": 20,
+    "price": 28000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 128,
+      "tq": 149,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "b7616ec43ecf4ffd8ed810d94f15eea6",
-  "name": "Toyota Supra",
-  "kind": "car",
-  "len": 4.51,
-  "file": "models_real_c/toyota-supra-b7616e.glb",
-  "license": "CC Attribution",
-  "author": "Jiaxing",
-  "source": "https://sketchfab.com/3d-models/none-b7616ec43ecf4ffd8ed810d94f15eea6",
-  "brand": "Toyota",
-  "real": true,
-  "weight": 1500,
-  "cd": 0.32,
-  "df": 20,
-  "price": 62000,
-  "shape": "coupe",
-  "eng": {
-   "hp": 320,
-   "tq": 440,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "b7616ec43ecf4ffd8ed810d94f15eea6",
+    "name": "Toyota Supra",
+    "kind": "car",
+    "len": 4.51,
+    "file": "models_real_c/toyota-supra-b7616e.glb",
+    "license": "CC Attribution",
+    "author": "Jiaxing",
+    "source": "https://sketchfab.com/3d-models/none-b7616ec43ecf4ffd8ed810d94f15eea6",
+    "brand": "Toyota",
+    "real": true,
+    "weight": 1500,
+    "cd": 0.32,
+    "df": 20,
+    "price": 62000,
+    "shape": "coupe",
+    "eng": {
+      "hp": 320,
+      "tq": 440,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "48919202c90e4a4096714eaadf6769a3",
-  "name": "Yamaha 500 custom motorbike",
-  "kind": "moto",
-  "len": 2.1,
-  "file": "models_real_c/yamaha-500-custom-motorbike-489192.glb",
-  "license": "CC Attribution",
-  "author": "Yakpower",
-  "source": "https://sketchfab.com/3d-models/none-48919202c90e4a4096714eaadf6769a3",
-  "brand": "Yamaha",
-  "real": true,
-  "weight": 160,
-  "cd": 0.6,
-  "df": 0,
-  "price": 9000,
-  "shape": "bike",
-  "eng": {
-   "hp": 90,
-   "tq": 70,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "48919202c90e4a4096714eaadf6769a3",
+    "name": "Yamaha 500 custom motorbike",
+    "kind": "moto",
+    "len": 2.1,
+    "file": "models_real_c/yamaha-500-custom-motorbike-489192.glb",
+    "license": "CC Attribution",
+    "author": "Yakpower",
+    "source": "https://sketchfab.com/3d-models/none-48919202c90e4a4096714eaadf6769a3",
+    "brand": "Yamaha",
+    "real": true,
+    "weight": 160,
+    "cd": 0.6,
+    "df": 0,
+    "price": 9000,
+    "shape": "bike",
+    "eng": {
+      "hp": 90,
+      "tq": 70,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "8a020dc63e3e41139a4d5eea651bdcbc",
-  "name": "Yamaha YZF-R1 RACE",
-  "kind": "moto",
-  "len": 2.05,
-  "file": "models_real_c/yamaha-yzf-r1-race-8a020d.glb",
-  "license": "CC Attribution",
-  "author": "dragos12_",
-  "source": "https://sketchfab.com/3d-models/none-8a020dc63e3e41139a4d5eea651bdcbc",
-  "brand": "Yamaha",
-  "real": true,
-  "weight": 201,
-  "cd": 0.6,
-  "df": 0,
-  "price": 20000,
-  "shape": "bike",
-  "eng": {
-   "hp": 200,
-   "tq": 113,
-   "redline": 11000,
-   "asp": "na"
+  {
+    "id": "8a020dc63e3e41139a4d5eea651bdcbc",
+    "name": "Yamaha YZF-R1 RACE",
+    "kind": "moto",
+    "len": 2.05,
+    "file": "models_real_c/yamaha-yzf-r1-race-8a020d.glb",
+    "license": "CC Attribution",
+    "author": "dragos12_",
+    "source": "https://sketchfab.com/3d-models/none-8a020dc63e3e41139a4d5eea651bdcbc",
+    "brand": "Yamaha",
+    "real": true,
+    "weight": 201,
+    "cd": 0.6,
+    "df": 0,
+    "price": 20000,
+    "shape": "bike",
+    "eng": {
+      "hp": 200,
+      "tq": 113,
+      "redline": 11000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "7b3343ad0c0f4cbe94238c734e1b731a",
-  "name": "Yamaha R1",
-  "kind": "car",
-  "len": 2.05,
-  "file": "models_real_c/yamaha-r1-7b3343.glb",
-  "license": "CC Attribution",
-  "author": "ejsnowy",
-  "source": "https://sketchfab.com/3d-models/none-7b3343ad0c0f4cbe94238c734e1b731a",
-  "brand": "Yamaha",
-  "real": true,
-  "weight": 201,
-  "cd": 0.32,
-  "df": 20,
-  "price": 20000,
-  "shape": "bike",
-  "eng": {
-   "hp": 200,
-   "tq": 113,
-   "redline": 7000,
-   "asp": "na"
+  {
+    "id": "7b3343ad0c0f4cbe94238c734e1b731a",
+    "name": "Yamaha R1",
+    "kind": "car",
+    "len": 2.05,
+    "file": "models_real_c/yamaha-r1-7b3343.glb",
+    "license": "CC Attribution",
+    "author": "ejsnowy",
+    "source": "https://sketchfab.com/3d-models/none-7b3343ad0c0f4cbe94238c734e1b731a",
+    "brand": "Yamaha",
+    "real": true,
+    "weight": 201,
+    "cd": 0.32,
+    "df": 20,
+    "price": 20000,
+    "shape": "bike",
+    "eng": {
+      "hp": 200,
+      "tq": 113,
+      "redline": 7000,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "5817fe245b472cc4d3a1e8ba367de86f",
-  "name": "Mitsubishi Lancer Cedia 2003",
-  "kind": "car",
-  "len": 4.49,
-  "file": "models_cars/mitsubishi-lancer-cedia-36a509.glb",
-  "license": "CC Attribution",
-  "author": "Sketchfab",
-  "source": "https://sketchfab.com/3d-models/none-36a509",
-  "brand": "Mitsubishi",
-  "real": true,
-  "weight": 1240,
-  "cd": 0.31,
-  "df": 18,
-  "price": 18000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 100,
-   "tq": 148,
-   "redline": 6500,
-   "asp": "na"
+  {
+    "id": "5817fe245b472cc4d3a1e8ba367de86f",
+    "name": "Mitsubishi Lancer Cedia 2003",
+    "kind": "car",
+    "len": 4.49,
+    "file": "models_cars/mitsubishi-lancer-cedia-36a509.glb",
+    "license": "CC Attribution",
+    "author": "Sketchfab",
+    "source": "https://sketchfab.com/3d-models/none-36a509",
+    "brand": "Mitsubishi",
+    "real": true,
+    "weight": 1240,
+    "cd": 0.31,
+    "df": 18,
+    "price": 18000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 100,
+      "tq": 148,
+      "redline": 6500,
+      "asp": "na"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "d6671b97e8e08339bab0ad232d4233ca",
-  "name": "Mitsubishi Lancer Evo X",
-  "kind": "car",
-  "len": 4.57,
-  "file": "models_cars/mitsubishi-lancer-evo-x-3c67b5.glb",
-  "license": "CC Attribution",
-  "author": "Sketchfab",
-  "source": "https://sketchfab.com/3d-models/none-3c67b5",
-  "brand": "Mitsubishi",
-  "real": true,
-  "weight": 1600,
-  "cd": 0.34,
-  "df": 25,
-  "price": 40000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 291,
-   "tq": 366,
-   "redline": 7000,
-   "asp": "turbo"
+  {
+    "id": "d6671b97e8e08339bab0ad232d4233ca",
+    "name": "Mitsubishi Lancer Evo X",
+    "kind": "car",
+    "len": 4.57,
+    "file": "models_cars/mitsubishi-lancer-evo-x-3c67b5.glb",
+    "license": "CC Attribution",
+    "author": "Sketchfab",
+    "source": "https://sketchfab.com/3d-models/none-3c67b5",
+    "brand": "Mitsubishi",
+    "real": true,
+    "weight": 1600,
+    "cd": 0.34,
+    "df": 25,
+    "price": 40000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 291,
+      "tq": 366,
+      "redline": 7000,
+      "asp": "turbo"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "bmw-5-series-sedan-g30-lci-c2910a",
-  "name": "BMW 5 Series G30 530i",
-  "kind": "car",
-  "len": 4.936,
-  "file": "models_cars/bmw-5-series-sedan-g30-lci-c2910a.glb",
-  "license": "Not listed",
-  "author": "Unlisted author",
-  "source": "https://sketchfab.com/3d-models/none-bmw-5-series-sedan-g30-lci-c2910a",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1540,
-  "cd": 0.27,
-  "df": 22,
-  "price": 62000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 252,
-   "tq": 350,
-   "redline": 6500,
-   "asp": "turbo"
+  {
+    "id": "bmw-5-series-sedan-g30-lci-c2910a",
+    "name": "BMW 5 Series G30 530i",
+    "kind": "car",
+    "len": 4.936,
+    "file": "models_cars/bmw-5-series-sedan-g30-lci-c2910a.glb",
+    "license": "Not listed",
+    "author": "Unlisted author",
+    "source": "https://sketchfab.com/3d-models/none-bmw-5-series-sedan-g30-lci-c2910a",
+    "brand": "BMW",
+    "real": true,
+    "weight": 1540,
+    "cd": 0.27,
+    "df": 22,
+    "price": 62000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 252,
+      "tq": 350,
+      "redline": 6500,
+      "asp": "turbo"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel"
   },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- },
- {
-  "id": "bmw-5-series-f10-9eac54",
-  "name": "BMW 5 Series F10 528i",
-  "kind": "car",
-  "len": 4.899,
-  "file": "models_cars/bmw-5-series-f10-9eac54.glb",
-  "license": "Not listed",
-  "author": "Unlisted author",
-  "source": "https://sketchfab.com/3d-models/none-bmw-5-series-f10-9eac54",
-  "brand": "BMW",
-  "real": true,
-  "weight": 1610,
-  "cd": 0.29,
-  "df": 22,
-  "price": 45000,
-  "shape": "saloon",
-  "eng": {
-   "hp": 245,
-   "tq": 350,
-   "redline": 6500,
-   "asp": "turbo"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel"
- }
+  {
+    "id": "bmw-5-series-f10-9eac54",
+    "name": "BMW M5 F10",
+    "kind": "car",
+    "len": 4.899,
+    "file": "models_cars/bmw-5-series-f10-9eac54.glb",
+    "license": "Not listed",
+    "author": "Unlisted author",
+    "source": "https://sketchfab.com/3d-models/none-bmw-5-series-f10-9eac54",
+    "brand": "BMW",
+    "real": true,
+    "weight": 1870,
+    "cd": 0.31,
+    "df": 24,
+    "price": 95000,
+    "shape": "saloon",
+    "eng": {
+      "hp": 560,
+      "tq": 680,
+      "redline": 7200,
+      "asp": "turbo"
+    },
+    "body": [
+      "paint",
+      "body"
+    ],
+    "wheel": "wheel",
+    "vmax": 250,
+    "accelK": 1.18
+  }
 ]

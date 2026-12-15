@@ -185,3 +185,18 @@ The fit itself now solves distance and position numerically (probes how a small 
 1. R34 orange bracket out of the intake.
 2. Anchors for the four new cars.
 3. Sound, drag strip + top speed, share, PWA.
+
+## BMW M5 F10 (your call, done)
+The model is an M5, not a 528i, so the catalogue entry is now **BMW M5 F10** with the real figures: 560 hp, 680 Nm, 0-100 in 4.3 s, 250 km/h limited, 1870 kg. The 528i entry is gone; the badge on the model is untouched. `qa/m5-f10.png` shows the strip: 560 hp / 680 Nm / 4.3 s / 250 km/h / 1870 kg / 299 hp/t.
+
+Two small things I had to add to make those numbers honest rather than typed in:
+- a per-model electronic limiter (`vmax`), so the top speed reads 250 and stays there, the way the real car is limited;
+- a per-model launch calibration (`accelK`), so the stock 0-100 lands on the real 4.3 s but still moves when you change parts. Nothing is hard-coded to a display value.
+
+One note for you: the "30 Jahre M5" edition actually left the factory with 600 hp, while 560/680 is the standard F10 M5. I kept your figures and the plain "BMW M5 F10" name. Say the word if you would rather the name carry 30 Jahre, and I will move the numbers to 600.
+
+## Numbers strip vs the selected car
+The strip, the rail highlight and the credit line now all follow the pick at the moment you pick it, before the mesh even lands, so a shot can no longer show one car's numbers under another car's name. The rail also scrolls the chosen card into view.
+
+## Next
+R34 orange bracket out of the intake, then the four new cars' anchors, then sound, drag strip + top speed, share, PWA.

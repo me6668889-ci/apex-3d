@@ -855,6 +855,9 @@ function loadAeroPart(file){
 
 async function loadModel(entry){
   state.model = entry.id;
+  /* the rail highlight, the credit and the numbers strip must agree with the car
+     being loaded, not with the one that was on screen a second ago */
+  try{ renderRail(); renderCredit(entry); renderHud(); }catch(e){}
   const kitMats = [];          // every kit material, so the kit finish can be switched live
   let kitCarbonTex = null;
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
@@ -2102,9 +2105,12 @@ function computeNums(stockMode){
   const TQ = (m.eng.tq + tqFlat + nosEff*1.15) * (1 + (tqPct + boostPct + tuneTq)/100);
   const ratio = wt/HP;
   const accelRaw = m.kind==='moto' ? 1.95*Math.pow(ratio,0.72) : 1.42*Math.pow(ratio,0.78);
-  const accel = clampN(accelRaw*accelF*(1-grip*0.009), m.kind==='moto'?2.6:2.2, 28);
+  /* accelK calibrates a model's launch to its real 0-100 without freezing it: the
+     parts still move the number. vmax is an electronic limiter, so it holds. */
+  const accel = clampN(accelRaw*accelF*(1-grip*0.009)*(m.accelK||1), m.kind==='moto'?2.6:2.2, 28);
   const cd = Math.max(0.18, m.cd + drag);
-  const top = clampN(32.7*Math.cbrt(HP/(cd*(AREA[m.shape]||2))), 60, 430);
+  let top = clampN(32.7*Math.cbrt(HP/(cd*(AREA[m.shape]||2))), 60, 430);
+  if(m.vmax) top = Math.min(top, m.vmax);
   const stab = clampN(44 + grip*1.35 + df*0.32 + stabExtra*1.6, 5, 99);
   const brakeDist = clampN(36*Math.pow(wt/1500,0.35)*(1-clampN(brakeScore/95,0,0.42)), 24, 48);
   cost += (PALETTE.find(p=>String(p.id)===String(state.paint))||{price:0}).price;
@@ -2390,6 +2396,9 @@ function renderRail(){
       <span style="min-width:0"><span class="nm">${m.name}</span><span class="kd">${m.eng.hp} ${dict().units.hp} · ${m.weight} ${dict().units.weight}</span></span>
     </button>`).join('');
   }).join('');
+  /* keep the chosen card in view when it is far down the rail */
+  const rl = document.getElementById('rail'), on = rl && rl.querySelector('.mcard.on');
+  if(rl && on){ rl.scrollTop = Math.max(0, on.offsetTop - rl.clientHeight/2 + on.offsetHeight/2); }
 }
 document.getElementById('rail').addEventListener('click', async e=>{
   const b=e.target.closest('.mcard'); if(!b) return;
