@@ -93,7 +93,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(to top,var(--panel) 55%,transparent);pointer-events:none;border-radius:0 0 18px 18px}
 .sheet h3{margin:0;padding:14px 16px 10px;font-size:14px;border-bottom:1px solid var(--line)}
 .sheet h3 small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.45}
-.opts{overflow:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts{overflow:auto;padding:12px 12px 22px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media (max-width:760px){.opts{grid-template-columns:1fr}}
 .sheet h3{display:flex;align-items:baseline;gap:10px;padding:16px 18px 8px;margin:0;font-size:15px}
 .sheet h3 small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -131,6 +131,8 @@ body.nohud .hud .g.dyno{display:none}
 .hud .g.dyno{min-width:236px}
 .hud .g.dyno canvas{width:100%;height:auto;display:block;margin-top:4px;border-radius:6px}
 .hud .dlt{font-family:var(--mono);font-size:9px;font-weight:700;margin-inline-start:4px}
+body.loading .hud{opacity:.4;transition:opacity .15s}
+body.loading .plate{opacity:.4}
 .hud .dlt.up{color:#3ecf8e}
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
@@ -226,11 +228,11 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .brandrow{color:#cdd6e2!important;display:none}
   .mcard{overflow:hidden;max-width:calc(100vw - 44px)}
   .mcard{flex:0 0 auto}
-  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh;transform:translateY(calc(100% + 90px))}
+  .sheet{left:10px;right:10px;width:auto;top:auto;bottom:100px;max-height:44vh;transform:translateY(calc(100% + 90px))}
   /* the base rule centres the sheet with left:50% and a -50% translate; here it is pinned with
      left/right, so that translate has to go or the sheet lands half a width off the screen */
   .sheet.on{transform:none}
-  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;transform:translateY(calc(100% + 90px))}
+  html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:100px;transform:translateY(calc(100% + 90px))}
   html[dir="rtl"] .sheet.on{transform:none}
   html[dir="rtl"] .hud{left:10px;right:10px;top:auto;bottom:74px}
   html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
@@ -999,9 +1001,11 @@ async function loadModel(entry){
   const mark = (n)=>{ try{ __lt.marks.push([n, Math.round(performance.now() - __lt.begin)]); }catch(e){} };
   mark('start');
   state.model = entry.id;
-  /* the rail highlight, the credit and the numbers strip must agree with the car
-     being loaded, not with the one that was on screen a second ago */
-  try{ if(!window.__BOOT_FAST) renderRail(); renderCredit(entry); renderHud(); }catch(e){}
+  /* the rail highlight and the credit follow the pick at once, but the numbers strip must not:
+     it describes what is on screen, and the old car stays on screen until the new file lands.
+     The strip is redrawn at the end of this function, and dimmed meanwhile so it reads as stale. */
+  try{ if(!window.__BOOT_FAST) renderRail(); renderCredit(entry); }catch(e){}
+  document.body.classList.add('loading');
   const kitMats = [];          // every kit material, so the kit finish can be switched live
   let kitCarbonTex = null;
   currentAnchor = (window.__ANCHORS && window.__ANCHORS[entry.id]) || await aeroAnchorFor(entry.id);
@@ -3291,6 +3295,7 @@ function applyBuild(){
   const drop = {stock:0, sport:0.035, track:0.06, rally:-0.03}[state.ride] || 0;
   current.bodyParts.forEach(p=> p.position.y = -drop);
 
+  document.body.classList.remove('loading');
   renderHud();
 }
 
@@ -3465,22 +3470,26 @@ function renderHud(){
     const good = (unit==='brake') ? diff<0 : diff>0;
     return `<i class="dlt ${good?'up':'dn'}" dir="ltr">${sg}${dec?diff.toFixed(1):Math.round(diff)}</i>`;
   };
+  /* One order on every car: power, torque, 0-100, quarter mile, weight, top speed. A figure the
+     model does not have keeps its slot and shows a dash, so the strip never reshuffles itself.
+     A model whose maker never published a 0-100 figure shows a dash there: the app's own
+     estimate must not read as catalogue data. */
+  const noAccel = Boolean(APP.current && APP.current.entry && APP.current.entry.noAccel);
+  const accelOk = !noAccel && isFinite(n.accel);
   const tiles = [
     [d.gauges.hp, Math.round(n.HP), d.units.hp, dlt(n.HP,b.HP,false)],
-    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],    /* A model whose maker never published a 0-100 figure shows no acceleration tile:
-       the number here is the app's own estimate, and it must not read as catalogue data. */
-    ...(APP.current && APP.current.entry && APP.current.entry.noAccel ? [] :
-      [[d.gauges.accel, n.accel.toFixed(1), d.units.accel, dlt(n.accel,b.accel,true)]]),
+    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],
+    [d.gauges.accel, accelOk ? n.accel.toFixed(1) : '—', accelOk ? d.units.accel : '', accelOk ? dlt(n.accel,b.accel,true) : ''],
     (()=>{ const q = quarterMile(n, m), qb = quarterMile(b, m);
       const val = isFinite(q.time) ? q.time.toFixed(2) : '—';
       const unit = isFinite(q.trap) ? ('s · ' + Math.round(q.trap) + ' km/h') : 's';
       const dl = (isFinite(q.time) && isFinite(qb.time)) ? dlt(q.time, qb.time, true, 'brake') : '';
-      return [A ? 'ربع ميل · محاكاة' : '¼ mile · sim', val, unit, dl]; })(),
+      return [A ? 'ربع ميل' : '¼ mile', val, 's', dl, A ? 'محاكاة' : 'sim']; })(),
+    [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     /* A top speed is only catalogue data when the maker published one. The tile says so:
        "limited" for an electronically capped car, "est." when the number is the app's own. */
     [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false),
       m.topLimited ? (A?'محدودة':'limited') : (m.topEstimated ? (A?'تقديري':'est.') : '')],
-    [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w, dlt(n.p2w,b.p2w,false)],
     [A?'الثبات':'Stability', Math.round(n.stab), '/100', dlt(n.stab,b.stab,false)],
     [A?'فرملة ١٠٠-٠':'100-0', n.brakeDist.toFixed(1), A?'م':'m', dlt(n.brakeDist,b.brakeDist,true,'brake')]
@@ -3489,9 +3498,9 @@ function renderHud(){
   const hudEl = document.getElementById('hud');
   const wasOpen = hudEl.classList.contains('open');
   const currentEntry = MODELS3D.find(x=>x.id===state.model);
-  hudEl.innerHTML = `<section class="veh-info"><span class="tag">${A?'العربية الحالية':'Current build'}</span><bdi class="model"></bdi><bdi class="rpm"></bdi></section><div class="hrow">${tiles.slice(0,5).map(tile).join('')}</div>`
+  hudEl.innerHTML = `<section class="veh-info"><span class="tag">${A?'العربية الحالية':'Current build'}</span><bdi class="model"></bdi><bdi class="rpm"></bdi></section><div class="hrow">${tiles.slice(0,6).map(tile).join('')}</div>`
     + `<button class="hmore" id="hudMore" aria-expanded="${wasOpen?'true':'false'}">${A?'المواصفات كاملة':'Full specs'}</button>`
-    + `<div class="hx">${tiles.slice(5).map(tile).join('')}`
+    + `<div class="hx">${tiles.slice(6).map(tile).join('')}`
     + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi></div><canvas id="dyno" width="620" height="230"></canvas></div></div>`;
   if(currentEntry){
     hudEl.querySelector('.veh-info .model').textContent=currentEntry.name;
