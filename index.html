@@ -474,6 +474,7 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 #cmp .gnow>div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 #cmp .gnow small{display:block;font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
 #cmp .glist{max-height:52vh;overflow:auto}
+#cmp .ctab .dlt.flat{color:var(--dim);font-style:normal}
 
 #cmp{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
 #cmp .ctab{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -3391,8 +3392,8 @@ function computeNums(stockMode, altState){
   if(m.vmax) top = Math.min(top, m.vmax);
   const stab = clampN(44 + grip*1.35 + df*0.32 + stabExtra*1.6, 5, 99);
   const brakeDist = clampN(36*Math.pow(wt/1500,0.35)*(1-clampN(brakeScore/95,0,0.42)), 24, 48);
-  cost += (PALETTE.find(p=>String(p.id)===String(state.paint))||{price:0}).price;
-  cost += (FINISHES.find(f=>f.id===state.finish)||{price:0}).price;
+  cost += (PALETTE.find(p=>String(p.id)===String(base.paint))||{price:0}).price;
+  cost += (FINISHES.find(f=>f.id===String(base.finish))||{price:0}).price;
   return {HP, TQ, wt, accel, top, df, grip, stab, brakeDist, cost, p2w:HP/(wt/1000), boostPct, nosEff};
 }
 
@@ -3589,8 +3590,9 @@ function openCompare(){
     const fmt = v=> isFinite(v) ? v.toFixed(2) : '—';
     const line = (label, va, vb, dec, betterLow)=>{
       const d = (isFinite(va) && isFinite(vb)) ? (vb - va) : NaN;
-      const cls = !isFinite(d) || Math.abs(d) < (dec ? 0.05 : 0.5) ? '' : ((betterLow ? d < 0 : d > 0) ? 'up' : 'dn');
-      const txt = !isFinite(d) ? '' : (d > 0 ? '+' : '') + (dec ? d.toFixed(dec) : Math.round(d));
+      const zero = !isFinite(d) || Math.abs(d) < (dec ? 0.05 : 0.5);
+      const cls = zero ? 'flat' : ((betterLow ? d < 0 : d > 0) ? 'up' : 'dn');
+      const txt = zero ? '—' : (d > 0 ? '+' : '') + (dec ? d.toFixed(dec) : Math.round(d));
       return `<tr><td>${label}</td><td dir="ltr">${isFinite(va) ? (dec ? va.toFixed(dec) : Math.round(va)) : '—'}</td>
         <td dir="ltr">${isFinite(vb) ? (dec ? vb.toFixed(dec) : Math.round(vb)) : '—'}</td>
         <td><i class="dlt ${cls}" dir="ltr">${txt}</i></td></tr>`;
@@ -3600,7 +3602,7 @@ function openCompare(){
       line(A ? 'العزم (نيوتن)' : 'Torque (Nm)', na.TQ, nb.TQ, 0, false),
       line(A ? 'الوزن (كجم)' : 'Weight (kg)', na.wt, nb.wt, 0, true),
       line(A ? '٠-١٠٠ (ث)' : '0-100 (s)', na.accel, nb.accel, 1, true),
-      line(A ? 'ربع ميل (ث)' : '¼ mile (s)', qa.time, qb.time, 2, true),
+      line(A ? 'ربع ميل (ث)' : '¼ mile (s)', qa.time, qb.time, 1, true),
       line(A ? 'سرعة القصوى' : 'Top speed (km/h)', na.top, nb.top, 0, false),
       line(A ? 'المصروف ($)' : 'Cost ($)', na.cost, nb.cost, 0, true)
     ].join('');
