@@ -560,3 +560,17 @@ binary in git (the Yamaha YZF-R1 actually grew, 5.2 -> 6.3 MB, so it was left al
 29.4 MB off the catalogue. The G30 was re-checked after compression: same 22 materials, 9
 changed, 0 wrongly changed, and it still paints red with dark rims, glass and grille
 (`qa/opt-g30.png`).
+
+### Fit release gate: G30 and R34
+
+`python3 qa/fit_gate.py --case 'G30,950,560,en'` (or omit `--case` for the five release cases). An independent browser screenshot pair masks the body; both frames suppress UI, contact shadow and shadow-only surfaces. Keep the measured body at least 12 CSS px within the actual stage, set the target to 92% of the limiting width or height, require final size within 5%, and reject a runtime-versus-screenshot discrepancy above 5%. A local commit hook checks proofs tied to the current source. The candidate does not alter the camera direction. Pictures and JSON readings are in `qa/fit-release/`.
+
+| Model | Viewport | Fit width × height | Independent screenshot | Min. stage clearance |
+|---|---:|---:|---:|---:|
+| G30 | 950 × 560 | 619 × 325 | 619 × 324 | 24 px |
+| R34 | 950 × 560 | 623 × 300 | 623 × 299 | 26 px |
+| G30 | 1440 × 900 | 1073 × 590 | 1072 × 589 | 45 px |
+| G30 (Arabic) | 360 × 740 | 304 × 147 | 304 × 148 | 14 px |
+| R34 | 390 × 844 | 332 × 142 | 331 × 142 | 14 px |
+
+Footer and stats occupy separate regions on desktop. Mobile keeps the model and its stated engine redline in the build card, wraps the five figures into two rows, and reserves three visible header controls. These cases cover the stock studio only; other models, variants, real-device performance and motion still need checking before publication.

@@ -196,12 +196,17 @@ body.nohud .hud .g.dyno{display:none}
 /* On a wide screen the spec strip and the dock own the bottom middle, so the credit wraps in
    the free column left of the dock instead of running under them. It stays fully readable. */
 @media (min-width:900px){.credit{max-width:180px;white-space:normal;bottom:10px}}
-@media (min-width:900px){.sitefoot{max-width:180px;flex-wrap:wrap}}
 .credit b{color:var(--muted);font-weight:600}
 .sitefoot{position:fixed;left:16px;bottom:12px;z-index:13;display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none;direction:ltr}
 .sitefoot b{color:var(--muted);font-weight:800;letter-spacing:.2em}
 .sitefoot span{opacity:.85}
 html[dir="rtl"] .sitefoot{left:auto;right:16px}
+@media (min-width:900px){
+  .sitefoot{max-width:224px;white-space:nowrap;font-size:8.5px;letter-spacing:.08em;gap:5px}
+  .sitefoot b{letter-spacing:.1em}
+  html .hud,html[dir="rtl"] .hud{inset-inline:256px 14px;max-width:none;transform:none}
+  body.nohud .hud{transform:translateY(14px)}
+}
 @media (max-width:760px){.sitefoot{display:none}}
 @media (max-width:900px){
   .top{gap:6px;padding:10px}
@@ -413,6 +418,38 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   #brandWall .bitem .blogo{width:26px;height:26px}
   #start.wallB #brandWall{grid-template-columns:repeat(3,1fr);grid-auto-rows:88px}
 }
+/* The footer and the dashboard use separate columns on wide screens. */
+.veh-info,.spin-icon{display:none}
+@media (max-width:599px){
+  html .top,html[dir="rtl"] .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0;padding:8px 14px}
+  .top > :not(#brandMark):not(#menuBtn):not(#spinBtn){display:none!important}
+  #menuBtn{grid-column:1;grid-row:1;width:44px;height:44px}
+  #brandMark{grid-column:2;grid-row:1;justify-self:center;display:flex!important}
+  #spinBtn{grid-column:3;grid-row:1;width:44px;height:44px;justify-content:center;padding:0;display:inline-flex!important}
+  #spinBtn .k,#spinBtn .v{display:none}
+  #spinBtn .spin-icon{display:block;width:21px;height:21px}
+  #spinBtn[aria-pressed="true"] .spin-go,#spinBtn[aria-pressed="false"] .spin-stop{display:none}
+  #plate{display:none!important}
+  html .hud,html[dir="rtl"] .hud{inset-inline:14px;top:auto;bottom:96px;max-width:none;
+    transform:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 44px;
+    min-height:0;height:clamp(212px,35vh,298px);align-items:stretch;align-content:stretch;gap:8px;padding:0}
+  body.nohud .hud{transform:none}
+  .veh-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end;padding:12px 13px;
+    border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--txt)}
+  .veh-info .tag{grid-column:1/-1;color:var(--muted);font-size:10px;font-weight:700}
+  .veh-info .model{font-size:15px;font-weight:750;overflow-wrap:anywhere;text-align:start}
+  .veh-info .rpm{color:var(--muted);white-space:nowrap;font-size:10px}
+  .hud .hrow{min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:6px}
+  .hud .hrow .g{grid-column:span 2;justify-content:center;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;min-width:0}
+  .hud .hrow .g:nth-child(n+4){grid-column:span 3}
+  .hud .hrow .g .k{font-size:8.5px;letter-spacing:0;white-space:normal}
+  .hud .hrow .g .v{font-size:15px}
+  .hud .hmore{width:100%;min-height:44px;background:var(--btn);color:var(--txt);opacity:1}
+  .hud.open .hx{position:absolute;inset-inline:0;bottom:49px;z-index:2;background:var(--bg,#10151c);
+    padding:10px;border:1px solid var(--line);border-radius:12px;max-height:40vh;overflow:auto}
+  .credit{display:block;max-width:calc(100vw - 28px);font-size:9px;inset-inline-start:14px}
+  html[dir="rtl"] .credit{left:auto;right:14px}
+}
 </style>
 </head>
 <body>
@@ -475,7 +512,8 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
     <button data-env="workshop" data-i18n="env.workshop">Workshop</button>
     <button data-env="night" data-i18n="env.night">Night</button>
   </div>
-<button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span></button>
+<button class="chip" id="spinBtn"><span><span class="k" data-i18n="turntable">Turntable</span><span class="v" id="spinV">On</span></span>
+  <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="spin-stop" d="M9 5v14m6-14v14"/><path class="spin-go" d="M20 10a8 8 0 1 0 0 5m0-9v5h-5"/></svg></button>
   <button class="chip" id="shotBtn"><span><span class="k" data-i18n="snapshot">Snapshot</span><span class="v">PNG</span></span></button>
   <button class="chip" id="lockBtn"><span><span class="k" id="lockK">اقفل</span><span class="v">◧</span></span></button>
   <button class="chip" id="wheelBtn"><span><span class="k" id="wheelK">الجنط</span><span class="v">◎</span></span></button>
@@ -575,7 +613,7 @@ function applyLang(){
     if(typeof v === 'string') el.textContent = v;
   });
   const sv = document.getElementById('spinV');
-  if(sv) sv.textContent = spin ? d.on : d.off;
+  if(sv) paintSpin();
   const ld = document.getElementById('load');
   if(ld) ld.textContent = d.loading + '\u2026';
   if(!window.__BOOT_FAST){ renderRail(); renderDock(); renderSheet(); renderHud(); }
@@ -1145,15 +1183,9 @@ async function loadModel(entry){
   { const gb = shownBox(); if(gb && isFinite(gb.min.y)){ root.position.y -= gb.min.y; root.updateMatrixWorld(true); } }
 
   const rad = Math.max(size.x, size.y, size.z) * 0.5;
-  /* The numbers strip and the dock only reach their final height after the model
-     lands and the figures are written, so a single fit measures the wrong free
-     area. Refit a few times over the next second (each load invalidates the
-     previous batch through fitToken). */
-  let fitToken = 0;
-  const fitSoon = ()=>{ const tok = ++fitToken;
-    [0, 120, 350, 700, 1100].forEach(ms=>setTimeout(()=>{ if(tok!==fitToken) return;
-      try{ fitCarView(); }catch(e){} }, ms));
-  };
+  // Run the fallback after the model and its chrome land; pixel validation is debounced.
+  let pixelTimer = 0;
+  const fitSoon = ()=>{if(current?.root===root)fitCarView();};
   // Frame the car inside the free area: screen minus the model rail, minus the
   // numbers strip and the dock. All four corners stay inside, as large as fits.
   const fitCarView = ()=>{
@@ -1194,8 +1226,7 @@ async function loadModel(entry){
        or the front corner gets cut as it swings. */
     /* A wide swing at a near-front angle throws the silhouette far sideways, and framing that
        whole swing costs a lot of height on a phone, so the phone swings less. */
-    const SWING = narrow ? 0.10 : 0.30;
-    window.__APEX_SWING = SWING;
+    const SWING = window.__APEX_SWING ?? (narrow ? .10 : .30);
     /* Frame the car's own silhouette, not the corners of its box. At three-quarter view a
        box projects far wider than the car inside it, so fitting the box left the car small
        in a big empty frame. Sample the body itself, in the load pose and at both ends of
@@ -1425,6 +1456,11 @@ async function loadModel(entry){
        drawn ~50 px above the box the fit reported. Put the solved position back afterwards. */
     camera.position.copy(C).addScaledVector(dir, d);
     camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    if(current?.root===root){
+      clearTimeout(pixelTimer);
+      window.__PIXEL_GATE={entry:entry.id,status:'pending'};
+      pixelTimer=setTimeout(()=>{if(current?.root===root)pixelFitGuard(current);},500);
+    }
     if(window.__FITDBG){
       const bs=[]; corners.forEach(p=>{ const q=p.clone().project(camera); bs.push([Math.round((q.x+1)/2*W), Math.round((1-q.y)/2*H)]); });
       const xs=bs.map(b=>b[0]), ys=bs.map(b=>b[1]);
@@ -2078,7 +2114,9 @@ async function loadModel(entry){
         holder.add(wrap);
         if(procGroup){ procGroup.visible = false; procGroup.userData.variant = null; }
         applyBuild();
-        if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });
+        if(current?.root===root && holder.visible) requestAnimationFrame(()=>{
+          if(current?.root===root && holder.visible) current.fitCarView();
+        });
       }).catch(e=>{ console.warn('part load failed', spec.file, e && e.message); });
       return holder;
     };
@@ -2340,7 +2378,9 @@ async function loadModel(entry){
           if(window.__KITDBG) console.log('kit place', key, 'lenIdx', lenIdx, 'carLen', csz[lenIdx].toFixed(2), 'carWid', csz[widIdx].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
           if(!window.__KITNOCONF) conformKit(r2, key);
           applyBuild();
-          if(current && current.fitCarView) requestAnimationFrame(()=>{ try{ current.fitCarView(); }catch(e){} });
+          if(current?.root===root && holder.visible) requestAnimationFrame(()=>{
+          if(current?.root===root && holder.visible) current.fitCarView();
+        });
         }).catch(e=>console.warn('kit load failed', file, e && e.message));
       };
       fitKit('models_parts/cut/lip_front.glb', 'splitter-sport', 'splitter', 1.03, [0,-0.05,0.06]);
@@ -3028,10 +3068,16 @@ function renderHud(){
   const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`;
   const hudEl = document.getElementById('hud');
   const wasOpen = hudEl.classList.contains('open');
-  hudEl.innerHTML = `<div class="hrow">${tiles.slice(0,5).map(tile).join('')}</div>`
+  const currentEntry = MODELS3D.find(x=>x.id===state.model);
+  hudEl.innerHTML = `<section class="veh-info"><span class="tag">${A?'العربية الحالية':'Current build'}</span><bdi class="model"></bdi><bdi class="rpm"></bdi></section><div class="hrow">${tiles.slice(0,5).map(tile).join('')}</div>`
     + `<button class="hmore" id="hudMore" aria-expanded="${wasOpen?'true':'false'}">${A?'المواصفات كاملة':'Full specs'}</button>`
     + `<div class="hx">${tiles.slice(5).map(tile).join('')}`
     + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi></div><canvas id="dyno" width="620" height="230"></canvas></div></div>`;
+  if(currentEntry){
+    hudEl.querySelector('.veh-info .model').textContent=currentEntry.name;
+    if(currentEntry.eng?.redline)hudEl.querySelector('.veh-info .rpm').textContent=A?`${currentEntry.eng.redline.toLocaleString('ar-EG')} لفة/د`:`${currentEntry.eng.redline.toLocaleString(LANG==='en-GB'?'en-GB':'en-US')} rpm`;
+    if(currentEntry.kind==='moto' && A)hudEl.querySelector('.veh-info .tag').textContent='الموتوسيكل الحالي';
+  }
   if(wasOpen) hudEl.classList.add('open');
   const moreBtn = document.getElementById('hudMore');
   if(moreBtn) moreBtn.onclick = ()=>{ hudEl.classList.toggle('open');
@@ -3208,6 +3254,119 @@ document.getElementById('opts').addEventListener('click', e=>{
   state[k]=v; applyBuild(); renderSheet();
   document.getElementById('sheet').classList.remove('on');
 });
+/* The fit samples the actual body at a fixed pose. Never zoom an unverified frame into view. */
+function pixelFitGuard(car){
+  const A = availRect(), W = innerWidth, H = innerHeight, pad = 12;
+  const targetW = Math.min(A.w*.92, A.w-2*pad), targetH = Math.min(A.h*.92, A.h-2*pad);
+  const fit = window.__FITRECT;
+  window.__PIXEL_GATE = {entry:car.entry.id,status:'running'};
+  const root = car.root, parts = car.parts, shadow = car.shadow;
+  const shadowSurfaces=[];
+  scene.traverse(o=>{if(o.material?.isShadowMaterial && o.visible)shadowSurfaces.push(o);});
+  const old = {p:camera.position.clone(), c:controls.target.clone(), view:camera.view && {...camera.view}, yaw:root.rotation.y,
+    partYaw:parts?.rotation.y, root:root.visible, parts:parts?.visible, shadow:shadow?.visible,
+    auto:renderer.shadowMap.autoUpdate, update:renderer.shadowMap.needsUpdate, ratio:renderer.getPixelRatio()};
+  // Fit on the same WebGL framebuffer and color pipeline as the displayed image.
+  // Lower its resolution for the synchronous check, without resizing the CSS canvas.
+  renderer.setDrawingBufferSize(W,H,Math.min(old.ratio,640/Math.max(W,H)));
+  const gl=renderer.getContext(), rw=gl.drawingBufferWidth,rh=gl.drawingBufferHeight;
+  const bg = new Uint8Array(rw*rh*4), fg = new Uint8Array(bg.length);
+  const dir = old.p.clone().sub(old.c).normalize();
+  camera.updateMatrixWorld(true);
+  const center = old.c.clone();
+  let offsetX=old.view?.enabled ? old.view.offsetX : 0, offsetY=old.view?.enabled ? old.view.offsetY : 0;
+  const pivot = new THREE.Vector3();
+  let dist = old.p.distanceTo(center), accepted = false;
+  const steps=[];
+  const place = ()=>{camera.position.copy(center).addScaledVector(dir,dist);camera.lookAt(center);
+    camera.setViewOffset(W,H,offsetX,offsetY,W,H);camera.updateMatrixWorld(true);};
+  const measure = ()=>{
+    // Freeze the lighting and remove decorative contact shadow from both passes. DOM hotspots
+    // and CSS glows never enter this target. Include visible installed parts with the body.
+    root.visible=false; if(parts)parts.visible=false;
+    renderer.render(scene,camera); gl.readPixels(0,0,rw,rh,gl.RGBA,gl.UNSIGNED_BYTE,bg);
+    root.visible=old.root; if(parts)parts.visible=old.parts;
+    renderer.render(scene,camera); gl.readPixels(0,0,rw,rh,gl.RGBA,gl.UNSIGNED_BYTE,fg);
+    let l=rw,r=-1,t=rh,b=-1,count=0;
+    for(let y=0;y<rh;y++) for(let x=0;x<rw;x++){
+      const i=(y*rw+x)*4;
+      if(Math.abs(fg[i]-bg[i])+Math.abs(fg[i+1]-bg[i+1])+Math.abs(fg[i+2]-bg[i+2])<=18)continue;
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;
+    }
+    if(count<80)throw Error('Body mask missing');
+    return {l:l*W/rw,r:(r+1)*W/rw,t:(rh-b-1)*H/rh,b:(rh-t)*H/rh};
+  };
+  try{
+    if(targetW<40||targetH<40)throw Error('Car stage too small');
+    root.rotation.y=car.baseY; if(parts)parts.rotation.y=0;
+    if(shadow)shadow.visible=false;
+    for(const surface of shadowSurfaces)surface.visible=false;
+    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;
+    let box;
+    for(let i=0;i<6;i++){
+      place();box=measure();
+      const {l,r,t,b}=box,w=r-l,h=b-t;
+      const dx=(l+r)/2-A.cx, dy=(t+b)/2-A.cy;
+      const inset=Math.min(l-A.x0,A.x1-r,t-A.y0,A.y1-b);
+      const touches=l<=0||t<=0||r>=W||b>=H;
+      const k=Math.min(targetW/w,targetH/h,(A.w-2*pad)/w,(A.h-2*pad)/h);
+      steps.push({w,h,dx,dy,inset,k,dist,touches});
+      // Never treat an image clipped by the framebuffer as a known size.
+      if(!touches && inset>=pad && Math.abs(1/k-1)<=.02 && Math.abs(dx)<=4 && Math.abs(dy)<=4){
+        if(dist<controls.minDistance||dist>controls.maxDistance)throw Error('Orbit controls would undo the fit');
+        // Check the automatic motion at its extrema. If it cannot stay in the
+        // stage at this zoom, shorten the swing rather than crop the vehicle.
+        const swing = W < 600 ? .10 : .30;
+        car.safeSwing = swing;
+        if(window.__APEX_SWING === undefined){
+          for(let i=0;i<3;i++){
+            let safe=true;
+            for(const yaw of [-car.safeSwing,car.safeSwing]){
+              root.rotation.y=car.baseY+yaw;if(parts)parts.rotation.y=yaw;
+              const s=measure();
+              if(Math.min(s.l-A.x0,A.x1-s.r,s.t-A.y0,A.y1-s.b)<pad){safe=false;break;}
+            }
+            if(safe)break;
+            car.safeSwing=i===2 ? 0 : car.safeSwing/2;
+          }
+        }
+        accepted=true;
+        controls.target.copy(center);
+        window.__FITRECT={...fit,left:l,right:r,top:t,bottom:b,ratio:w/W,
+          free:{x0:A.x0,x1:A.x1,y0:A.y0,y1:A.y1},vw:W,vh:H};
+        window.__PIXEL_GATE={entry:car.entry.id,status:'pass',at:performance.now(),box,target:[targetW,targetH],inset,steps:i+1,dist,offset:[offsetX,offsetY]};
+        break;
+      }
+      // Translate the projection, not the orbit target. Its optical centre is not the
+      // window centre on desktop; compensate for the drift caused by changing distance.
+      pivot.copy(center).project(camera);
+      const px=(pivot.x+1)*W/2, py=(1-pivot.y)*H/2;
+      const scale=touches ? .90 : THREE.MathUtils.clamp(k,.78,1.22);
+      offsetX += px+((l+r)/2-px)*scale-A.cx+(r>=W ? 14 : l<=0 ? -14 : 0);
+      offsetY += py+((t+b)/2-py)*scale-A.cy+(b>=H ? 14 : t<=0 ? -14 : 0);
+      dist/=scale;
+    }
+    if(!accepted)throw Error('Measured body failed size, clearance or centring');
+  }catch(e){
+    const failed={entry:car.entry.id,status:'fail',at:performance.now(),message:e.message,steps};
+    window.__PIXEL_GATE=failed;
+    console.error('Vehicle fit gate',failed);
+  }finally{
+    root.rotation.y=old.yaw;root.visible=old.root;
+    if(parts){parts.visible=old.parts;parts.rotation.y=old.partYaw;}
+    if(shadow)shadow.visible=old.shadow;
+    for(const surface of shadowSurfaces)surface.visible=true;
+    renderer.shadowMap.autoUpdate=old.auto;renderer.shadowMap.needsUpdate=old.update;
+    renderer.setDrawingBufferSize(W,H,old.ratio);
+    if(!accepted){
+      if(old.view?.enabled){const v=old.view;camera.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);}
+      else camera.clearViewOffset();
+      camera.position.copy(old.p);controls.target.copy(old.c);camera.lookAt(old.c);camera.updateMatrixWorld(true);
+    }
+  }
+  return accepted;
+}
+
 function availRect(){
   const w = innerWidth, h = innerHeight;
   let x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
@@ -3231,10 +3390,8 @@ function availRect(){
     const el = document.getElementById(id);
     if(!el) return;
     const r = el.getBoundingClientRect();
-    if(r.height > 10 && r.top > h*0.30) y1 = Math.min(y1, r.top - 10);
+    if(r.height > 10 && getComputedStyle(el).opacity !== '0') y1 = Math.min(y1, r.top - 10);
   });
-  if(x1 - x0 < w*0.35){ x0 = 14; x1 = w - 14; }
-  if(y1 - y0 < h*0.22){ y0 = 14; y1 = h - 14; }
   return {x0, y0, x1, y1, w:x1-x0, h:y1-y0, cx:(x0+x1)/2, cy:(y0+y1)/2};
 }
 function applyViewOffset(){
@@ -3297,7 +3454,12 @@ function renderRail(){
   }).join('');
   /* keep the chosen card in view when it is far down the rail */
   const rl = document.getElementById('rail'), on = rl && rl.querySelector('.mcard.on');
-  if(rl && on){ rl.scrollTop = Math.max(0, on.offsetTop - rl.clientHeight/2 + on.offsetHeight/2); }
+  if(rl && on){
+    if(innerWidth<600){
+      const r=rl.getBoundingClientRect(),c=on.getBoundingClientRect();
+      rl.scrollLeft += (c.left+c.right-r.left-r.right)/2;
+    }else rl.scrollTop = Math.max(0, on.offsetTop - rl.clientHeight/2 + on.offsetHeight/2);
+  }
 }
 document.getElementById('rail').addEventListener('click', async e=>{
   const b=e.target.closest('.mcard'); if(!b) return;
@@ -3362,7 +3524,9 @@ let spin = true;
 const spinBtnEl = document.getElementById('spinBtn');
 const paintSpin = ()=>{ const v=document.getElementById('spinV'); if(v) v.textContent = spin?dict().on:dict().off;
   spinBtnEl.setAttribute('aria-pressed', spin ? 'true':'false');
-  spinBtnEl.title = spin ? (dict().turntableStop || 'Stop the turntable') : (dict().turntableStart || 'Start the turntable'); };
+  const ar=LANG.startsWith('ar');
+  spinBtnEl.title=spin?(ar?'وقّف لف العربية':'Pause turntable'):(ar?'شغّل لف العربية':'Start turntable');
+  spinBtnEl.setAttribute('aria-label',spinBtnEl.title); };
 spinBtnEl.onclick = ()=>{ spin=!spin; paintSpin(); };
 paintSpin();
 document.getElementById('shotBtn').onclick = ()=>{
@@ -3383,8 +3547,10 @@ function tick(){
      The phase only advances while the turntable is running, so pressing stop leaves the car
      exactly where it is and pressing play resumes from that angle instead of snapping back.
      Slow on purpose: a calm turn, not a spin. */
-  if(spin && current) spinPhase += dt*0.11;
-  if(current){ current.root.rotation.y = current.baseY + Math.sin(spinPhase)*(window.__APEX_SWING ?? 0.30); }
+  if(spin && current){
+    spinPhase += dt*.11;
+    current.root.rotation.y=current.baseY+Math.sin(spinPhase)*(window.__APEX_SWING??current.safeSwing??(innerWidth<600?.10:.30));
+  }
   if(current && current.shadow && current.root){
     current.shadow.position.x = current.root.position.x;
     current.shadow.position.z = current.root.position.z;
@@ -3397,10 +3563,9 @@ function tick(){
   requestAnimationFrame(tick);
 }
 addEventListener('resize', ()=>{
-  applyViewOffset();
-  if(current && current.fitCarView) current.fitCarView();
   camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if(current?.fitCarView) current.fitCarView();
 });
 
 /* boot */
@@ -3411,7 +3576,7 @@ document.getElementById('themeBtn').onclick = ()=>{
 };
 const langSel = document.getElementById('langSel');
 langSel.value = LANG;
-langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang', LANG); applyLang(); applyViewOffset(); camera.updateProjectionMatrix(); };
+langSel.onchange = ()=>{ LANG = langSel.value; localStorage.setItem('apex.lang', LANG); applyLang(); if(current?.fitCarView) current.fitCarView(); };
 
 async function boot(){
   applyTheme();
@@ -3815,6 +3980,9 @@ window.APP = {THREE, state, applyBuild, loadModel, computeNums, openGarage, get 
       + '<div class="mrow"><span class="k">'+(ar?'اللغة':'Language')+'</span><span class="segm" id="mLang">'
         + ['ar','en','en-GB'].map(l=>'<button data-l="'+l+'">'+(l==='ar'?'عربي':l==='en'?'EN':'UK')+'</button>').join('')
       + '</span></div>'
+      + '<div class="mrow"><span class="k">'+(ar?'المكان':'Scene')+'</span><span class="segm" id="mScene">'
+        + Array.from(document.querySelectorAll('#envSeg button'),b=>'<button data-env="'+b.dataset.env+'">'+b.textContent+'</button>').join('')
+      + '</span></div>'
       + '<div class="mrow"><span class="k">'+(ar?'الثيم':'Theme')+'</span><span class="segm" id="mTheme">'
         + '<button data-t="light">'+(ar?'فاتح':'Light')+'</button><button data-t="dark">'+(ar?'غامق':'Dark')+'</button>'
       + '</span></div>'
@@ -3824,6 +3992,11 @@ window.APP = {THREE, state, applyBuild, loadModel, computeNums, openGarage, get 
       + '<div class="mrow" id="mReset"><span>'+(ar?'إعادة تحميل':'Reload')+'</span></div>'
       + '<div class="hr"></div>'
       + '<div class="mrow"><span class="k">EL GARAGE · By Mohamed Esam</span></div>';
+    menu.querySelectorAll('#mScene button').forEach(b=>{
+      const target=document.querySelector('#envSeg button[data-env="'+b.dataset.env+'"]');
+      b.classList.toggle('on',target?.classList.contains('on'));
+      b.onclick=()=>{target?.click();menu.classList.remove('on');};
+    });
     const curLang = (document.documentElement.lang||'ar');
     menu.querySelectorAll('#mLang button').forEach(b=>{
       b.classList.toggle('on', b.dataset.l===curLang);
