@@ -3258,23 +3258,41 @@ const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
    Nothing known means nothing claimed: a car without weight or power returns NaN and the
    tile shows a dash instead of a made-up time. */
 function quarterMile(n, m){
-  const hp = n && n.HP, wt = n && n.wt;
+  const hp = n && n.HP, wt = n && n.wt, t100 = n && n.accel;
   if(!(hp > 0) || !(wt > 0) || !isFinite(hp) || !isFinite(wt)) return {time: NaN, trap: NaN};
-  const P = hp * 745.7;                       // crank watts
+  /* The launch is not guessed: it is solved so the simulated 0-100 matches the figure this
+     build already shows on the strip and the dyno. Without that the quarter mile ran a full
+     second quicker than the real car, because the tyre was putting down more than any road
+     car does off the line. */
+  const DE = 0.75;                            // driveline loss, crank to the road
+  const P = hp * 745.7 * DE;
   const cd = Math.max(0.18, Number(m && m.cd) || 0.32);
   const area = AREA[(m && m.shape) || 'sedan'] || 2.05;
-  const rho = 1.225;
-  const mu = 0.80 + Math.min(45, Math.max(0, Number(n.grip) || 0)) * 0.011;
-  const aTrac = mu * 9.81;
-  const D = 402.34, dt = 0.002;
-  let v = 0.5, x = 0, t = 0;
-  while(x < D && t < 90){
-    const Fd = 0.5 * rho * cd * area * v * v;
-    const aPow = (P / Math.max(v, 0.5) - Fd) / wt;
-    const a = Math.max(0.35, Math.min(aTrac, aPow));
-    v += a * dt; x += v * dt; t += dt;
+  const rho = 1.225, dt = 0.002;
+  const run = (mu, vStop, dStop)=>{
+    const aTrac = mu * 9.81;
+    let v = 0.5, x = 0, t = 0;
+    while(t < 90){
+      if(vStop && v >= vStop) break;
+      if(dStop && x >= dStop) break;
+      const Fd = 0.5 * rho * cd * area * v * v;
+      const aPow = (P / Math.max(v, 0.5) - Fd) / wt;
+      const a = Math.max(0.35, Math.min(aTrac, aPow));
+      v += a * dt; x += v * dt; t += dt;
+    }
+    return {t, v};
+  };
+  let mu = 0.55 + Math.min(45, Math.max(0, Number(n.grip) || 0)) * 0.006;
+  if(isFinite(t100) && t100 > 0){
+    let lo = 0.15, hi = 1.70;
+    for(let i = 0; i < 22; i++){
+      const mid = (lo + hi) / 2;
+      if(run(mid, 100 / 3.6, 0).t > t100) lo = mid; else hi = mid;
+    }
+    mu = (lo + hi) / 2;
   }
-  return {time: t, trap: v * 3.6};
+  const q = run(mu, 0, 402.34);
+  return {time: q.t, trap: q.v * 3.6};
 }
 const MECH_TABLE = [
   ['induction', ENGINE.induction], ['intake', ENGINE.intake], ['headers', ENGINE.headers],
@@ -3393,7 +3411,7 @@ function renderHud(){
       const val = isFinite(q.time) ? q.time.toFixed(2) : '—';
       const unit = isFinite(q.trap) ? ('s · ' + Math.round(q.trap) + ' km/h') : 's';
       const dl = (isFinite(q.time) && isFinite(qb.time)) ? dlt(q.time, qb.time, true, 'brake') : '';
-      return [A ? 'ربع ميل' : '¼ mile', val, unit, dl]; })(),
+      return [A ? 'ربع ميل · محاكاة' : '¼ mile · sim', val, unit, dl]; })(),
     [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false)],
     [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w, dlt(n.p2w,b.p2w,false)],
