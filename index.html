@@ -263,6 +263,15 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
 }
 @media (max-width:560px){
   .brand{display:none}
+  /* Eight tabs on a 390 px screen: one scrolling row hid half of them behind an edge with no
+     sign there was more. Two rows of four put every tab under the thumb at once, and the
+     labels stay readable without shrinking to an unreadable size. */
+  .dock{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;overflow:visible;white-space:normal}
+  .dock button{white-space:nowrap;padding:8px 2px;font-size:10.5px;letter-spacing:.01em;text-align:center}
+  /* The numbers block reserved 45% of the screen, which left a dead band between the car and
+     the Current build card. Less reserved height means the car is framed larger in the room
+     that is actually left. */
+  .hud{min-height:39vh}
   /* The turntable button stays on the phone: stopping the turn is a control Mohammed asked
      for by name. It keeps only its On/Off value so it fits the bar. */
   #spinBtn{display:inline-flex!important}
@@ -1323,7 +1332,7 @@ async function loadModel(entry){
          height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
          is as big as the tighter one allows (on a portrait phone the width always wins,
          because a car's box is about 2.2:1). */
-      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.92 : 0.75), A.w);
+      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.98 : 0.75), A.w);
       const kH = ph / Math.min(H * 0.60, A.h);
       const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
@@ -1400,7 +1409,11 @@ async function loadModel(entry){
       const wpp = (2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*dist)/H;
       const rgt = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
       const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-      const biasY = innerWidth < 600 ? 3 : Math.round(H*0.045);
+      /* A phone leaves a band of empty studio under the car before the Current build card.
+         The car is already as wide as the screen allows, so the only way to close that band
+         is to aim lower: the free space above the roof is under the model rail and reads as
+         air, while the space below reads as a gap. */
+      const biasY = Math.round(H*0.045);
       /* Where the car has to land. On a desktop the measured spec is the middle of the
          CANVAS, not the middle of the free area: centring on the free area (which starts to
          the right of the model rail) left the car 155 px right and 149 px above centre.
@@ -3667,7 +3680,10 @@ function pixelFitGuard(car){
 
 function availRect(){
   const w = innerWidth, h = innerHeight;
-  let x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
+  /* A phone screen is only 390 px wide: 14 px of margin each side is 7% of the canvas spent on
+     nothing, so the car gets 8 px instead. */
+  const m = w < 600 ? 8 : 14;
+  let x0 = m, y0 = 14, x1 = w - m, y1 = h - 14;
   const rl = document.getElementById('rail');
   if(rl){
     const r = rl.getBoundingClientRect();
