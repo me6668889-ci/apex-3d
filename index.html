@@ -1076,13 +1076,51 @@ async function loadModel(entry){
      The value is in the manifest, never guessed at runtime. */
   if(entry.yaw){ root.rotation.y += entry.yaw; root.updateMatrixWorld(true);
     box = carBoxOf(); size = box.getSize(new THREE.Vector3()); }
-  const s = entry.len / Math.max(size.x, size.z, 0.001);
+  /* The scale and the centre come from the 2nd-98th percentile of the car's own
+     vertices, not from a box. carBoxOf picks its box for length, and on a file whose
+     meshes are split by material every mesh spans the whole car, so the box comes out
+     nearly square (the G30 measures 5.5 x 5.2 for a 4.94 m sedan). Scaling to that box
+     drew the car at 29% of the frame width instead of the 65-75% it should fill, and
+     centring on it pushed the car 141 px right and 143 px up. Percentiles drop the
+     stray geometry and keep the car. */
+  const coreBox = (()=>{
+    root.updateMatrixWorld(true);
+    const xs = [], ys = [], zs = [], v = new THREE.Vector3();
+    let budget = 4000;
+    root.traverse(o=>{ if(!o.isMesh || budget <= 0) return;
+      for(let q=o; q && q!==root; q=q.parent){ if(q.visible === false) return; }
+      const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position; if(!pa) return;
+      const stride = Math.max(1, Math.floor(pa.count / 220));
+      for(let i=0;i<pa.count && budget>0;i+=stride){ v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+        if(isFinite(v.x) && isFinite(v.y) && isFinite(v.z)){ xs.push(v.x); ys.push(v.y); zs.push(v.z); budget--; } } });
+    if(xs.length < 40) return null;
+    const pc = (arr, p)=>{ const a = arr.slice().sort((m,n)=>m-n); return a[Math.min(a.length-1, Math.max(0, Math.floor(a.length*p)))]; };
+    return new THREE.Box3(new THREE.Vector3(pc(xs,0.02), pc(ys,0.02), pc(zs,0.02)),
+                          new THREE.Vector3(pc(xs,0.98), pc(ys,0.98), pc(zs,0.98)));
+  })();
+  const coreSz = coreBox ? coreBox.getSize(new THREE.Vector3()) : size;
+  window.__COREDBG = coreBox ? { size: [+coreSz.x.toFixed(2), +coreSz.y.toFixed(2), +coreSz.z.toFixed(2)], box: [+size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2)] } : null;
+  const s = entry.len / Math.max(coreSz.x, coreSz.z, 0.001);
   root.scale.setScalar(s);
   root.updateMatrixWorld(true);
   box = carBoxOf();
   size = box.getSize(new THREE.Vector3());
-  const c = box.getCenter(new THREE.Vector3());
-  root.position.x -= c.x; root.position.z -= c.z; root.position.y -= box.min.y;
+  { const cb = (()=>{ /* the same percentile box after scaling */
+      const xs = [], zs = [], ys = [], v = new THREE.Vector3(); let budget = 3000;
+      root.updateMatrixWorld(true);
+      root.traverse(o=>{ if(!o.isMesh || budget <= 0) return;
+        for(let q=o; q && q!==root; q=q.parent){ if(q.visible === false) return; }
+        const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position; if(!pa) return;
+        const stride = Math.max(1, Math.floor(pa.count / 180));
+        for(let i=0;i<pa.count && budget>0;i+=stride){ v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+          if(isFinite(v.x) && isFinite(v.y) && isFinite(v.z)){ xs.push(v.x); ys.push(v.y); zs.push(v.z); budget--; } } });
+      if(xs.length < 40) return null;
+      const pc = (arr, p)=>{ const a = arr.slice().sort((m,n)=>m-n); return a[Math.min(a.length-1, Math.max(0, Math.floor(a.length*p)))]; };
+      return new THREE.Box3(new THREE.Vector3(pc(xs,0.02), pc(ys,0.02), pc(zs,0.02)),
+                            new THREE.Vector3(pc(xs,0.98), pc(ys,0.98), pc(zs,0.98))); })();
+    const c = cb ? cb.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+    root.position.x -= c.x; root.position.z -= c.z;
+    root.position.y -= (cb ? cb.min.y : box.min.y); }
   /* Then ground on the whole car as drawn: the length box is one shell, so its floor line
      is not the car's floor line, and a hidden duplicate shell used to set it. Lowest
      visible point (a tyre) lands exactly on y = 0. */
@@ -1282,9 +1320,26 @@ async function loadModel(entry){
       const rgt = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
       const upv = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
       const biasY = innerWidth < 600 ? 3 : Math.round(H*0.045);
-      C.addScaledVector(rgt, (A.cx - m.cx)*wpp).addScaledVector(upv, -((A.cy + biasY) - m.cy)*wpp);
+      /* Where the car has to land. On a desktop the measured spec is the middle of the
+         CANVAS, not the middle of the free area: centring on the free area (which starts to
+         the right of the model rail) left the car 155 px right and 149 px above centre.
+         A phone keeps the free-area target because the HUD owns the bottom half there. */
+      const wide = innerWidth >= 900;
+      const tgtX = wide ? W/2 : A.cx;
+      const tgtY = wide ? H/2 : (A.cy + biasY);
+      /* Sign, measured not guessed: moving the rig along +right makes the car appear to move
+         LEFT, so the correction has to push the rig the same way the error points. The old
+         sign ran the loop with negative gain, which is why the car never settled on centre. */
+      C.addScaledVector(rgt, (m.cx - tgtX)*wpp).addScaledVector(upv, (tgtY - m.cy)*wpp);
       camera.position.copy(C).addScaledVector(dir, d);
       camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+      /* One measured pass leaves a few pixels of error (perspective: the silhouette points
+         are not all at the same depth). A second pass through the same camera closes it. */
+      { const m2 = measureNow();
+        if(isFinite(m2.cx) && isFinite(m2.cy)){
+          C.addScaledVector(rgt, (m2.cx - tgtX)*wpp).addScaledVector(upv, (tgtY - m2.cy)*wpp);
+          camera.position.copy(C).addScaledVector(dir, d);
+          camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix(); } }
       controls.target.copy(C); controls.update();
       camera.position.copy(C).addScaledVector(dir, d);
       camera.lookAt(C); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
@@ -3112,6 +3167,17 @@ function applyViewOffset(){
   const shift = rtl ? 150 : 190;
   camera.setViewOffset(w, h, rtl ? shift : -shift, 0, w, h);
 }
+/* Keep the brand line clear of the credit line: the brand sits above the credit's real
+   height, whatever the language and width do to the credit's line count. */
+function stackFooters(){
+  const cr = document.getElementById('credit'), sf = document.getElementById('sitefoot');
+  if(!cr || !sf) return;
+  if(getComputedStyle(sf).display === 'none') return;
+  const base = parseFloat(getComputedStyle(cr).bottom || '6') || 6;
+  const h = cr.offsetHeight || 14;
+  sf.style.bottom = (base + h + 6) + 'px';
+}
+addEventListener('resize', ()=>{ try{ stackFooters(); }catch(e){} });
 function renderCredit(entry){
   if(!entry) return;
   const d = dict();
@@ -3121,6 +3187,10 @@ function renderCredit(entry){
   const link = entry.source ? `<a href="${entry.source}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${author}</a>` : author;
   const name = entry.name || entry.id || '3D model';
   document.getElementById('credit').innerHTML = `<b>${name}</b> · ${d.creditBy} ${link} · ${lic}${via ? ' · ' + via : ''}`;
+  /* The brand line and the credit line both sit at the bottom left, and they were drawn on
+     top of each other: the site's own name was unreadable under the model credit. Stack the
+     brand above whatever height the credit actually takes, at every width. */
+  stackFooters();
 }
 function renderRail(){
   const brands = [...new Set(MODELS3D.map(m=>m.brand))];
