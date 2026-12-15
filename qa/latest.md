@@ -29,5 +29,16 @@ The Cedia file has 20 materials and zero textures: chrome, grille, headlights an
 2. Kit colour: dark carbon by default. Body colour instead?
 3. Shark: it now takes the normal paint colours with no livery at all. If you wanted a specific Shark look (a stripe, a colour), say which.
 
+## BMW G30 and F10: loaded, held back on purpose
+Both files load and both carry their own real numbers (auto-data.net):
+- G30 530i: 252 hp, 350 Nm, 1540 kg, 4936 mm, 0-100 6.2 s official, 250 km/h
+- F10 528i: 245 hp, 350 Nm, 1610 kg, 4899 mm, 0-100 6.2 s official, 250 km/h
+
+Neither is in the catalogue yet because both look wrong on screen:
+- `bmw-g30-framing.png`: the car loads and paints correctly but the studio camera sits far too close, the car is cropped in frame. The fit is reading the wrong bounding box for this model.
+- `bmw-f10-patchy.png`: the body renders as grey/white/dark patches. Looks like a baked texture on the shell, the same class of problem the Shark had, and it needs the same treatment before anyone sees it.
+
+Rule I am keeping to: a car that looks wrong stays out until it looks right.
+
 ## Next
-Booma grille and lights by material, then the G30 and F10 into the catalogue, then anchors for all four.
+BMW G30 fit/camera box, BMW F10 body map, then both into the catalogue. Then anchors for all four new cars (Shark, Booma, G30, F10), then sound, drag, share, PWA.
