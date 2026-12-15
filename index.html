@@ -3278,7 +3278,40 @@ function applyBuild(){
     m.scale.copy(scale).multiplyScalar(ws);
     m.position.copy(pos).addScaledVector(center,1-ws);
   }
-  if(!stock) (current.rimMats || []).forEach(m=>{ if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6); });
+  /* A wheel finish is part of the model, not the paint: black, gunmetal, silver and grey stay
+     exactly as the file ships them. A saturated one (blue, red, green, yellow, orange) is not a
+     finish anyone chose, it is the donor file's livery, and under a red body it reads as blue
+     wheels. Measure the finish the material actually shows, map included, once per load, and
+     only a saturated one gets the standard metal. */
+  function rimFinish(m){
+    let r = m.color ? m.color.r*255 : 255, g = m.color ? m.color.g*255 : 255, b = m.color ? m.color.b*255 : 255;
+    const img = m.map && m.map.image;
+    if(img && (img.width || img.videoWidth)){
+      try{
+        const c = document.createElement('canvas'); c.width = c.height = 8;
+        const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(img, 0, 0, 8, 8);
+        const d = x.getImageData(0, 0, 8, 8).data; let R=0,G=0,B=0,n=0;
+        for(let i=0;i<d.length;i+=4){ if(d[i+3] < 40) continue; R+=d[i]; G+=d[i+1]; B+=d[i+2]; n++; }
+        if(n){ r=R/n; g=G/n; b=B/n; }
+      }catch(e){}
+    }
+    const col = new THREE.Color(r/255, g/255, b/255), hsl = {};
+    col.getHSL(hsl);
+    return { col, h: Math.round(hsl.h*360), s: hsl.s, l: hsl.l };
+  }
+  if(!current.rimOrig) current.rimOrig = (current.rimMats || []).map(m=>{ const f = rimFinish(m); return { m, hex: '#'+f.col.getHexString(), h: f.h, s: +f.s.toFixed(2), l: +f.l.toFixed(2), sat: (f.s > 0.28 && f.l > 0.10 && f.l < 0.92) }; });
+  if(!stock) current.rimOrig.forEach(o=>{
+    const m = o.m;
+    if(o.sat){
+      m.map = null;
+      if(m.color) m.color.setHex(0xc9ced6);
+      if('metalness' in m) m.metalness = Math.max(m.metalness || 0, .6);
+      if('roughness' in m) m.roughness = Math.min(m.roughness == null ? .4 : m.roughness, .38);
+      m.needsUpdate = true;
+    } else if(m.color) m.color.setHex(state.wheelSize>=21 ? 0x2b2f36 : 0xc9ced6);
+  });
+  current.rimAudit = current.rimOrig.map(o=>({ mat: (o.m && o.m.name) || '', before: o.hex, s: o.s, changed: o.sat, after: o.sat ? '#c9ced6' : o.hex }));
+  try{ window.RIMAUDIT = { id: current.entry && current.entry.id, name: current.entry && current.entry.name, rims: current.rimAudit, changed: current.rimAudit.some(r=>r.changed) }; }catch(e){}
 
   if(current.wing){
     /* one slot, one part: each choice is its own geometry, "none" removes the whole wing */

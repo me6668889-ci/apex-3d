@@ -1575,9 +1575,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "topSource": "top speed 299 km/h: Wikipedia, Yamaha YZF-R1",
-  "quarantine": true,
-  "quarantineReason": "Both wheel rims keep the file's blue texture under any body colour, so a red bike shows blue wheels at every angle"
+  "topSource": "top speed 299 km/h: Wikipedia, Yamaha YZF-R1"
  },
  {
   "id": "5817fe245b472cc4d3a1e8ba367de86f",
