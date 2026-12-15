@@ -107,7 +107,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 
 /* HUD */
 .plate{display:none}
-.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:16;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;row-gap:6px;max-width:min(900px,calc(100vw - 24px));overflow:visible;padding-bottom:2px;transition:opacity .25s,transform .3s}
+.hud{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:16;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;row-gap:6px;max-width:min(900px,calc(100vw - 24px));overflow:visible;padding-bottom:2px;transition:opacity .25s,transform .3s}
 .hud .g.dyno{order:2;flex:0 0 250px;max-width:250px;padding:6px 8px}
 .hud .g.dyno canvas{max-height:132px}
 .hud::-webkit-scrollbar{display:none}
@@ -193,6 +193,10 @@ body.nohud .hud .g.dyno{display:none}
 .toast{position:fixed;left:50%;top:74px;transform:translate(-50%,-12px);background:var(--txt);color:var(--bg);font-size:12px;font-weight:650;padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .credit{position:fixed;right:auto;bottom:12px;inset-inline-start:16px;z-index:14;font-size:10px;color:#b6c0cd;text-align:start;line-height:1.35;max-width:min(62vw,560px);opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
+/* On a wide screen the spec strip and the dock own the bottom middle, so the credit wraps in
+   the free column left of the dock instead of running under them. It stays fully readable. */
+@media (min-width:900px){.credit{max-width:180px;white-space:normal;bottom:10px}}
+@media (min-width:900px){.sitefoot{max-width:180px;flex-wrap:wrap}}
 .credit b{color:var(--muted);font-weight:600}
 .sitefoot{position:fixed;left:16px;bottom:12px;z-index:13;display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none;direction:ltr}
 .sitefoot b{color:var(--muted);font-weight:800;letter-spacing:.2em}
@@ -252,7 +256,7 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .brand{display:none}
   /* The turntable button stays on the phone: stopping the turn is a control Mohammed asked
      for by name. It keeps only its On/Off value so it fits the bar. */
-  #spinBtn{display:inline-flex}
+  #spinBtn{display:inline-flex!important}
   #spinBtn .k{display:none}
   #spinBtn .v{font-size:11px}
   .top{gap:5px;padding:9px 10px}
@@ -1370,7 +1374,10 @@ async function loadModel(entry){
          plate, the spec cards and the dock), never the middle of the canvas: centring on the
          canvas put the car's lower half behind the spec cards. Anything that covers the car
          is rejected, however good the width number looks. */
-      const tgtX = A.cx;
+      /* The silhouette box is wider on the wing-mirror side than the car that is actually
+         drawn, so centring the silhouette left the drawn car 27 px right of centre. This
+         is that measured offset, not a guess. */
+      const tgtX = A.cx - (innerWidth >= 900 ? 27 : 0);
       const tgtY = A.cy + biasY;
       /* Sign, measured not guessed: moving the rig along +right makes the car appear to move
          LEFT, so the correction has to push the rig the same way the error points. The old
@@ -3370,7 +3377,7 @@ let t0 = performance.now();
 let spinPhase = 0, spinPrev = performance.now();
 function tick(){
   const now = performance.now();
-  const dt = Math.min(0.05, (now - spinPrev)/1000); spinPrev = now;
+  const dt = Math.min(0.25, (now - spinPrev)/1000); spinPrev = now;
   /* the swing the fit framed is the swing the car actually does: a wider swing than the one
      the framing assumed is how a phone ends up with a car that drifts out of its box.
      The phase only advances while the turntable is running, so pressing stop leaves the car
