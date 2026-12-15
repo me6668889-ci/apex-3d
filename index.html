@@ -93,7 +93,11 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(to top,var(--panel) 55%,transparent);pointer-events:none;border-radius:0 0 18px 18px}
 .sheet h3{margin:0;padding:14px 16px 10px;font-size:14px;border-bottom:1px solid var(--line)}
 .sheet h3 small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:4px;line-height:1.45}
-.opts{overflow:auto;padding:12px 12px 22px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts{overflow:auto;padding:12px 12px 22px;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:6px}
+/* a group header is a full-width row of its own: without this the header eats one cell and every
+   option after it shifts a column, so the list reads down one column and the $0 stock choice
+   lands second instead of first. */
+.opts .grph{grid-column:1/-1}
 @media (max-width:760px){.opts{grid-template-columns:1fr}}
 .sheet h3{display:flex;align-items:baseline;gap:10px;padding:16px 18px 8px;margin:0;font-size:15px}
 .sheet h3 small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
@@ -3615,6 +3619,14 @@ function optx(o,key,color,arrKey){
     <span class="pr"><bdi dir="ltr">${price?'$'+price:'—'}</bdi></span></button>`;
 }
 
+/* one option list, always in reading order: the stock / $0 choice first, then by price, then by
+   the power it adds. Selection is stored by id, so the order here never changes what is selected. */
+function optlist(arr,key,color,arrKey){
+  const sc = o => (o.price||0)*1000 + (o.hpPct||0) + (o.hpFlat||0)/4;
+  return (arr||[]).slice().sort((a,b)=> sc(a)-sc(b))
+    .map(o=>optx(o,key,color,arrKey)).join('');
+}
+
 /* ---------- garage: save a build, keep a running total ---------- */
 const GKEY = 'apex.garage.v1';
 function garageList(){ try{ return JSON.parse(localStorage.getItem(GKEY)||'[]'); }catch(e){ return []; } }
@@ -3746,37 +3758,37 @@ const CATS = [
   {id:'paint', render:()=> grp(['Colour','اللون']) + PALETTE.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex,'PAINTS')).join('')
      + grp(['Finish','اللمعة']) + FINISHES.map(f=>optx(f,'finish','#7d8794')).join('')},
   {id:'finish', render:()=> FINISHES.map(f=>optx(f,'finish','#7d8794')).join('')},
-  {id:'glass', render:()=> grp(['Window tint','التظليل']) + GLASS.tint.map(o=>optx(o,'tint','#1a2430','GLASS.tint')).join('')
-     + grp(MECH.lights.title) + MECH.lights.opts.map(o=>optx(o,'lights','#2a2f3a')).join('')
-     + grp(MECH.audio.title) + MECH.audio.opts.map(o=>optx(o,'audio','#2a2f3a')).join('')},
-  {id:'wheels', render:()=> grp(['Diameter','المقاس']) + WHEEL_SIZES.map(o=>optx(o,'wheelSize','#2a313b','WHEEL_SIZES')).join('')
-     + grp(MECH.tyres.title) + MECH.tyres.opts.map(o=>optx(o,'tires','#1c2129')).join('')
-     + grp(['Design','التصميم']) + WHEEL_DESIGNS.map(o=>optx(o,'wheelDesign','#2a313b','WHEEL_DESIGNS')).join('')},
-  {id:'stance', render:()=> grp(['Ride height','الارتفاع']) + STANCE.ride.map(o=>optx(o,'ride','#20262f','STANCE.ride')).join('')
-     + grp(['Camber','زوايا الكامبر']) + STANCE.camber.map(o=>optx(o,'camber','#20262f','STANCE.camber')).join('')},
-  {id:'engine', render:()=> grp(['Forced induction','الشحن']) + ENGINE.induction.map(o=>optx(o,'induction','#2a1f1c','ENGINE.induction')).join('')
-     + grp(['Intake','سحب الهوا']) + ENGINE.intake.map(o=>optx(o,'intake','#2a1f1c','ENGINE.intake')).join('')
-     + grp(MECH.internals.title) + MECH.internals.opts.map(o=>optx(o,'internals','#2a1f1c')).join('')
-     + grp(MECH.nos.title) + MECH.nos.opts.map(o=>optx(o,'nos','#3a1f2a')).join('')
-     + grp(MECH.cool.title) + MECH.cool.opts.map(o=>optx(o,'cool','#16303a')).join('')
-     + grp(['Intercooler','الإنتركولر']) + ENGINE.intercooler.map(o=>optx(o,'intercooler','#16303a','ENGINE.intercooler')).join('')
-     + grp(['Fuel','الوقود']) + ENGINE.fuel.map(o=>optx(o,'fuel','#3a2f16','ENGINE.fuel')).join('')
-     + grp(['ECU map','الريماب']) + ENGINE.tune.map(o=>optx(o,'tune','#2a1f1c','ENGINE.tune')).join('')
-     + grp(['Camshafts','الكامات']) + ENGINE.cams.map(o=>optx(o,'cams','#2a1f1c','ENGINE.cams')).join('')
-     + grp(['Exhaust','العادم']) + MECH_EXHAUST.map(o=>optx(o,'exhaust','#2a2a2a','ENGINE.exhaust')).join('')
-     + grp(['Headers','الهيدرز']) + ENGINE.headers.map(o=>optx(o,'headers','#2a2a2a','ENGINE.headers')).join('')},
-  {id:'chassis', render:()=> grp(MECH.trans.title) + MECH.trans.opts.map(o=>optx(o,'trans','#1f2430')).join('')
-     + grp(MECH.susp.title) + MECH.susp.opts.map(o=>optx(o,'suspension','#1f2430')).join('')
-     + grp(MECH.brakes.title) + MECH.brakes.opts.map(o=>optx(o,'brakes','#2a1f1f')).join('')
-     + grp(MECH.safety.title) + MECH.safety.opts.map(o=>optx(o,'safety','#1f2430')).join('')
-     + grp(MECH.elec.title) + MECH.elec.opts.map(o=>optx(o,'elec','#1a2330')).join('')
-     + grp(['Weight reduction','تخفيف الوزن']) + CHASSIS.weight.map(o=>optx(o,'weight','#1f2430','CHASSIS.weight')).join('')},
-  {id:'aero', render:()=> grp(['Rear wing','الجناح']) + AERO.spoiler.map(o=>optx(o,'spoiler','#252a32','AERO.spoiler')).join('')
-     + grp(['Front splitter','السبليتر']) + AERO.splitter.map(o=>optx(o,'splitter','#252a32','AERO.splitter')).join('')
-     + grp(['Side skirts','الجناب']) + AERO.skirts.map(o=>optx(o,'skirts','#252a32','AERO.skirts')).join('')
-     + grp(['Diffuser','الدفيوزر']) + AERO.diffuser.map(o=>optx(o,'diffuser','#252a32','AERO.diffuser')).join('')
-     + grp(['Kit finish','خامة الكيت']) + KIT_FINISH.map(o=>optx(o,'kitFinish','#1a1f26','KIT_FINISH')).join('')
-     + grp(MECH.body.title) + MECH.body.opts.map(o=>optx(o,'body','#20242a')).join('')}
+  {id:'glass', render:()=> grp(['Window tint','التظليل']) + optlist(GLASS.tint,'tint','#1a2430')
+     + grp(MECH.lights.title) + optlist(MECH.lights.opts,'lights','#2a2f3a')
+     + grp(MECH.audio.title) + optlist(MECH.audio.opts,'audio','#2a2f3a')},
+  {id:'wheels', render:()=> grp(['Diameter','المقاس']) + optlist(WHEEL_SIZES,'wheelSize','#2a313b')
+     + grp(MECH.tyres.title) + optlist(MECH.tyres.opts,'tires','#1c2129')
+     + grp(['Design','التصميم']) + optlist(WHEEL_DESIGNS,'wheelDesign','#2a313b')},
+  {id:'stance', render:()=> grp(['Ride height','الارتفاع']) + optlist(STANCE.ride,'ride','#20262f')
+     + grp(['Camber','زوايا الكامبر']) + optlist(STANCE.camber,'camber','#20262f')},
+  {id:'engine', render:()=> grp(['Forced induction','الشحن']) + optlist(ENGINE.induction,'induction','#2a1f1c')
+     + grp(['Intake','سحب الهوا']) + optlist(ENGINE.intake,'intake','#2a1f1c')
+     + grp(MECH.internals.title) + optlist(MECH.internals.opts,'internals','#2a1f1c')
+     + grp(MECH.nos.title) + optlist(MECH.nos.opts,'nos','#3a1f2a')
+     + grp(MECH.cool.title) + optlist(MECH.cool.opts,'cool','#16303a')
+     + grp(['Intercooler','الإنتركولر']) + optlist(ENGINE.intercooler,'intercooler','#16303a')
+     + grp(['Fuel','الوقود']) + optlist(ENGINE.fuel,'fuel','#3a2f16')
+     + grp(['ECU map','الريماب']) + optlist(ENGINE.tune,'tune','#2a1f1c')
+     + grp(['Camshafts','الكامات']) + optlist(ENGINE.cams,'cams','#2a1f1c')
+     + grp(['Exhaust','العادم']) + optlist(MECH_EXHAUST,'exhaust','#2a2a2a')
+     + grp(['Headers','الهيدرز']) + optlist(ENGINE.headers,'headers','#2a2a2a')},
+  {id:'chassis', render:()=> grp(MECH.trans.title) + optlist(MECH.trans.opts,'trans','#1f2430')
+     + grp(MECH.susp.title) + optlist(MECH.susp.opts,'suspension','#1f2430')
+     + grp(MECH.brakes.title) + optlist(MECH.brakes.opts,'brakes','#2a1f1f')
+     + grp(MECH.safety.title) + optlist(MECH.safety.opts,'safety','#1f2430')
+     + grp(MECH.elec.title) + optlist(MECH.elec.opts,'elec','#1a2330')
+     + grp(['Weight reduction','تخفيف الوزن']) + optlist(CHASSIS.weight,'weight','#1f2430')},
+  {id:'aero', render:()=> grp(['Rear wing','الجناح']) + optlist(AERO.spoiler,'spoiler','#252a32')
+     + grp(['Front splitter','السبليتر']) + optlist(AERO.splitter,'splitter','#252a32')
+     + grp(['Side skirts','الجناب']) + optlist(AERO.skirts,'skirts','#252a32')
+     + grp(['Diffuser','الدفيوزر']) + optlist(AERO.diffuser,'diffuser','#252a32')
+     + grp(['Kit finish','خامة الكيت']) + optlist(KIT_FINISH,'kitFinish','#1a1f26')
+     + grp(MECH.body.title) + optlist(MECH.body.opts,'body','#20242a')}
 ];
 function mixHex(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A.map((v,i)=>v+(B[i]-v)*t)); }
 function opt(id,name,desc,price,key,color,arrKey){
