@@ -947,7 +947,7 @@ async function loadModel(entry){
     /* The turntable swings the root by +-SWING around the load pose, which widens the
        silhouette: frame the whole swing, not just the pose the car happened to load in,
        or the front corner gets cut as it swings. */
-    const SWING = 0.5, corners = [];
+    const SWING = 0.30, corners = [];
     for(const x of [-vs.x/2, vs.x/2]) for(const y of [-vs.y/2, vs.y/2]) for(const z of [-vs.z/2, vs.z/2]){
       corners.push(new THREE.Vector3(vc.x + x, vc.y + y, vc.z + z));
       for(const a of [-SWING, SWING]){
@@ -977,7 +977,7 @@ async function loadModel(entry){
     const right = new THREE.Vector3(), up = new THREE.Vector3(), probe = new THREE.Vector3();
     for(let it=0; it<10; it++){
       let b = boxPx(C, d);
-      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/(A.w*1.06), (b.mxy-b.mny)/(A.h*1.06)), 0.5, 2);
+      const k = THREE.MathUtils.clamp(Math.max((b.mxx-b.mnx)/(A.w*1.0), (b.mxy-b.mny)/(A.h*1.0)), 0.5, 2);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
       dxp = A.cx - b.cx; dyp = A.cy - b.cy;
       if(Math.abs(k-1) < 0.02 && Math.abs(dxp) < 1.5 && Math.abs(dyp) < 1.5) break;
@@ -1177,7 +1177,10 @@ async function loadModel(entry){
   const HIDE_MESH = { '9eac54': [/nodamage/i] };
   /* Geometry parked under the floor: the F10 carries a spare wheel assembly under itself,
      which lifts the whole car off the ground and inflates its box. */
-  const HIDE_BELOW = { '9eac54': 0.05 };
+  /* The M5's wheels sit on the floor line in its own file, so a plain height cut ate
+     them and the car ended up on bare arches. The only thing that still goes is the
+     donor spare lying in the middle of the car (not at a corner, below the floor line). */
+  const HIDE_BELOW = {};
   const MESH_RECIPE = {
     '3c67b5': {
       '^HLight[LR]_2':       { color:0x151b22, rough:.07, metal:.30, op:.62, em:0xfff2d8, emI:.10 },
@@ -1227,10 +1230,25 @@ async function loadModel(entry){
     });
   }
 
-  if(recipe && HIDE_MESH[recipe]){
-    let hid = 0;
-    root.traverse(o=>{ if(o.isMesh && HIDE_MESH[recipe].some(rx=>rx.test(o.name||''))){ o.visible = false; hid++; } });
-    if(window.__BANDDBG) console.log('HIDE', hid, 'meshes');
+  /* A wheel is never hidden. Hiding the duplicate shells once took the tyres with
+     them and the car sat on bare rims, so anything that is a rim, tyre, brake or
+     caliper is exempt from both hide passes. The single exception is a wheel lying
+     on the floor at the file origin (a donor spare): it is not one of the car's
+     wheels, it floats in the studio and it lifts the car off the ground. */
+  const WHEEL_RX = /wheel|tyre|tire|rim|brake|caliper|disc|rotor|hub|axle/i;
+  const isWheel = (o)=>{
+    if(WHEEL_RX.test(o.name||'')) return true;
+    const mm = Array.isArray(o.material) ? o.material[0] : o.material;
+    return !!(mm && WHEEL_RX.test(mm.name||''));
+  };
+  const NOHIDE = new URLSearchParams(location.search).get('nohide') === '1';
+  if(recipe && HIDE_MESH[recipe] && !NOHIDE){
+    let hid = 0, kept = [];
+    root.traverse(o=>{ if(!o.isMesh) return;
+      if(!HIDE_MESH[recipe].some(rx=>rx.test(o.name||''))) return;
+      if(isWheel(o)){ kept.push(o.name); return; }
+      o.visible = false; hid++; });
+    if(window.__BANDDBG) console.log('HIDE', hid, 'meshes; wheels kept', kept.length, kept.slice(0,8).join(','));
   }
   if(recipe && HIDE_BELOW[recipe] != null){
     root.updateMatrixWorld(true);
@@ -1239,9 +1257,72 @@ async function loadModel(entry){
       const bb = new THREE.Box3().setFromObject(o);
       if(!isFinite(bb.min.x)) return;
       const cy = (bb.min.y + bb.max.y) / 2;
-      if(cy < HIDE_BELOW[recipe]){ o.visible = false; hid++; } });
+      if(cy < HIDE_BELOW[recipe]){
+        /* The car's four wheels are built from several meshes that all sit on the floor
+           line in this file, and the donor spare is the wheel node itself. So the height
+           pass now takes only the wheel-named mesh (the spare) and leaves every other
+           low mesh alone: no tyre, rim, brake or caliper can be lost this way. */
+        if(!WHEEL_RX.test(o.name||'')) return;
+        o.visible = false; hid++; } });
     if(window.__BANDDBG) console.log('HIDE below floor', hid);
   }
+  /* The M5 file carries one wheel only: a single 19x9 assembly parked in the middle of
+     the car, plus four bare hubs. That is why every arch rendered empty. So the wheel is
+     copied onto the four hub positions instead of being hidden, and the copy in the middle
+     of the car (not a wheel of the car, it just floats under the floor) is the one that
+     goes. Materials are shared with the original, so the rims still repaint with the car. */
+  const buildWheels = (root, recipe)=>{
+    if(recipe !== '9eac54') return;
+    const alt = root.getObjectByName('BMWM5F10_wheel_19x9_alt');
+    const std = root.getObjectByName('BMWM5F10_wheel_19x9');
+    const src = alt || std;
+    if(!src || !src.parent) return;
+    root.updateMatrixWorld(true);
+    const other = (src === alt) ? std : alt;
+    if(other) other.traverse(o=>{ o.visible = false; });
+    const parent = src.parent;
+    const wc = new THREE.Box3().setFromObject(src).getCenter(new THREE.Vector3());
+    const wLocal = parent.worldToLocal(wc.clone());
+    const spots = [];
+    ['FL','FR','RL','RR'].forEach(k=>{
+      const h = root.getObjectByName('BMWM5F10_hub_'+k);
+      if(!h) return;
+      const hb = new THREE.Box3().setFromObject(h);
+      if(!isFinite(hb.min.x)) return;
+      spots.push({ k, p: hb.getCenter(new THREE.Vector3()) });   // world
+    });
+    if(spots.length < 4) return;
+    /* The rim face in this file is the same diameter as the wheel, so the car read as
+       "alloy, no tyre". Pulling the face in 8% leaves the dark carcass showing as a
+       sidewall. Applied to the source, so every copy inherits it. */
+    src.traverse(o=>{ if(o.isMesh && /silver/i.test((o.material && o.material.name) || o.name || '')) o.scale.set(1, .92, .92); });
+    spots.forEach(sp=>{
+      const cl = src.clone(true);
+      cl.name = src.name + '_' + sp.k;
+      /* World target: the hub's x/z, the wheel's own height (it already sits on the ground
+         line of this file). Converted into the wheel's parent space, because the Collada
+         scene group above it carries a rotation and local axes are not world axes. */
+      const tgt = sp.p.clone(); tgt.x *= .94;      // a touch inboard: the hub is the disc plane
+      cl.position.copy(parent.worldToLocal(tgt)).sub(wLocal);
+      cl.traverse(o=>{ o.visible = true; });
+      cl.visible = true;
+      parent.add(cl);
+    });
+    src.traverse(o=>{ o.visible = false; });
+    /* The number plates are plain white slabs with no texture in this file, which read as
+       white blocks under the bumper. The black holder behind them stays. */
+    root.traverse(o=>{
+      if(!o.isMesh) return;
+      const mn = (Array.isArray(o.material) ? (o.material[0]&&o.material[0].name) : (o.material&&o.material.name)) || '';
+      if(!/^BMWM5F10_white/i.test(mn)) return;
+      if(!/plate/i.test((o.parent && o.parent.name) || '')) return;
+      o.visible = false;
+    });
+    root.updateMatrixWorld(true);
+    if(window.__BANDDBG) console.log('WHEELS', spots.map(s=>s.k).join(','), 'centre', wLocal.x.toFixed(2), wLocal.y.toFixed(2), wLocal.z.toFixed(2));
+  };
+  buildWheels(root, recipe);
+
   /* Bake the centring into the child nodes and ground on what is visible. Shifting
      root.position only centres the car in the pose it was measured in: when the geometry
      sits offset inside its own node, the turntable then swings the car around the root

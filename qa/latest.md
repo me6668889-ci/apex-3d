@@ -206,3 +206,18 @@ Name is **BMW M5 F10 30 Jahre**, numbers 600 hp / 700 Nm / 0-100 in 3.9 s / 250 
 
 ## R34 orange bracket: first look
 `qa/r34-nose.png` is a close-up of the nose. The orange rectangle is on the front bumper, left of the centre, at the edge of the intake. It is **not a separate mesh with an orange material**: I scanned every mesh on the car (body and kit parts) for an orange material or a bracket/mount name and got zero hits, so it is painted into the bumper's colour map. That changes the fix: hiding a mesh is not available, so I will either patch those pixels in that map or lay a small body-colour plate over the patch, whichever survives the paint changes. Next thing I do.
+
+## BMW M5 F10 30 Jahre: the wheels were never in the file
+
+Root cause found by reading the GLB itself (`models_cars/bmw-5-series-f10-9eac54.glb`), not by guessing at hide rules.
+
+- The file has **261 nodes and exactly one wheel**: node `BMWM5F10_wheel_19x9` (a second copy, `_alt`, holds the nicer rim: silver face, chrome, blue caliper). Both sit in the **middle of the car** at the file origin, on the floor line. There are four bare hubs (`BMWM5F10_hub_FL/FR/RL/RR`) and four brake discs, and **no tyre, rim or brake at any of the four arches**. So the car was never "hidden into" bare arches: it shipped with one loose wheel and four empty arches.
+- That single wheel in the middle is also the floating wheel you saw, and the height-based hide pass was eating it. Height hiding is now off for this car entirely (`HIDE_BELOW = {}`), per your rule: nothing that is a wheel is hidden, and nothing is hidden by height.
+- Fix: the wheel assembly is now **instanced onto the four hubs** (`buildWheels()` in index.html), positioned in world space through the Collada scene group's rotation, then the donor in the middle is hidden. Materials are shared, so the rim still repaints with the car.
+- Tyre: this file's rim face is the same diameter as the wheel, so it read as "alloy, no tyre". The silver face is scaled to 92% radially, which leaves the dark carcass showing as a sidewall.
+- White block under the front bumper: the number plates in this file are plain white slabs with no texture (`BMWM5F10_white`), which read as white boxes. Both plate faces are hidden; the black holder stays.
+- Fit: `SWING` 0.32 -> 0.30 and the frame margin 1.02 -> 1.00, so the car sits closer in the frame.
+
+Screenshots: `qa/m5-wheels-side.png` (clean side, all four arches), `qa/m5-wheels-wide.png` (default 3/4 view).
+
+Still open on this car: a pale grey block sits inside the rear arch behind the wheel (visible in the side shot at 4x), and the tyre sidewall is thin because the model's rim face is that large. Next after that: the R34 orange bracket pixel patch, then the four new anchors, then the F10 528i sourcing.
