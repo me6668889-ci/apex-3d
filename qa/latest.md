@@ -387,3 +387,14 @@ Still open: the G30's and R34's door mirror still renders blue. The mirror is in
 whose material is body colour and whose atlas region is the old body colour; neither the mesh
 sweep (every mesh under 0.9 m above y 0.7) nor the high-body rule caught it, so the next step
 is a per-triangle sample of the atlas colour rather than a per-island one.
+
+## The blue mirror was a metal material reflecting a blue environment
+
+Raycasting the mirror pixel and reading `face.materialIndex` found it: the mirror cap is part of
+Object_18's **unpainted** slot, with `metalness = 1`, colour #ffffff and a map. It was never
+blue in the atlas; it mirrored the blue fill light. No colour rule could have caught it.
+
+The fix is main's per-triangle spatial rule, applied unconditionally (not only to meshes with an
+atlas): a triangle that would stay unpainted, sits above 60% of the car's height and further out
+than 28% of the car's width is a mirror cap or a high trim part, and goes to the carbon slot
+(#1b1f26, metalness 0.35). The mirror now renders black on the red G30 (`qa/paint-g30-mirror.png`).

@@ -2269,7 +2269,11 @@ function splitShellIslands(mesh, carBox, carSize){
       const cx2 = (b.x0+b.x1)/2, cz2 = (b.z0+b.z1)/2, cy2 = (b.y0+b.y1)/2;
       const off = Math.max(Math.abs(cx2-(carBox.min.x+carBox.max.x)/2), Math.abs(cz2-(carBox.min.z+carBox.max.z)/2));
       const W2 = Math.min(carSize.x, carSize.z);
-      if(cy2 > carBox.min.y + carSize.y*0.5 && off > W2*0.30) c = 2;
+      /* main's spatial rule: top of the car, out towards a side, small = a mirror cap or a high
+         trim part. These files make it metal (metalness 1), so it mirrored the blue environment
+         and read as a blue mirror on a red car. Carbon it. */
+      const mx2 = Math.max(b.x1-b.x0, b.y1-b.y0, b.z1-b.z0);
+      if(cy2 > carBox.min.y + carSize.y*0.60 && off > W2*0.28 && mx2 < L*0.30) c = 2;
     }
     if(c === 1 && samp && uv){
       const u = uvSum.get(r);
@@ -2283,14 +2287,46 @@ function splitShellIslands(mesh, carBox, carSize){
     }
     cls.set(r, c);
   });
+  /* Per-triangle spatial filter, on top of the island rule. The mirror cap in these files is
+     a metal island (metalness 1) welded into a chart that is too big for the size rule, so it
+     stayed unpainted and mirrored the blue environment: a blue mirror on a red car. Judge each
+     triangle by where it sits: unpainted, in the top of the car, out towards a side, and it is
+     a mirror cap or a high trim part. Carbon it. */
+  const triClass = new Uint8Array(tri);
+  {
+    const cxCar = (carBox.min.x + carBox.max.x)/2, czCar = (carBox.min.z + carBox.max.z)/2;
+    const W2 = Math.min(carSize.x, carSize.z);
+    const highY = carBox.min.y + carSize.y*0.60;
+    const p4 = new THREE.Vector3();
+    for(let t=0;t<tri;t++){
+      const ia = index.getX(t*3), ib = index.getX(t*3+1), ic = index.getX(t*3+2);
+      let k = cls.get(find(vid[ia])) || 0;
+      if(k === 1){
+        p4.set((pos.getX(ia)+pos.getX(ib)+pos.getX(ic))/3,
+               (pos.getY(ia)+pos.getY(ib)+pos.getY(ic))/3,
+               (pos.getZ(ia)+pos.getZ(ib)+pos.getZ(ic))/3).applyMatrix4(m);
+        const off = Math.max(Math.abs(p4.x-cxCar), Math.abs(p4.z-czCar));
+        if(p4.y > highY && off > W2*0.28){ k = 2; }
+        else if(samp && uv){
+          const u = (uv.getX(ia)+uv.getX(ib)+uv.getX(ic))/3, v = (uv.getY(ia)+uv.getY(ib)+uv.getY(ic))/3;
+          const px = samp(u, v);
+          if(px){
+            const mx = Math.max(px[0],px[1],px[2]), mn = Math.min(px[0],px[1],px[2]);
+            if(mx - mn > 0.18) k = 2;
+          }
+        }
+      }
+      triClass[t] = k;
+    }
+  }
   const counts = [0,0,0];
-  for(let t=0;t<tri;t++){ counts[cls.get(find(vid[index.getX(t*3)])) || 0]++; }
+  for(let t=0;t<tri;t++) counts[triClass[t]]++;
   if(!counts[0] || (!counts[1] && !counts[2])) return false;
   const idx = new Uint32Array(index.count);
   const bucket = [[],[],[]];
   for(let t=0;t<tri;t++){
     const a = index.getX(t*3), b = index.getX(t*3+1), c = index.getX(t*3+2);
-    bucket[cls.get(find(vid[a])) || 0].push(a,b,c);
+    bucket[triClass[t]].push(a,b,c);
   }
   let w = 0;
   const groups = [];
