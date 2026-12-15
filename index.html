@@ -196,7 +196,7 @@ body.nohud .hud .g.dyno{display:none}
 /* On a wide screen the spec strip and the dock own the bottom middle, so the credit wraps in
    the free column left of the dock instead of running under them. It stays fully readable. */
 @media (min-width:900px){.credit{max-width:180px;white-space:normal;bottom:10px}}
-@media (min-width:900px){.sitefoot{max-width:180px;flex-wrap:wrap}}
+@media (min-width:900px){.sitefoot{max-width:180px;white-space:nowrap;font-size:8.5px;letter-spacing:.08em;gap:5px}}
 .credit b{color:var(--muted);font-weight:600}
 .sitefoot{position:fixed;left:16px;bottom:12px;z-index:13;display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none;direction:ltr}
 .sitefoot b{color:var(--muted);font-weight:800;letter-spacing:.2em}
@@ -1013,6 +1013,7 @@ async function loadModel(entry){
       b.union(bb); any = true; });
     return any ? b : body;
   };
+  window.__PIXRUNS = 0;
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = carBoxOf();
   let size = box.getSize(new THREE.Vector3());
@@ -1152,7 +1153,11 @@ async function loadModel(entry){
   let fitToken = 0;
   const fitSoon = ()=>{ const tok = ++fitToken;
     [0, 120, 350, 700, 1100].forEach(ms=>setTimeout(()=>{ if(tok!==fitToken) return;
-      try{ fitCarView(); }catch(e){} }, ms));
+      try{ fitCarView(); }catch(e){}
+      if(ms === 1100){ try{ pixelFitOnce(); }catch(e){}
+        /* one pass lands within ~7% because the projection is not linear in distance;
+           a second pass through the same measurement closes it. */
+        setTimeout(()=>{ try{ pixelFitOnce(); }catch(e){} }, 260); } }, ms));
   };
   // Frame the car inside the free area: screen minus the model rail, minus the
   // numbers strip and the dock. All four corners stay inside, as large as fits.
@@ -3208,6 +3213,52 @@ document.getElementById('opts').addEventListener('click', e=>{
   state[k]=v; applyBuild(); renderSheet();
   document.getElementById('sheet').classList.remove('on');
 });
+
+/* Measure the car AS DRAWN and scale the camera distance to it. The silhouette sample is
+   wider than the pixels on models with mirrors and wings (the R34 draws 499 px while its
+   silhouette box measures 570), so a box fit framed every model to a different real size.
+   Run ONCE per load, after the last scheduled fit, never inside the fit loop: two extra
+   renders per call made the fit crawl on a software renderer. */
+function pixelFitOnce(){
+  try{
+    const A = availRect(), W = innerWidth;
+    if(!current || !current.root) return null;
+    const gl = renderer.domElement, gw = gl.width, gh = gl.height;
+    const mk = ()=>{ const c = document.createElement('canvas'); c.width = gw; c.height = gh; return c; };
+    const ca = mk(), cb = mk();
+    renderer.render(scene, camera); ca.getContext('2d').drawImage(gl, 0, 0);
+    const sh = current.shadow, shVis = sh ? sh.visible : false;
+    current.root.visible = false; if(sh) sh.visible = false;
+    renderer.render(scene, camera); cb.getContext('2d').drawImage(gl, 0, 0);
+    current.root.visible = true; if(sh) sh.visible = shVis;
+    renderer.render(scene, camera);
+    const da = ca.getContext('2d').getImageData(0,0,gw,gh).data;
+    const db = cb.getContext('2d').getImageData(0,0,gw,gh).data;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    const dpr = gw / W;
+    for(let y = 0; y < gh; y += 3) for(let x = 0; x < gw; x += 3){
+      const i = (y*gw + x)*4;
+      if(Math.abs(da[i]-db[i]) + Math.abs(da[i+1]-db[i+1]) + Math.abs(da[i+2]-db[i+2]) > 55){
+        if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; } }
+    if(x1 <= x0) return null;
+    const drawnW = (x1 - x0)/dpr, drawnH = (y1 - y0)/dpr;
+    const targetW = (A.x1 - A.x0) * 0.94;
+    let k = targetW / Math.max(1, drawnW);
+    k = Math.max(0.75, Math.min(1.4, k));
+    window.__PIXFIT = { drawn:[Math.round(drawnW), Math.round(drawnH)], targetW: Math.round(targetW), k:+k.toFixed(3) };
+    if(Math.abs(k - 1) > 0.02){
+      const dirv = camera.position.clone().sub(controls.target).normalize();
+      const d = camera.position.distanceTo(controls.target) / k;
+      camera.position.copy(controls.target).addScaledVector(dirv, d);
+      camera.lookAt(controls.target); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+      controls.update();
+      camera.position.copy(controls.target).addScaledVector(dirv, d);
+      camera.lookAt(controls.target); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+    }
+    return window.__PIXFIT;
+  }catch(e){ window.__PIXFIT = {err:String(e).slice(0,90)}; return null; }
+}
+
 function availRect(){
   const w = innerWidth, h = innerHeight;
   let x0 = 14, y0 = 14, x1 = w - 14, y1 = h - 14;
