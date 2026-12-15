@@ -89,7 +89,12 @@
   "kind": "car",
   "len": 4.72,
   "file": "models_real_c/bmw-e34-stance-style-ffe1a3-hierarchy.glb",
-  "look": {"exposure": 1.5, "clearcoat": 0.0, "roughness": 0.12, "env": 1.15},
+  "look": {
+   "exposure": 1.5,
+   "clearcoat": 0.0,
+   "roughness": 0.12,
+   "env": 1.15
+  },
   "license": "CC Attribution",
   "author": "Myedsu",
   "source": "https://sketchfab.com/3d-models/none-ffe1a3a1bcb34e0bb80f1aa41c9edb46",
@@ -166,7 +171,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "bce35ef0c10d41fdb3f7d8c4225144d2",
@@ -194,7 +200,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "e9c677d1c6a3454ebb4746a160129386",
@@ -222,7 +229,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "2c1f18d2f0214cb7a746fc5dd2baeebe",
@@ -306,7 +314,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "ee644039cc634ae88be57e68a83c4aeb",
@@ -446,7 +455,8 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "quarantine": true
  },
  {
   "id": "16c28f5b3ed24991ac3d1208f4a8bc1f",

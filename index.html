@@ -2966,8 +2966,13 @@ function grayTexture(t){
     let sum = 0, n = 0;
     for(let i=0;i<a.length;i+=4*97){ sum += 0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2]; n++; }
     if(n && sum/n < 70){ grayCache.set(t, null); return null; }
+    /* A sheet whose average is fine can still have a near-black body patch: the CHALLENGER's
+       atlas is bright around its lights and dark over the panels, so painting it rosso gave a
+       black car with red edges. Lift with a gamma curve as well as a gain: the dark panels come
+       up to full paint colour and the creases stay readable. */
     for(let i=0;i<a.length;i+=4){
-      const l = Math.min(255, (0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2]) * 1.35);
+      const l0 = 0.2126*a[i] + 0.7152*a[i+1] + 0.0722*a[i+2];
+      const l = Math.min(255, 255*Math.pow(Math.min(1, l0/255), 0.45)*1.55);
       a[i] = a[i+1] = a[i+2] = l;
     }
     g.putImageData(d, 0, 0);
