@@ -87,6 +87,8 @@ The grey/white/dark patches are geometry, not a baked map: the file carries **th
 Fixed so far: `MAT_RECIPE` key `9eac54` marks glass, chrome, lamps, interior, plastic and both `nodamage` shells as no-paint, and the paint list now filters those out. Paint materials drop from 177 to 78.
 Result: `bmw-f10-front.png` paints correctly, with the BMW kidneys, chrome and lamps clean. Still wrong in the wide shot (`bmw-f10-wide.png`): the body reads two-tone silver/grey, and the wheels are pale flat discs.
 
+That paint filter touches every car, so the two approved ones were re-checked by eye after it: the Shark still comes out white with dark glass, no livery and no holes, and the Booma still has its chrome trim, glass lamps and black grille, both with their own numbers. No regression.
+
 Rule I am keeping to: a car that looks wrong stays out until it looks right.
 
 ## Next
