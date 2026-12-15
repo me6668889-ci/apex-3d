@@ -107,3 +107,13 @@ Wake set for 04:40 to continue.
 - Measuring the file with precise vertex boxes instead of the transformed local boxes changes nothing (4.94 x 4.54 before, 5.00 x 4.44 after), so the file really does spread about 4.4 m deep. Only one car is visible, so part of that spread is invisible geometry.
 - Framing the whole turntable swing (+-0.5 rad) in the fit did not stop the crop either: the measured box projected to [374..871] x [31..281], comfortably inside a 950 x 560 frame, and the car was still cut off at the right edge in the same run. So the fit and the render disagree, and the fit is the thing to look at next, not the model: log the camera distance and the projected box of the visible opaque meshes at the moment of the screenshot, and check whether something re-fits or re-scales the root after `applyBuild` (stance, wheel scale) has run.
 - Both experiments were reverted; the tree is back to e94d7bb.
+
+## Shark, third pass (main's 03:40 review)
+1. Lamps are back. The lens strip, the thin lamp plates and the indicator lenses all sat on the shared `body` material, so painting the car had turned the whole nose into a blank white egg. They now get their own materials by mesh name (`MESH_RECIPE`, key `3c67b5`):
+   - headlight lens strip `HLight[LR]_2`: smoked glass, low opacity, a warm glow inside
+   - lamp plates `light_front_[RL]_`: bright lamp faces with emissive
+   - indicators `blink_`: amber lenses with emissive
+   - the lamp cores (`emi_light`) are brighter now, .95 instead of .45
+   `shark-front-lamps.png`: smoked lens with the projector visible inside, amber indicator beside it, black grille, fog lamp in the lower bumper.
+2. Rims: silver/gunmetal, red gone. The red is painted into the wheel texture, and the tyre mesh carries the rim in that same texture, so both the tyre and the rim face now read a desaturated copy of it (drawn on a canvas at load, detail kept) with the rim face metallic and the rubber matte. `shark-rims.png`.
+3. The white fin under the front bumper is part of the front bumper mesh itself: hiding `mesh_bumper_front_body_0` makes it disappear, and no small mesh sits in that corner. So it has to be cut out of the bumper geometry, not hidden by name. Not done yet.

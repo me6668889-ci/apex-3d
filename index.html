@@ -1024,7 +1024,7 @@ async function loadModel(entry){
       'BMWM5F10_nodamage':     { noPaint:true }, 'BMWM5F10_nodamage2': { noPaint:true }
     },
     '3c67b5': {
-      'emi_light':   { color:0xeef2f5, rough:.06, metal:0.0, em:0xfff6e2, emI:.45, noPaint:true },
+      'emi_light':   { color:0xf4f7fa, rough:.06, metal:0.0, em:0xfff4da, emI:.95, noPaint:true },
       'back_lights': { color:0xd01820, rough:.12, metal:0.0, em:0xff2a12, emI:.40, noPaint:true },
       'default_black':{ color:0x101317, rough:.50, metal:.20, noPaint:true },
       'logo_metallic':{ color:0xdfe3e6, rough:.18, metal:1.0, noPaint:true },
@@ -1057,6 +1057,73 @@ async function loadModel(entry){
         if(r.noPaint){ m.userData.noPaint = true; n.userData.noPaint = true; }
         m.needsUpdate = true;
       });
+    });
+  }
+
+  /* Per-MESH overrides, keyed by model and mesh name. On the Evo X the headlight lens
+     strip, the thin lamp plates and the indicator lenses all sit on the shared `body`
+     material, so painting the car turned the whole nose into a blank white egg with no
+     lamps at all. Give those meshes their own lens materials back. The rim face shares
+     its texture with the tyre, and that texture is red, so the rim gets a desaturated
+     copy of it: gunmetal spokes, black tyre, detail kept. */
+  const desatTex = (map)=>{
+    try{
+      const img = map && map.image; if(!img || !img.width) return map;
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cx.getImageData(0, 0, cv.width, cv.height), px = d.data;
+      for(let i=0;i<px.length;i+=4){
+        const l = px[i]*0.299 + px[i+1]*0.587 + px[i+2]*0.114;
+        const v = 74 + l*0.60;
+        px[i] = Math.min(255, v*0.95); px[i+1] = Math.min(255, v*1.00); px[i+2] = Math.min(255, v*1.08);
+      }
+      cx.putImageData(d, 0, 0);
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = map.colorSpace || THREE.SRGBColorSpace;
+      t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.needsUpdate = true;
+      return t;
+    }catch(e){ return map; }
+  };
+  const MESH_RECIPE = {
+    '3c67b5': {
+      '^HLight[LR]_2':       { color:0x151b22, rough:.07, metal:.30, op:.62, em:0xfff2d8, emI:.10 },
+      '^light_front_[RL]_':  { color:0xfff7e8, rough:.05, metal:0.0, em:0xfff0cc, emI:.90 },
+      '^blink_':             { color:0xffa22a, rough:.10, metal:0.0, em:0xff9a1e, emI:.60 },
+      '^tire':               { rim:true, metal:.28, rough:.62 },   // the tyre mesh carries the red rim in its texture too
+      '^Zylinder':           { rim:true, metal:.95, rough:.30 }
+    }
+  };
+  const meshRec = Object.keys(MESH_RECIPE).find(k=>String(entry.id||'').includes(k) || String(entry.file||'').includes(k));
+  if(meshRec){
+    const spec = MESH_RECIPE[meshRec], made = new Map();
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material) return;
+      for(const pat of Object.keys(spec)){
+        if(!new RegExp(pat, 'i').test(n.name||'')) continue;
+        const r = spec[pat];
+        let mat = made.get(pat);
+        if(!mat){
+          const src = Array.isArray(n.material) ? n.material[0] : n.material;
+          mat = src.clone();
+          if(r.rim){
+            mat.map = desatTex(src.map);
+            mat.color = new THREE.Color(0xffffff);
+            mat.metalness = r.metal == null ? .95 : r.metal;
+            mat.roughness = r.rough == null ? .34 : r.rough;
+          } else {
+            if(r.color != null) mat.color = new THREE.Color(r.color);
+            if(r.rough != null) mat.roughness = r.rough;
+            if(r.metal != null) mat.metalness = r.metal;
+            if(r.em != null){ mat.emissive = new THREE.Color(r.em); mat.emissiveIntensity = r.emI == null ? 1 : r.emI; }
+            if(r.op != null){ mat.transparent = r.op < 1; mat.opacity = r.op; }
+            if(r.trans != null && 'transmission' in mat) mat.transmission = r.trans;
+          }
+          mat.userData.noPaint = true; mat.needsUpdate = true;
+          made.set(pat, mat);
+        }
+        n.material = mat; n.userData.noPaint = true;
+        break;
+      }
     });
   }
 
