@@ -25,7 +25,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "accelK": 0.8937,
+  "accelSource": "0-100 km/h 4.9 s: Nissan factory figure (cardata.wiki R34 GT-R 2.6 TT); period tests 5.0-5.2"
  },
  {
   "id": "ac3c7013434e403e8faff87948caf422",
@@ -53,7 +55,9 @@
    "paint",
    "body"
   ],
-  "wheel": "wheel"
+  "wheel": "wheel",
+  "accelK": 1.1467,
+  "accelSource": "0-100 km/h 6.8 s: auto-data.net, BMW M3 Coupe (E30) 2.3 195 hp"
  },
  {
   "id": "8e87379f40fd40dcac0a751e22c1a188",
