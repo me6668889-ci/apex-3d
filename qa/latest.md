@@ -96,3 +96,9 @@ Rule I am keeping to: a car that looks wrong stays out until it looks right.
 2. G30: find what makes the footprint square, mesh by mesh.
 3. F10: hide the two duplicate `nodamage` shells (likely the silver/grey second body) and look at the rim and tyre materials (pale discs).
 4. Then both into the catalogue with their numbers, then anchors for all four new cars (Shark, Booma, G30, F10), then sound, drag, share, PWA.
+
+## Status sent to main (agent_message still fails: "object not found")
+1. F10: the patches are three overlapping body shells, not a texture. Recipe key `9eac54` plus a no-paint filter on the paint list takes paint materials from 177 to 78. Front end is clean (`bmw-f10-front.png`); the wide shot is still two-tone with pale flat wheels (`bmw-f10-wide.png`). Stays out of the catalogue until that is clean.
+2. G30: footprint inside the file is 4.94 x 4.54 m, square, and no yaw tightens it; the turntable swing (+-0.5 rad) grows the box to 6.34 x 6.14, and the camera fit is computed once at load, so it goes stale and crops. Next: fit the car's real extent and include the swing.
+3. The no-paint filter touches every car, so the Shark and the Booma were re-checked by eye afterwards: no regression.
+Wake set for 04:40 to continue.
