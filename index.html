@@ -1081,9 +1081,31 @@ async function loadModel(entry){
     const pad = bs.clone().multiplyScalar(0.25);
     const lim = new THREE.Box3(body.min.clone().sub(pad), body.max.clone().add(pad));
     const b = new THREE.Box3(); let any = false;
-    items.forEach(bb=>{ if(!lim.containsPoint(bb.getCenter(new THREE.Vector3()))) return;
-      b.union(bb); any = true; });
-    return any ? b : body;
+    const keep = [];
+    root.traverse(o=>{ if(!o.isMesh || !o.visible) return;
+      for(let q = o; q && q !== root; q = q.parent){ if(q.visible === false) return; }
+      const bb = new THREE.Box3().setFromObject(o);
+      if(!isFinite(bb.min.x)) return;
+      if(!lim.containsPoint(bb.getCenter(new THREE.Vector3()))) return;
+      b.union(bb); any = true; keep.push(o); });
+    if(!any) return body;
+    /* A file can carry a small stray part far below the model (the Panigale has a piece
+       sitting 0.7 m under its wheels). A mesh box honours that part, so the bike was
+       scaled and framed against it and then hung in the air above its own shadow.
+       Sample the geometry and keep the dense shell instead: the tyres are thousands of
+       vertices, the stray is a handful. */
+    { const xs = [], ys = [], zs = [], v = new THREE.Vector3(); let budget = 6000;
+      keep.forEach(o=>{ if(budget <= 0) return;
+        const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position; if(!pa) return;
+        const stride = Math.max(1, Math.floor(pa.count / 400));
+        for(let i=0;i<pa.count && budget>0;i+=stride){ v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+          if(isFinite(v.x) && isFinite(v.y) && isFinite(v.z)){ xs.push(v.x); ys.push(v.y); zs.push(v.z); budget--; } } });
+      if(xs.length > 200){
+        const pc = (arr, p)=>{ const a = arr.slice().sort((m,n)=>m-n); return a[Math.min(a.length-1, Math.max(0, Math.floor(a.length*p)))]; };
+        return new THREE.Box3(new THREE.Vector3(pc(xs,0.004), pc(ys,0.004), pc(zs,0.004)),
+                              new THREE.Vector3(pc(xs,0.996), pc(ys,0.996), pc(zs,0.996)));
+      } }
+    return b;
   };
   // orient so the long axis runs along X (models vary), then scale to real length
   let box = carBoxOf();
