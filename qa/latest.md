@@ -297,3 +297,13 @@ Measured pixel columns on the 390 x 844 shot (car now spans x 15-375, so the sam
 - Residual: a 30/255 step at y 486, which is the edge of the cast shadow, not a floor edge. `shadow.radius` is now 8 to soften it, and the soft elliptical contact-shadow layer (next item) replaces that hard penumbra.
 
 Phone framing also changed per main: the angle comes round to about 28 degrees off the nose on narrow screens, and the width cap is 92% of the canvas there. Measured G30 at 390 x 844: width ratio **0.921**, car rect x 15-375 y 419-551, no UI overlap.
+
+## Never crop the car (main's design call)
+
+The 92% phone cap did crop both bumpers, because the silhouette sample was a vertex cloud and it missed the one vertex at each bumper corner. Fixed twice over:
+- every visible mesh contributes its 8 box corners as well as its sampled vertices, so the measured silhouette is an upper bound and cannot miss a corner;
+- a hard guard after the fit: if the projected car reaches 86% of the canvas on a phone (or within 10 px of any edge), the camera pulls back until it does not.
+
+Measured G30 at 390 x 844: width ratio **0.826** (main's band is 0.82-0.86), car rect x 34-356 y 424-524, no crop on either bumper (verified by eye in `qa/fit-nocrop-390.png`), no UI overlap.
+
+Still to do from main's message: fill the space above and below the car with content on phones (model rail on top, car in the upper middle, numbers cards + torque curve + tune button below), keeping the six 44 px dots on the car.

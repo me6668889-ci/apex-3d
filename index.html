@@ -1014,12 +1014,19 @@ async function loadModel(entry){
         const pa = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
         if(pa) meshes.push({ o, pa }); });
       meshes.sort((a,b)=> b.pa.count - a.pa.count);
-      const per = Math.max(12, Math.floor(320 / Math.max(1, meshes.length)));
+      const per = Math.max(40, Math.floor(900 / Math.max(1, meshes.length)));
       meshes.forEach(({o,pa})=>{
         const step = Math.max(1, Math.floor(pa.count / per));
         for(let i = 0; i < pa.count; i += step){
           tmpP.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
           src.push(tmpP.clone());
+        }
+        /* every mesh's box corners too: a sampled vertex cloud can miss the one vertex
+           that sticks out (a bumper corner), and a missed corner means a cropped car */
+        const bb = new THREE.Box3().setFromObject(o);
+        if(isFinite(bb.min.x)){
+          for(const cx of [bb.min.x, bb.max.x]) for(const cy of [bb.min.y, bb.max.y]) for(const cz of [bb.min.z, bb.max.z])
+            src.push(new THREE.Vector3(cx, cy, cz));
         }
       });
       const out = [];
@@ -1060,7 +1067,7 @@ async function loadModel(entry){
          height, which is 44.7% of the canvas as a bounding box. Both are caps, so the car
          is as big as the tighter one allows (on a portrait phone the width always wins,
          because a car's box is about 2.2:1). */
-      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.92 : 0.75), A.w);
+      const kW = pw / Math.min(W * (innerWidth < 600 ? 0.86 : 0.75), A.w);
       const kH = ph / Math.min(H * 0.60, A.h);
       const k = THREE.MathUtils.clamp(Math.max(kW, kH), 0.4, 3);
       if(Math.abs(k-1) > 0.02){ d = Math.min(Math.max(d*k, rad*1.4), rad*14); b = boxPx(C, d); }
@@ -1081,6 +1088,20 @@ async function loadModel(entry){
       const tx = THREE.MathUtils.clamp((dxp*a22 - dyp*a12)/det, -lim, lim);
       const ty = THREE.MathUtils.clamp((a11*dyp - a21*dxp)/det, -lim, lim);
       C.addScaledVector(right, tx).addScaledVector(up, ty);
+    }
+    /* Hard guarantee against cropping: if any part of the car reaches the edge of the
+       canvas, pull the camera back until it does not. A car being tuned must always be
+       seen whole. */
+    for(let guard = 0; guard < 3; guard++){
+      const b = boxPx(C, d);
+      const limW = (innerWidth < 600 ? W * 0.86 : W - 10);
+      const over = Math.max(10 - b.mnx, b.mxx - Math.min(limW, W - 10), 10 - b.mny, b.mxy - (H - 10));
+      if(over <= 0) break;
+      const pw2 = b.mxx - b.mnx, ph2 = b.mxy - b.mny;
+      const k2 = Math.max(pw2 / Math.max(40, Math.min(limW, W - 20)), ph2 / Math.max(40, H - 20), 1.02);
+      d = Math.min(d * k2, rad * 22);
+      const b3 = boxPx(C, d);
+      C.addScaledVector(right.setFromMatrixColumn(camera.matrixWorld, 0), (A.cx - b3.cx) * 0.02);
     }
     camera.position.copy(C).addScaledVector(dir, d);
     camera.lookAt(C); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
