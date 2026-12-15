@@ -398,3 +398,19 @@ The fix is main's per-triangle spatial rule, applied unconditionally (not only t
 atlas): a triangle that would stay unpainted, sits above 60% of the car's height and further out
 than 28% of the car's width is a mirror cap or a high trim part, and goes to the carbon slot
 (#1b1f26, metalness 0.35). The mirror now renders black on the red G30 (`qa/paint-g30-mirror.png`).
+
+## Phone layout: the numbers move under the car
+
+The phone HUD was a four-column grid pinned at y = 142 with `nth-child(n+5){display:none}`, so
+half the numbers were hidden and the row overflowed its columns once the dyno graph claimed its
+250 px. It is now a three-column grid pinned above the dock (`bottom: 74px`, `transform: none`),
+with the power/torque curve spanning the full width under it. Six stat cards plus stability and
+100-0 are visible.
+
+Measured on 390x844 (`/tmp/phone.py`, G30): car ratio 0.826 (inside the 82-86% rule), car at
+y 314..391, free rect 126..481, rail 64..118, dock 779..830. Screenshot `qa/phone-grid.png`.
+
+Still open on this screen: about 190 px of empty space between the model rail and the car, and
+about 90 px between the car and the numbers. The next step is to raise the car in the free rect
+and put the model name and the current paint name in the top gap, so the screen reads as a
+studio plate rather than a car with two holes around it.

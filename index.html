@@ -203,10 +203,14 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   .mcard{flex:0 0 auto}
   .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px;max-height:46vh}
   html[dir="rtl"] .sheet{left:10px;right:10px;width:auto;top:auto;bottom:74px}
-  html[dir="rtl"] .hud{left:10px;right:10px;top:142px;bottom:auto}
+  html[dir="rtl"] .hud{left:10px;right:10px;top:auto;bottom:74px}
   html[dir="rtl"] .dock{left:10px;right:10px;transform:none}
-  .hud{left:10px;right:10px;top:142px;bottom:auto;grid-template-columns:repeat(4,1fr);display:grid;gap:5px}
-  .hud .g:nth-child(n+5){display:none}
+  /* Phone: the car takes the upper middle and the numbers sit under it, so the screen is not
+     half empty above the car and half empty below it. The strip that used to sit at the top
+     also overflowed its four columns once the dyno graph claimed 250px. */
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px}
+  .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
+  .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
   .g{padding:5px 7px;border-radius:9px}
   .g .v{font-size:13px}
