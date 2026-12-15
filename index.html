@@ -1621,6 +1621,32 @@ async function loadModel(entry){
     if(PROTECT_RX.test(nmAll)){ solid.forEach(m=>trimMats.push(m)); return; }
     solid.forEach(m=>bodyMats.push(m));
   });
+  /* Files that name every mesh Object_N and every material "material" (the Lancer EX) leave
+     their rims in the paint set, so a colour change paints the wheel faces and the wheel then
+     reads as an empty arch from behind. A rim is a disc: two sides of its box are nearly equal
+     and close to the tyre's diameter, the third is thin, and it sits low and outboard on the
+     car. Move anything that shape out of the paint set, whatever it is called. */
+  {
+    const span = Math.max(carSize.x, carSize.z);
+    const lat = carSize.x > carSize.z ? 'z' : 'x';        // the axis the car is wide on
+    const mid = (carBox.min[lat] + carBox.max[lat]) / 2;
+    root.traverse(n=>{
+      if(!n.isMesh || !n.material || !n.geometry || !n.geometry.attributes.position) return;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      if(!mats.some(m=>bodyMats.includes(m))) return;
+      const b = new THREE.Box3().setFromObject(n);
+      const sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+      const d = [sz.x, sz.y, sz.z].sort((p,q)=>q-p);
+      if(!(d[0] > span*0.09 && d[0] < span*0.26)) return;   // a rim's diameter
+      if(d[1] < d[0]*0.70) return;                          // round in two axes
+      if(d[2] > d[0]*0.62) return;                          // thin across
+      if(c.y > carBox.min.y + carSize.y*0.30) return;       // low on the car
+      if(Math.abs(c[lat] - mid) < carSize[lat]*0.18) return; // out at a wheel, not down the middle
+      mats.forEach(m=>{ const i = bodyMats.indexOf(m); if(i >= 0) bodyMats.splice(i,1);
+        if(!rimMats.includes(m)) rimMats.push(m); });
+      if(!rimMeshes.includes(n)) rimMeshes.push(n);
+    });
+  }
   // any big non-glass mesh is a painted panel, whatever it is called
   root.traverse(n=>{
     if(!n.isMesh || !n.material || !n.geometry || !n.geometry.attributes.position) return;
