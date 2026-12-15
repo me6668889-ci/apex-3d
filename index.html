@@ -3253,6 +3253,29 @@ function applyBuild(){
 
 /* ---------- sim (reuses data.js + mech.js catalog) ---------- */
 const AREA = {coupe:1.9, sedan:2.05, muscle:2.1, super:1.85, moto:0.6};
+/* Quarter mile from the same numbers the dyno and the strip already use: no figure is
+   written here, the run is integrated from power, weight, grip and the car's own drag.
+   Nothing known means nothing claimed: a car without weight or power returns NaN and the
+   tile shows a dash instead of a made-up time. */
+function quarterMile(n, m){
+  const hp = n && n.HP, wt = n && n.wt;
+  if(!(hp > 0) || !(wt > 0) || !isFinite(hp) || !isFinite(wt)) return {time: NaN, trap: NaN};
+  const P = hp * 745.7;                       // crank watts
+  const cd = Math.max(0.18, Number(m && m.cd) || 0.32);
+  const area = AREA[(m && m.shape) || 'sedan'] || 2.05;
+  const rho = 1.225;
+  const mu = 0.80 + Math.min(45, Math.max(0, Number(n.grip) || 0)) * 0.011;
+  const aTrac = mu * 9.81;
+  const D = 402.34, dt = 0.002;
+  let v = 0.5, x = 0, t = 0;
+  while(x < D && t < 90){
+    const Fd = 0.5 * rho * cd * area * v * v;
+    const aPow = (P / Math.max(v, 0.5) - Fd) / wt;
+    const a = Math.max(0.35, Math.min(aTrac, aPow));
+    v += a * dt; x += v * dt; t += dt;
+  }
+  return {time: t, trap: v * 3.6};
+}
 const MECH_TABLE = [
   ['induction', ENGINE.induction], ['intake', ENGINE.intake], ['headers', ENGINE.headers],
   ['intercooler', ENGINE.intercooler], ['cams', ENGINE.cams], ['tune', ENGINE.tune], ['fuel', ENGINE.fuel],
@@ -3351,6 +3374,7 @@ function drawDyno(cur, base){
 function renderHud(){
   const n = computeNums();
   const b = computeNums(true);
+  const m = MODELS3D.find(x=>x.id===state.model) || MODELS3D[0] || {};
   const d = dict();
   const A = LANG.startsWith('ar');
   const dlt = (v, bv, dec, unit)=> {
@@ -3361,18 +3385,22 @@ function renderHud(){
   };
   const tiles = [
     [d.gauges.hp, Math.round(n.HP), d.units.hp, dlt(n.HP,b.HP,false)],
-    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],
-    /* A model whose maker never published a 0-100 figure shows no acceleration tile:
+    [d.gauges.tq, Math.round(n.TQ), d.units.tq, dlt(n.TQ,b.TQ,false)],    /* A model whose maker never published a 0-100 figure shows no acceleration tile:
        the number here is the app's own estimate, and it must not read as catalogue data. */
     ...(APP.current && APP.current.entry && APP.current.entry.noAccel ? [] :
       [[d.gauges.accel, n.accel.toFixed(1), d.units.accel, dlt(n.accel,b.accel,true)]]),
+    (()=>{ const q = quarterMile(n, m), qb = quarterMile(b, m);
+      const val = isFinite(q.time) ? q.time.toFixed(2) : '—';
+      const unit = isFinite(q.trap) ? ('s · ' + Math.round(q.trap) + ' km/h') : 's';
+      const dl = (isFinite(q.time) && isFinite(qb.time)) ? dlt(q.time, qb.time, true, 'brake') : '';
+      return [A ? 'ربع ميل' : '¼ mile', val, unit, dl]; })(),
     [d.gauges.top, Math.round(n.top), d.units.top, dlt(n.top,b.top,false)],
     [d.gauges.weight, Math.round(n.wt), d.units.weight, dlt(n.wt,b.wt,false)],
     [d.gauges.p2w, Math.round(n.p2w), d.units.p2w, dlt(n.p2w,b.p2w,false)],
     [A?'الثبات':'Stability', Math.round(n.stab), '/100', dlt(n.stab,b.stab,false)],
     [A?'فرملة ١٠٠-٠':'100-0', n.brakeDist.toFixed(1), A?'م':'m', dlt(n.brakeDist,b.brakeDist,true,'brake')]
   ];
-  const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small>${u}</small></div></div>`;
+  const tile = ([k,v,u,dl])=>`<div class="g"><div class="k"><bdi>${k}</bdi>${dl}</div><div class="v"><bdi dir="ltr">${v}</bdi><small><bdi dir="ltr">${u}</bdi></small></div></div>`;
   const hudEl = document.getElementById('hud');
   const wasOpen = hudEl.classList.contains('open');
   const currentEntry = MODELS3D.find(x=>x.id===state.model);
