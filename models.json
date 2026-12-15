@@ -59,7 +59,9 @@
   "wheel": "wheel",
   "accelK": 1.1467,
   "accelSource": "0-100 km/h 6.8 s: auto-data.net, BMW M3 Coupe (E30) 2.3 195 hp",
-  "topEstimated": true
+  "topEstimated": true,
+  "quarantine": true,
+  "quarantineReason": "Front bumper panel is outside the paint group: the right half and the piece under the grille keep the old paint colour on a white car"
  },
  {
   "id": "8e87379f40fd40dcac0a751e22c1a188",
