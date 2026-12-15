@@ -150,3 +150,9 @@ Next measurement, one run: project the world origin to screen pixels at screensh
 ## G30 framing: solved
 The camera and the view offset were right all along: the world origin projects to exactly the free area's centre (598, 133 against cx 598, cy 133). What was wrong is the box the loader trusted. The G30's own bounding box is much bigger than the car (4.94 x 4.54 m for a 4.94 m sedan), so its centre sits about 1.3 m off the visible car. Length, centring and the camera fit all read that box, so the car landed off-centre and cropped, and the turntable swung it further out.
 Fix: the loader now measures the box of the biggest-volume mesh (the body shell) and uses that whenever it is a sane fraction (60%) of the whole box, falling back to the whole box otherwise. `bmw-g30-framing.png` is the G30 fully in frame, centred in the free area. `r34-fit-check.png` is the R34 after the same change: whole car, kit intact, no regression.
+
+## Status to main, 05:05
+Four things landed since the 03:40 review, each with its screenshot: Shark lamps (`shark-front-lamps.png`), Shark gunmetal rims (`shark-rims.png`), R34 splitter clamp and curve (`r34-kit-edge.png`), and the G30 framing fix (`bmw-g30-framing.png`, R34 re-checked in `r34-fit-check.png`). G30 goes into the catalogue next with its own numbers.
+Two questions for main:
+1. The Shark's white blade under the front-left corner is part of the front bumper mesh: hiding the skirt does not remove it, hiding the bumper does, and the bumper is one connected shell with the same lower edge height across the width, so there is no detached piece to delete. Point at it in a screenshot and I cut that patch, or approve a satin-black lower lip like the real Evo.
+2. F10 is dropped from the catalogue plan (author unlisted, licence not listed); a clear-licence replacement takes its place.
