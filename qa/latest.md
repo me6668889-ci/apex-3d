@@ -342,3 +342,24 @@ tyres black. Screenshots: `qa/paint-g30.png`, `qa/paint-r34.png`.
 Known left over: on the R34 the door mirror renders blue (its own palette index, unrelated to
 paint), and on the G30 the lower bumper intake mesh picks up a little red because its islands
 are welded to the bumper.
+
+## Paint separation, second pass: the four things main found in the zoom
+
+1. **Island rule needs two large axes.** Judging an island by its longest dimension painted the
+   kidney grille surround (a thin ring a metre wide) and the number plate (a thin slab). A panel
+   is large in two axes; a ring, a slat, a plate or a mirror is large in one and thin in the
+   rest. The rule is now: longest >= 16% of the car AND second longest >= 9%. Measured on the
+   G30: 22 materials, 9 changed, 0 wrongly changed, 5 paint meshes, 6 split meshes.
+2. **No base map on split-shell paint islands.** Multiplying a dark shading atlas by the paint
+   colour left big dark blotches on the G30 bonnet and the R34 door. Split-shell paint islands
+   now paint flat. `qa/paint-g30-front.png` shows the bonnet clean.
+3. **Lamps and badges keep their own material.** They were going through the trim pass, which
+   flattens every trim colour to #14181e; on the E34 that blacked out the headlights and the
+   BMW roundel. They are now in a keep set that no pass touches.
+4. **Door mirrors are body colour.** The mirror materials were in no set at all.
+5. **Studio exposure.** toneMappingExposure 0.92 -> 1.04, studio key 2.7 -> 3.3, blue fill
+   0.42 -> 0.6. Rosso now reads red rather than maroon.
+
+Still open: on the G30 and the R34 the mirror housing still renders blue. It is not a separate
+mesh or material (a sweep of every mesh under 0.9 m above y 0.7 finds nothing), so it lives
+inside the split shell's atlas and needs a spatial island rule or an authored mask.
