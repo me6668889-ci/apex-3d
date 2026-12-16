@@ -310,7 +310,9 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* Nine tabs in three rows of three ran into the bottom edge of an 844 px screen. Five
      columns give two rows (5 + 4), and the smaller type keeps the longer labels whole. */
   .dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;bottom:16px;overflow:visible;white-space:normal}
-  .dock button{font-size:9.5px;padding:7px 2px;letter-spacing:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* 9.5 px lost the dots: the paint tab read as "الدعان". 11 px keeps the letters legible and
+     the height comes out of the vertical padding instead. */
+  .dock button{font-size:11px;padding:5px 2px;letter-spacing:0;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
   .dock button{white-space:nowrap;padding:8px 2px;font-size:10.5px;letter-spacing:.01em;text-align:center}
   /* The numbers block reserved 45% of the screen, which left a dead band between the car and
      the Current build card. Less reserved height means the car is framed larger in the room
