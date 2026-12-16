@@ -571,7 +571,11 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
      looked cut off on both sides. It is now part of the column: numbers, then the graph, and
      the whole block scrolls as one. */
   .hud{align-content:start}
-  html body .hud.open{bottom:104px!important;top:auto!important;max-height:none!important;min-height:0!important;overflow:visible}
+  /* the phone HUD has a fixed height and three fixed rows; when the spec panel opens it has to
+     grow to its content instead, or the graph is squeezed into the leftover 38 px. */
+  html body .hud.open{bottom:104px!important;top:auto!important;height:auto!important;
+    max-height:calc(100vh - 200px)!important;min-height:0!important;overflow-y:auto;
+    grid-template-rows:auto auto auto auto!important;align-content:start!important}
   .hud.open .hx{flex:0 0 auto;min-height:0}
   html body .hud.open .hmore{order:9}
   html body .hud.open .hx{position:static!important;inset:auto;display:block!important;background:none;border:0;
