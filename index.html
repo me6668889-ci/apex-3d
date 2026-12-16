@@ -109,7 +109,7 @@ html[dir="rtl"] .opt .pr{direction:ltr;unicode-bidi:isolate}
 .opt .sw{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);flex:none}
 .opt .nm{display:block;font-size:12px;font-weight:650}
 .opt .ds{display:block;font-size:10.5px;color:var(--muted);line-height:1.4;margin-top:2px}
-.opt .pr{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+.opt .pr{margin-left:auto;font-family:inherit;font-variant-numeric:tabular-nums;font-size:10px;color:var(--dim);white-space:nowrap}
 
 /* HUD */
 .plate{display:none}
@@ -134,7 +134,7 @@ body.nohud .hud{opacity:0;transform:translate(-50%,14px);pointer-events:none}
 body.nohud .hud .g.dyno{display:none}
 .hud .g.dyno{min-width:236px}
 .hud .g.dyno canvas{width:100%;height:auto;display:block;margin-top:4px;border-radius:6px}
-.hud .dlt{font-family:var(--mono);font-size:9px;font-weight:700;margin-inline-start:4px}
+.hud .dlt{font-family:inherit;font-variant-numeric:tabular-nums;font-size:9px;font-weight:700;margin-inline-start:4px}
 body.loading .hud{opacity:.92;transition:opacity .15s}
 body.loading .plate{opacity:.4}
 /* the hotspots are pinned to the car that is being hidden: leaving them floating over an empty
@@ -161,7 +161,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 #opts .msrow .msv .back{color:#e2503f;font-weight:700}
 #opts .msnote{grid-column:1/-1;font-size:11px;color:var(--dim);padding:2px 2px 4px;line-height:1.5}
 .opt .fx{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.chipx{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,77,46,.14);color:#ff7a5c;border:1px solid rgba(255,77,46,.25)}
+.chipx{font-style:normal;font-family:inherit;font-variant-numeric:tabular-nums;font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,77,46,.14);color:#ff7a5c;border:1px solid rgba(255,77,46,.25)}
 #splash{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1c2531 0%,#0b1017 56%,#05070a 100%);transition:opacity .7s ease,visibility .7s}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
 #splash .sp{display:flex;flex-direction:column;align-items:center;gap:16px;transform:translateY(-2vh)}
@@ -193,7 +193,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 #garage .gfoot{font-size:10.5px;color:var(--muted);margin-top:8px}
 .g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
 .g .k{font-size:8.5px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
-.g .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
+.g .v{font-family:inherit;font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
 .g .v small{font-size:9px;color:var(--muted);margin-inline-start:3px;font-weight:600}
 
 /* hotspots */

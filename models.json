@@ -335,8 +335,9 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": false,
-  "topEstimated": true
+  "quarantine": true,
+  "topEstimated": true,
+  "quarantineReason": "Detached wheel-arch flares float over both wheels (donor geometry, welded into the body meshes, not a hideable part)"
  },
  {
   "id": "ee644039cc634ae88be57e68a83c4aeb",
