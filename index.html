@@ -541,6 +541,46 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 #cmp select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font:inherit}
 #cmp .gfoot{font-size:10.5px;color:var(--muted);padding:8px 14px 12px}
 #garage .gcmp{display:flex;gap:6px}
+/* ---- phone (<=430px): the parts panel is a real bottom sheet -------------------------------
+   It used to float 66px off the bottom, so its first row went under the header, its last row
+   went under the panel edge and the HUD's "full specs" button stuck out below it, cut in half.
+   Now the panel owns the bottom of the screen, scrolls inside itself, keeps the last row clear
+   of its own footer, and the six numbers sit in a 3x2 grid so nothing scrolls sideways. */
+.sfoot{display:none}
+@media (max-width:430px){
+  html .sheet,html[dir="rtl"] .sheet{left:0!important;right:0!important;width:auto!important;
+    top:auto!important;bottom:0!important;max-height:78vh!important;border-radius:18px 18px 0 0;
+    padding-bottom:calc(99px + env(safe-area-inset-bottom,0px))!important;
+    transform:translateY(100%)!important}
+  html .sheet.on,html[dir="rtl"] .sheet.on{transform:translateY(0)!important;opacity:1;pointer-events:auto}
+  html .sheet.hide,html[dir="rtl"] .sheet.hide{transform:translateY(100%)!important}
+  body.sheetopen .sheet,html[dir="rtl"] body.sheetopen .sheet{transform:translateY(0)!important}
+  .sheet::after{display:none}
+  #opts{padding-bottom:72px;scroll-padding-top:54px}
+  .sfoot{display:block;position:absolute;left:0;right:0;bottom:calc(99px + env(safe-area-inset-bottom,0px));padding:9px 12px 11px;
+    background:var(--panel);border-top:1px solid var(--line);z-index:2}
+  .sfoot button{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);
+    background:var(--btn);color:var(--txt);font:inherit;font-size:13px}
+  /* the dock stays on top of the sheet, so the panel reaches the bottom of the screen and the
+     tab bar is never buried under it. */
+  .dock{z-index:28}
+  body.sheetopen .hud{opacity:0;pointer-events:none}
+  .hud .hrow{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto!important}
+  .hud .hrow .g,.hud .hrow .g:nth-child(n+4){grid-column:span 1!important}
+  /* the spec panel used to be an overlay that sat on top of the six numbers, so the numbers
+     looked cut off on both sides. It is now part of the column: numbers, then the graph, and
+     the whole block scrolls as one. */
+  .hud{align-content:start}
+  html body .hud.open{bottom:104px!important;top:auto!important;max-height:none!important;min-height:0!important;overflow:visible}
+  .hud.open .hx{flex:0 0 auto;min-height:0}
+  html body .hud.open .hmore{order:9}
+  html body .hud.open .hx{position:static!important;inset:auto;display:block!important;background:none;border:0;
+    max-height:none;overflow:visible;padding:0;margin-top:6px;height:auto!important}
+  html body .hud.open .hx .g:not(.dyno){display:none!important}
+  html body .hud.open .hx .g.dyno{display:block!important;width:100%}
+  html body .hud.open .hx .g.dyno{grid-column:1/-1;order:0;max-width:none;width:auto}
+  html body .hud.open .hx canvas{width:100%;height:120px;max-height:120px}
+}
 </style>
 </head>
 <body>
@@ -621,7 +661,7 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
 <div class="plate" id="plate"><b id="plateName" dir="ltr"></b><span id="platePaint"></span></div>
 <div class="hud" id="hud"></div>
 <div class="dock" id="dock"></div>
-<div class="sheet" id="sheet"><button class="sx" id="sheetClose" aria-label="close">✕</button><h3 id="sheetTitle">Paint<small id="sheetSub"></small></h3><div class="opts" id="opts"></div></div>
+<div class="sheet" id="sheet"><button class="sx" id="sheetClose" aria-label="close">✕</button><h3 id="sheetTitle">Paint<small id="sheetSub"></small></h3><div class="opts" id="opts"></div><div class="sfoot"><button id="sheetMore">Full specs</button></div></div>
 <div class="credit" id="credit"></div>
 <div class="sitefoot" id="sitefoot"><b>EL GARAGE 3D</b><span>By Mohamed Esam</span></div>
 <div class="load" id="load"><div class="loadbox"><span id="loadTxt">Loading model…</span><i id="loadBar"><b></b></i></div></div>
@@ -4126,6 +4166,7 @@ function renderSheet(){
   const A = isAr();
   const t = c.label ? [A?c.label[1]:c.label[0], c.sub?(A?c.sub[1]:c.sub[0]):''] : catInfo(c.id);
   document.getElementById('sheetTitle').innerHTML = `<span>${t[0]}</span><small>${t[1]}</small>`;
+  const sm = document.getElementById('sheetMore'); if(sm) sm.textContent = A ? 'المواصفات كاملة' : 'Full specs';
   const html = c.render();
   document.getElementById('opts').innerHTML = typeof html === 'string' ? html : html.join('');
 }
@@ -4138,8 +4179,21 @@ document.getElementById('dock').addEventListener('click', e=>{
   const b=e.target.closest('button[data-cat]'); if(!b) return;
   cat=b.dataset.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b)); renderSheet();
   document.getElementById('sheet').classList.add('on');
+  document.body.classList.add('sheetopen');
 });
-document.getElementById('sheetClose').addEventListener('click', ()=> document.getElementById('sheet').classList.remove('on'));
+document.getElementById('sheetClose').addEventListener('click', ()=>{
+  document.getElementById('sheet').classList.remove('on');
+  document.body.classList.remove('sheetopen');
+});
+/* the phone sheet carries its own footer: it closes the sheet and opens the full spec panel,
+   so the button is inside the panel instead of hanging below it, cut in half. */
+document.getElementById('sheetMore').addEventListener('click', ()=>{
+  document.getElementById('sheet').classList.remove('on');
+  document.body.classList.remove('sheetopen');
+  const hud = document.getElementById('hud'), more = document.getElementById('hudMore');
+  if(!hud.classList.contains('open')){ hud.classList.add('open'); if(more) more.setAttribute('aria-expanded','true'); }
+  hud.scrollTop = 0; const hx = hud.querySelector('.hx'); if(hx) hx.scrollTop = 0;
+});
 document.getElementById('hudBtn').addEventListener('click', ()=>{
   document.body.classList.toggle('nohud');
   document.getElementById('hudIco').textContent = document.body.classList.contains('nohud') ? '▥' : '▤';
