@@ -292,7 +292,8 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
    car to use that band, so the block hugs its content instead of reserving half the screen
    and leaving the car parked in the top third with a dead band under it. */
 @media (min-width:561px) and (max-width:900px){
-  .hud{min-height:0;align-content:center}
+  .hud{min-height:0;align-content:center;inset-inline:14px;max-width:none;transform:none}
+  .hud .hrow{flex-wrap:wrap;justify-content:center;row-gap:5px;max-width:100%}
 }
 @media (max-width:560px){
   .brand{display:none}
