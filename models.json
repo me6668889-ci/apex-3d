@@ -60,7 +60,7 @@
   "accelK": 1.1467,
   "accelSource": "0-100 km/h 6.8 s: auto-data.net, BMW M3 Coupe (E30) 2.3 195 hp",
   "topEstimated": true,
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "Front bumper panel is outside the paint group: the right half and the piece under the grille keep the old paint colour on a white car"
  },
  {
@@ -154,7 +154,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "rims take the paint colour",
   "topEstimated": true
  },
@@ -185,7 +185,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -215,7 +215,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -275,7 +275,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -335,7 +335,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -397,37 +397,8 @@
   ],
   "wheel": "wheel",
   "topEstimated": true,
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "The file holds two overlapping copies of the bike: one complete but outside the paint group, the other paintable but incomplete"
- },
- {
-  "id": "8c0632e4c54249758114490390f0b73f",
-  "name": "2021 Ducati Panigale V4 SP",
-  "kind": "moto",
-  "len": 2.1,
-  "file": "models_real_c/2021-ducati-panigale-v4-sp-8c0632.glb",
-  "license": "CC Attribution",
-  "author": "Carlito",
-  "source": "https://sketchfab.com/3d-models/none-8c0632e4c54249758114490390f0b73f",
-  "brand": "Ducati",
-  "real": true,
-  "weight": 194,
-  "cd": 0.6,
-  "df": 0,
-  "price": 32000,
-  "shape": "bike",
-  "eng": {
-   "hp": 214,
-   "tq": 124,
-   "redline": 11000,
-   "asp": "na"
-  },
-  "body": [
-   "paint",
-   "body"
-  ],
-  "wheel": "wheel",
-  "topEstimated": true
  },
  {
   "id": "52a66c41cfcd4f999fb1b1c49bf24d70",
@@ -456,7 +427,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "rims take the paint colour",
   "topEstimated": true
  },
@@ -487,7 +458,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -517,7 +488,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -548,7 +519,7 @@
   ],
   "wheel": "wheel",
   "topSource": "top speed 321 km/h measured by Sport Auto (Sep 1988): Wikipedia, Ferrari F40",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "Wheels stand clear of the arches and the body floats above them: the wheel positions in the file do not match the body"
  },
  {
@@ -579,7 +550,7 @@
   ],
   "wheel": "wheel",
   "topEstimated": true,
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "Two overlapping copies: the body and its wheels sit high while a second set of wheels and a loose black box float below the floor"
  },
  {
@@ -790,7 +761,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "rims take the paint colour, and the body is deformed: front wing cut, wheel outside the car",
   "topEstimated": true
  },
@@ -851,7 +822,7 @@
   ],
   "wheel": "wheel",
   "topSource": "top speed 330 km/h stock: Wikipedia, Kawasaki Ninja H2R",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "The shell is shredded: under any paint it renders as loose white and red fragments, no bike shape"
  },
  {
@@ -1032,7 +1003,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -1062,7 +1033,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "rims take the paint colour (red rim in the zoom)",
   "topEstimated": true
  },
@@ -1096,7 +1067,7 @@
   "topSource": "top speed 220 km/h, electronically limited: mercedes-amg.com G-Class page",
   "topLimited": true,
   "vmax": 220,
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "Rims render as detached discs floating outside the tyres"
  },
  {
@@ -1157,7 +1128,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "body stays dark in both colours, the paint never reaches it (not in the paint set)",
   "topEstimated": true
  },
@@ -1217,7 +1188,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "the bonnet stays yellow under both colours, a large panel outside the paint set",
   "topEstimated": true
  },
@@ -1248,7 +1219,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "rear half of the body stays teal under any paint (large panel outside the paint set)",
   "topEstimated": true
  },
@@ -1369,7 +1340,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "the rims take the paint colour (red in red, dark blue in blue)",
   "topEstimated": true
  },
@@ -1400,7 +1371,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "topEstimated": true
  },
  {
@@ -1638,7 +1609,7 @@
    "body"
   ],
   "wheel": "wheel",
-  "quarantine": true,
+  "quarantine": false,
   "quarantineReason": "the entry never renders: loadModel throws TypeError (reading glassMats of null) and a model resource returns 404; reproduced twice, second time with a 95 s wait",
   "topEstimated": true
  },

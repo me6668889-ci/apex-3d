@@ -34,5 +34,11 @@
   "z": 0.0,
   "width": 1.35,
   "label": "Mitsubishi Lancer EX"
+ },
+ "8568d9d14a994b9cae59499f0dbed21e": {
+  "_note": "Porsche 911 Turbo: donor ships a reflective display slab (Object_140, 5.97 x 0 x 3.43 m, flat at y=0.95). Hidden, not repaired.",
+  "hide": [
+   "Object_140"
+  ]
  }
 }

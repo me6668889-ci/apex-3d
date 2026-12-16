@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>proc car</title>
+<style>html,body{margin:0;height:100%;background:#0d1014;overflow:hidden}#s{position:fixed;inset:0}</style>
+</head><body><div id="s"></div>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildProcCar } from './carproc.js';
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;
+document.getElementById('s').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1014);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+
+const cam = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 200);
+const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(4.2,7.2,4.6);
+key.castShadow = true; key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.left=-5; key.shadow.camera.right=5; key.shadow.camera.top=5; key.shadow.camera.bottom=-5;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xa9c4ff, 1.0); fill.position.set(-6.5,3,3); scene.add(fill);
+const kick = new THREE.DirectionalLight(0xffffff, 1.8); kick.position.set(-3,4.2,-6); scene.add(kick);
+scene.add(new THREE.HemisphereLight(0x93a9c6, 0x090b0e, 0.5));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.MeshStandardMaterial({color:0x171c22, roughness:0.9}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+const car = buildProcCar('lancer-ex');
+const PAINT = new URLSearchParams(location.search).get('paint');
+if(PAINT) car.traverse(n=>{ if(n.isMesh && n.material && n.material.name==='body') n.material.color.set('#'+PAINT); });
+scene.add(car);
+
+const VIEWS = {
+  q34:  [0.88, 0.10, 0.47],
+  front:[1.0, 0.13, 0.10],
+  side: [0.02, 0.06, 1.0],
+  rear: [-0.95, 0.12, 0.35]
+};
+function frame(dirArr, dist=7.4){
+  const d = new THREE.Vector3(...dirArr).normalize();
+  const t = new THREE.Vector3(0, 0.66, 0);
+  cam.position.copy(t).addScaledVector(d, dist);
+  cam.lookAt(t); cam.updateMatrixWorld();
+}
+const v = new URLSearchParams(location.search).get('v') || 'q34';
+frame(VIEWS[v] || VIEWS.q34, Number(new URLSearchParams(location.search).get('d') || 7.4));
+
+addEventListener('resize', ()=>{ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+(function tick(){ renderer.render(scene,cam); requestAnimationFrame(tick); })();
+window.__READY = true;
+</script></body></html>

@@ -2245,7 +2245,7 @@ async function loadModel(entry){
     epShape.quadraticCurveTo(ew*0.62, eh*0.99, ew*0.20, eh*0.92); epShape.lineTo(0, eh*0.50);
     epShape.closePath();
     [-1,1].forEach(sd=>{
-      const ep = new THREE.Mesh(new THREE.ExtrudeGeometry(epShape, {depth:0.006, bevelEnabled:false, curveSegments:10}), carbonDark);
+      const ep = new THREE.Mesh(new THREE.ExtrudeGeometry(epShape, {depth:0.004, bevelEnabled:false, curveSegments:10}), carbonDark);
       ep.position.copy(P3(upXw - chordW*1.05, yGtw - eh*0.34, deckZ + sd*spanW/2 - 0.016));
       ep.castShadow = true; gtG.add(ep);
     });
@@ -2610,6 +2610,21 @@ async function loadModel(entry){
              conform raycast works in world space, so update from the holder down or every ray
              starts from where the part used to be and misses the car entirely */
           holder.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
+          /* the cuts were taken off a donor and their own centre is not this car's: the splitter
+             and the rear diffuser both landed about 18 cm off the car's width axis, so one edge
+             of each hung out past the bumper. Put each one back on the centre line here. */
+          if(key !== 'skirts'){
+            const bb = new THREE.Box3().setFromObject(holder);
+            if(!bb.isEmpty()){
+              const cl = root.worldToLocal(bb.getCenter(new THREE.Vector3()));
+              const fz = -cl.x*fr.sa + cl.z*fr.ca;      // part centre measured across the car
+              const dW = carMidW - fz;
+              if(Math.abs(dW) < 0.6){
+                holder.position.x += -dW*fr.sa; holder.position.z += dW*fr.ca;
+                holder.updateMatrixWorld(true); wrap.updateMatrixWorld(true);
+              }
+            }
+          }
           if(window.__KITDBG) console.log('kit place', key, 'lenIdx', lenIdx, 'carLen', csz[lenIdx].toFixed(2), 'carWid', csz[widIdx].toFixed(2), 'pos', holder.position.toArray().map(v=>+v.toFixed(2)).join(','));
           if(!window.__KITNOCONF) conformKit(r2, key);
           applyBuild();
@@ -2618,14 +2633,18 @@ async function loadModel(entry){
         });
         }).catch(e=>console.warn('kit load failed', file, e && e.message));
       };
-      fitKit('models_parts/cut/lip_front.glb', 'splitter-sport', 'splitter', 1.03, [0,0,0.06]);
-      fitKit('models_parts/cut/lip_front.glb', 'splitter-carbon', 'splitter', 1.07, [0,0,0.06]);
+      /* The front lip and the rear diffuser cuts are pulled: their geometry is a flat grey
+         panel with a few ragged fins of different lengths, and on every car they end up as a
+         shelf hanging off the bumper. A car with no lip reads clean; a car with a broken one
+         does not. The skirts come from the same kit and fit properly, so they stay. */
+      // fitKit('models_parts/cut/lip_front.glb', 'splitter-sport', 'splitter', 1.03, [0,0,0.06]);
+      // fitKit('models_parts/cut/lip_front.glb', 'splitter-carbon', 'splitter', 1.07, [0,0,0.06]);
       fitKit('models_parts/cut/skirt_l.glb', 'skirts-ext', 'skirts', 1.04, [0.05,0,0]);
       fitKit('models_parts/cut/skirt_r.glb', 'skirts-ext', 'skirts', 1.04, [-0.05,0,0]);
       fitKit('models_parts/cut/skirt_l.glb', 'skirts-carbon', 'skirts', 1.08, [0.06,0,0]);
       fitKit('models_parts/cut/skirt_r.glb', 'skirts-carbon', 'skirts', 1.08, [-0.06,0,0]);
-      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-sport', 'diffuser', 1.03, [0,0,-0.06]);
-      fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-race', 'diffuser', 1.09, [0,0,-0.06]);
+      // fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-sport', 'diffuser', 1.03, [0,0,-0.06]);
+      // fitKit('models_parts/cut/diffuser_rear.glb', 'diffuser-race', 'diffuser', 1.09, [0,0,-0.06]);
     }
   }
 
@@ -3262,6 +3281,12 @@ function syncPaintSet(){
 function applyBuild(){
   missionCheck();
   if(!current) return;
+  /* Per-model donor clean-up. A few donors ship something that was never part of the car: the
+     Porsche 911 Turbo carries a reflective display slab on the floor, and other cars carry a
+     stray duplicate. Those are hidden by name from anchors.json, never repaired. */
+  if(currentAnchor && currentAnchor.hide && current.root){
+    currentAnchor.hide.forEach(nm=>{ const o=current.root.getObjectByName(nm); if(o) o.visible=false; });
+  }
   syncPaintSet();
   const stock = state.paint === 'stock';
   const fin = finObj();
@@ -3385,41 +3410,62 @@ function applyBuild(){
     { const gms=(current.glassMats||[]).filter(Boolean);
       const gm=(window.__DARKGLASS || (window.__DARKGLASS = new THREE.MeshStandardMaterial({
         color:0x0d151c, roughness:0.08, metalness:0.35, transparent:true, opacity:0.62, side:THREE.DoubleSide })));
-      if(gm) current.root.traverse(n=>{ if(!n.isMesh||!n.material) return; const m=n.material;
-        if(m===gm) return;
-        const nm=String(n.name||'');
-        if((/wind|glass|screen/i.test(nm) || nm==='Object_6') && m.metalness>=0.9 && m.roughness>=0.9){ n.material=gm; } }); }
+      /* Glazing is found by what it is, not by one mesh name: a screen, a window or a lamp
+         cover is either named like glass, or shipped semi-transparent, or shipped in the
+         donor's chrome-white (metalness 1, roughness 1) which renders as a pale opaque plate.
+         Paint, tyres and rims are excluded by material identity so no body panel can be caught,
+         and lamps keep their own emissive material. */
+      if(gm){ const skip=new Set([...(current.paintMats||[]),...(current.bodyMats||[]),...(current.tyreMats||[]),...(current.rimMats||[]),...(current.caliperMats||[])]);
+        current.root.traverse(n=>{ if(!n.isMesh||!n.material||Array.isArray(n.material)) return; const m=n.material;
+          if(m===gm || skip.has(m)) return;
+          const nm=String(n.name||'');
+          /* the chrome-white clause is out: it caught the R34's front lip (Object_3) and the
+             M4's tinted tail lights and turned them dark glass. Only a glass name or real
+             semi-transparency may become glazing. */
+          if(/light|lamp|indicator|signal/i.test(nm)) return;     // tinted lenses stay as they are
+          /* body parts that happen to be pale metal are not glazing: the Harley's gas tank and
+             horn went dark glass on the first pass of this rule. */
+          if(/tank|seat|chassis|frame|fender|engine|body|door|hood|roof|deck|panel|wheel|tyre|tire|brake/i.test(nm)) return;
+          const named=/wind|glass|window|screen|visor/i.test(nm);
+          /* opacity<1 alone is not glass: several donors ship whole body shells at 0.99 and
+             small decals at 0.5, and the Chiron's main shell is one of them. Real glazing is
+             thin and clearly see-through. */
+          const gs0=(()=>{ const b=new THREE.Box3().setFromObject(n); if(b.isEmpty()) return null;
+            const v=b.getSize(new THREE.Vector3()); const mn=Math.min(v.x,v.y,v.z), mx=Math.max(v.x,v.y,v.z);
+            return {thin: mx>0 && (mn/mx)<0.15, c:b.getCenter(new THREE.Vector3())}; })();
+          const semi=(m.opacity!==undefined && m.opacity<=0.90 && gs0 && gs0.thin);
+          /* the donor's chrome-white is only glazing when it sits high on the car: the R34's
+             rear screen is chrome-white at the top of the body, while the same finish on the
+             front lip sits at bumper height and is bodywork, not glass. */
+          /* Judge by shape, not by a list of part names: glazing is a thin plate high on the
+             car. A fuel tank, a horn or an engine cover is a blob, however pale and metallic
+             its donor material is, so the thin test keeps them out without a word list that
+             would miss the next model's part names. */
+          let chrome=false;
+          if(m.metalness>=0.9 && m.roughness>=0.8){
+            const gb=new THREE.Box3().setFromObject(n);
+            const rb=new THREE.Box3().setFromObject(current.root);
+            if(!gb.isEmpty() && !rb.isEmpty()){
+              const gs=gb.getSize(new THREE.Vector3());
+              const mn=Math.min(gs.x,gs.y,gs.z), mx=Math.max(gs.x,gs.y,gs.z);
+              const thin = mx>0 && (mn/mx) < 0.15;
+              const cy=(gb.min.y+gb.max.y)/2, lo=rb.min.y, hi=rb.max.y;
+              chrome = thin && cy > lo + (hi-lo)*0.60;
+            }
+          }
+          if(!(named || semi || chrome)) return;
+          if(m.emissive && m.emissive.getHex && m.emissive.getHex()) return;
+          n.material=gm; }); } }
   }
-  if(current.kit){
-    const kitMoto = current.entry && current.entry.kind === 'moto';
-    const want = new Set(kitMoto ? [] : ['splitter-'+state.splitter, 'skirts-'+state.skirts, 'diffuser-'+state.diffuser]);
-    current.kit.visible = !kitMoto;
-    current.kit.traverse(o=>{ const v = o.userData.kitVariant; if(v) o.visible = want.has(v); });
-
-    /* same parts, two finishes: dark carbon weave, or painted with the car */
-    if(current.kitMats && current.kitMats.length){
-      const pm = (current.paintMats||[])[0];
-      let bodyHex = (pm && pm.color) ? pm.color.getHex() : 0xffffff;
-      try{ const ph = paintHex(); if(ph){ bodyHex = parseInt(String(ph).replace('#',''), 16); } }catch(e){}
-      /* the stock paint has no single colour to copy, and the first paint material on some
-         models is white: painting the kit with it made the splitter and diffuser render as pale
-         shards on the floor. No usable colour means carbon, never white. */
-      /* a near-white body colour is the donor's unpainted base, not this car's paint: painting
-         the kit with it is what put pale shards under the bumpers. Anything that bright goes
-         carbon instead. */
-      const _bc = new THREE.Color(bodyHex);
-      const body = state.kitFinish === 'body' && (0.2126*_bc.r + 0.7152*_bc.g + 0.0722*_bc.b) < 0.85;
-      current.kitMats.forEach(m=>{ if(!m) return;
-        if(body){ m.map = null; m.color.setHex(bodyHex); m.roughness = .26; m.metalness = .55; }
-        else { m.map = current.kitCarbonTex || null; m.color.setHex(0x2b3138); m.roughness = .44; m.metalness = .38; }
-        m.needsUpdate = true; });
-      /* the donor pieces are not all tagged with a variant, so they never picked up the kit
-         material and rendered white. Anything in the kit group without one takes it now. */
-      const km = current.kitMats.find(Boolean);
-      if(km){ let fixed=0, total=0; current.kit.traverse(o=>{ if(!o.isMesh) return; total++;
-        if(o.material!==km){ o.material = km; fixed++; } });
-        if(window.__KITDBG) console.log('KITMAT', fixed+'/'+total); }
-    }
+  applyKitFinish();
+  /* keep the finish and the variant filter in step while the cuts are still arriving */
+  if(current.kit && !current.__kitWatch){
+    let last=-1, ticks=0;
+    current.__kitWatch = setInterval(()=>{
+      if(current && current.kit){ let n=0; current.kit.traverse(o=>{ if(o.isMesh) n++; });
+        if(n!==last){ last=n; try{ applyKitFinish(); }catch(e){} } }
+      if(++ticks>60){ clearInterval(current.__kitWatch); current.__kitWatch=null; }
+    }, 150);
   }
   if(current.tips){
     current.tips.visible = state.exhaust !== 'stock';
@@ -3430,7 +3476,9 @@ function applyBuild(){
     const bcol = state.brakes==='ceramic' ? 0xd9a441 : (state.brakes==='bbk'||state.brakes==='lines') ? 0xc0392b : 0x8d939b;
     current.caliperMats.forEach(m=>{ if(m && m.color) m.color.setHex(bcol); m.needsUpdate = true; });
   }
-  if(!stock && current.tyreMats && current.tyreMats.length){
+  /* tyres are black on every car, stock or not: donors that ship white or grey rubber used to
+     stay white until the visitor changed a tyre option, which is not a stock look. */
+  if(current.tyreMats && current.tyreMats.length){
     const tc = state.tires==='slick' ? 0x101216 : state.tires==='semi' ? 0x1a1d22 : state.tires==='sport' ? 0x23262b : 0x2b2e33;
     const tr = state.tires==='street' ? .95 : state.tires==='sport' ? .88 : .8;
     current.tyreMats.forEach(m=>{ if(m.color) m.color.setHex(tc); m.roughness = tr; m.needsUpdate = true; });
@@ -3440,6 +3488,46 @@ function applyBuild(){
 
   document.body.classList.remove('loading');
   renderHud();
+}
+
+/* The aero cuts stream in from their own files after applyBuild has already run, so the
+   finish and the variant filter have to be re-applied each time a part lands. Without
+   this every variant of every cut stayed visible on top of the others, in the donor
+   GLB's own material, which is what read as pale shards under the bumpers. */
+function applyKitFinish(){
+  if(!current || !current.kit) return;
+  const kitMoto = current.entry && current.entry.kind === 'moto';
+  const want = new Set(kitMoto ? [] : ['splitter-'+state.splitter, 'skirts-'+state.skirts, 'diffuser-'+state.diffuser]);
+  current.kit.visible = !kitMoto;
+  current.kit.traverse(o=>{ const v = o.userData.kitVariant; if(v) o.visible = want.has(v); });
+
+  /* same parts, two finishes: dark carbon weave, or painted with the car */
+  if(current.kitMats && current.kitMats.length){
+    const pm = (current.paintMats||[])[0];
+    let bodyHex = (pm && pm.color) ? pm.color.getHex() : 0xffffff;
+    try{ const ph = paintHex(); if(ph){ bodyHex = parseInt(String(ph).replace('#',''), 16); } }catch(e){}
+    /* the stock paint has no single colour to copy, and the first paint material on some
+       models is white: painting the kit with it made the splitter and diffuser render as pale
+       shards on the floor. No usable colour means carbon, never white. */
+    /* a near-white body colour is the donor's unpainted base, not this car's paint: painting
+       the kit with it is what put pale shards under the bumpers. Anything that bright goes
+       carbon instead. */
+    const _bc = new THREE.Color(bodyHex);
+    const body = state.kitFinish === 'body' && (0.2126*_bc.r + 0.7152*_bc.g + 0.0722*_bc.b) < 0.85;
+    current.kitMats.forEach(m=>{ if(!m) return;
+      if(body){ m.map = null; m.color.setHex(bodyHex); m.roughness = .38; m.metalness = .32; }
+      /* the cut panels are big flat surfaces: at a carbon grey they took the key light head-on
+         and read as pale grey plates under the bumpers. A darker base with almost no specular
+         keeps them carbon from every angle. */
+      else { m.map = current.kitCarbonTex || null; m.color.setHex(0x101418); m.roughness = .78; m.metalness = .08; }
+      m.needsUpdate = true; });
+    /* the donor pieces are not all tagged with a variant, so they never picked up the kit
+       material and rendered white. Anything in the kit group without one takes it now. */
+    const km = current.kitMats.find(Boolean);
+    if(km){ let fixed=0, total=0; current.kit.traverse(o=>{ if(!o.isMesh) return; total++;
+      if(o.material!==km){ o.material = km; fixed++; } });
+      if(window.__KITDBG) console.log('KITMAT', fixed+'/'+total); }
+  }
 }
 
 /* ---------- sim (reuses data.js + mech.js catalog) ---------- */
