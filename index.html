@@ -484,9 +484,11 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   #spinBtn .spin-icon{display:block;width:21px;height:21px}
   #spinBtn[aria-pressed="true"] .spin-go,#spinBtn[aria-pressed="false"] .spin-stop{display:none}
   #plate{display:none!important}
-  html .hud,html[dir="rtl"] .hud{inset-inline:14px;top:auto;bottom:96px;max-width:none;
+  /* The dock is two rows tall on a phone (113 px at 390x844), so the numbers block and the
+     credit line both sit above it instead of under it. */
+  html .hud,html[dir="rtl"] .hud{inset-inline:14px;top:auto;bottom:154px;max-width:none;
     transform:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 44px;
-    min-height:0;height:clamp(212px,35vh,298px);align-items:stretch;align-content:stretch;gap:8px;padding:0}
+    min-height:0;height:clamp(200px,32vh,272px);align-items:stretch;align-content:stretch;gap:8px;padding:0}
   body.nohud .hud{transform:none}
   .veh-info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end;padding:12px 13px;
     border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--txt)}
@@ -494,14 +496,18 @@ html[dir="rtl"] #modelGrid .mcard .mi b{letter-spacing:0}
   .veh-info .model{font-size:15px;font-weight:750;overflow-wrap:anywhere;text-align:start}
   .veh-info .rpm{color:var(--muted);white-space:nowrap;font-size:10px}
   .hud .hrow{min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:6px}
-  .hud .hrow .g{grid-column:span 2;justify-content:center;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;min-width:0}
+  .hud .hrow .g{grid-column:span 2;justify-content:center;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 8px;min-width:0;overflow:hidden}
   .hud .hrow .g:nth-child(n+4){grid-column:span 3}
-  .hud .hrow .g .k{font-size:8.5px;letter-spacing:0;white-space:normal}
-  .hud .hrow .g .v{font-size:15px}
+  /* A phone cell is about 110 px: the label wraps and the value wraps rather than running
+     into the neighbouring tile, which is what put the brake figure inside the quarter-mile chip. */
+  .hud .hrow .g .k{font-size:8.5px;letter-spacing:0;white-space:normal;overflow:hidden}
+  .hud .hrow .g .v{font-size:13.5px;line-height:1.12;white-space:normal;overflow-wrap:anywhere}
+  .veh-info{grid-template-columns:minmax(0,1fr)}
+  .veh-info .rpm{justify-self:start;font-size:9.5px}
   .hud .hmore{width:100%;min-height:44px;background:var(--btn);color:var(--txt);opacity:1}
   .hud.open .hx{position:absolute;inset-inline:0;bottom:49px;z-index:2;background:var(--bg,#10151c);
     padding:10px;border:1px solid var(--line);border-radius:12px;max-height:40vh;overflow:auto}
-  .credit{display:block;max-width:calc(100vw - 28px);font-size:9px;inset-inline-start:14px}
+  .credit{display:block;max-width:calc(100vw - 28px);font-size:9px;inset-inline-start:14px;bottom:139px}
   html[dir="rtl"] .credit{left:auto;right:14px}
 }
 /* compare view: two builds side by side */
