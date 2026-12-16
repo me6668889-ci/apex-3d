@@ -144,11 +144,15 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
-#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:18px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:74px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
 /* a mission is one full-width line: the goal, a real progress bar, before/after, the reward */
 #opts .msrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--btn2)}
 #opts .msrow .msg{font-size:12.5px;font-weight:650}
-#opts .msrow .msv{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:end}
+/* the value line carries Arabic words (من/إلى) around the numbers: a mono stack has no
+   Arabic glyphs, so it fell back per glyph and the words came out mangled. The UI font
+   sets the words, the mono font is kept for the digits only. */
+#opts .msrow .msv{font-size:11.5px;color:var(--muted);text-align:end;font-variant-numeric:tabular-nums}
+#opts .msrow .msv bdi{font-family:var(--mono)}
 #opts .msrow .msb{grid-column:1/-1;height:5px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
 #opts .msrow .msb i{display:block;height:100%;background:#ff5a36;border-radius:3px;transition:width .25s}
 #opts .msrow.done{border-color:rgba(62,207,142,.45)}
@@ -3821,7 +3825,7 @@ const MISSION_KINDS = [
    goal:(t,A)=>A?`وصّل القدرة لـ ${t} حصان`:`Reach ${t} hp`},
   {id:'accel', up:false, step:()=>0.1, share:.5, rw:0.8, u:['s','ث'], minGain:(a,b)=>a-b >= 0.4,
    from:(s)=>s.accel, to:(x)=>x.accel, now:(n)=>n.accel, dec:1,
-   goal:(t,A)=>A?`عدّي ٠-١٠٠ في ${t} ث`:`0-100 in ${t} s`},
+   goal:(t,A)=>A?`عدّي <bdi dir="ltr">0-100</bdi> في ${t} ث`:`0-100 in ${t} s`},
   {id:'quarter', up:false, step:()=>0.1, share:.5, rw:0.9, u:['s','ث'], minGain:(a,b)=>a-b >= 0.35,
    from:(s)=>s.q, to:(x)=>x.q, now:(n)=>n.q, dec:1,
    goal:(t,A)=>A?`الربع ميل تحت ${t} ث`:`Quarter mile under ${t} s`},
@@ -3893,7 +3897,10 @@ function missionsPanel(){
     const back = ms.up ? (cur < ms.from - 1e-9) : (cur > ms.from + 1e-9);
     return `<div class="msrow ${done?'done':''}">
       <span class="msg">${done?'✓ ':''}${ms.goal}</span>
-      <span class="msv"><bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> ${A?'من':'of'} <bdi dir="ltr">${fmt(ms.target)} ${ms.unit}</bdi> · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
+      <span class="msv">${A
+        ? `من <bdi dir="ltr">${fmt(ms.from)}</bdi> إلى <bdi dir="ltr">${fmt(ms.target)}</bdi> ${ms.unit}`
+        : `<bdi dir="ltr">${fmt(ms.from)}</bdi> to <bdi dir="ltr">${fmt(ms.target)}</bdi> ${ms.unit}`}
+        · <bdi dir="ltr" class="${back?'back':''}">${fmt(cur)}</bdi> ${A?'دلوقتي':'now'} · <bdi dir="ltr">${money(ms.reward)}</bdi></span>
       <span class="msb"><i style="width:${pct}%"></i></span>
     </div>`;
   }).join('');
@@ -4053,9 +4060,10 @@ const CATS = [
      + grp(['Weight reduction','تخفيف الوزن']) + optlist(CHASSIS.weight,'weight','#1f2430')},
   {id:'missions', label:['Missions','المهام'], sub:['Goals from the numbers','أهداف من أرقام العربية'], render:()=> missionsPanel()},
   {id:'aero', render:()=> grp(['Rear wing','الجناح']) + optlist(AERO.spoiler,'spoiler','#252a32')
-     + grp(['Front splitter','السبليتر']) + optlist(AERO.splitter,'splitter','#252a32')
      + grp(['Side skirts','الجناب']) + optlist(AERO.skirts,'skirts','#252a32')
-     + grp(['Diffuser','الدفيوزر']) + optlist(AERO.diffuser,'diffuser','#252a32')
+     /* The front splitter and the rear diffuser are gone from the catalogue: their cut
+        panels are out of the fit list, so the option changed nothing on screen. An option
+        that does nothing is worse than one that is not offered. */
      + grp(['Kit finish','خامة الكيت']) + optlist(KIT_FINISH,'kitFinish','#1a1f26')
      + grp(MECH.body.title) + optlist(MECH.body.opts,'body','#20242a')}
 ];
