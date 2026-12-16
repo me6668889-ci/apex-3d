@@ -144,7 +144,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
-#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:74px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:104px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
 /* a mission is one full-width line: the goal, a real progress bar, before/after, the reward */
 #opts .msrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--btn2)}
 #opts .msrow .msg{font-size:12.5px;font-weight:650}
@@ -173,7 +173,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 #splash .bar{width:clamp(120px,22vw,220px);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#ff4d2e,transparent);animation:spbar 1.1s ease-in-out infinite}
 @keyframes spbar{0%{opacity:.25;transform:scaleX(.55)}50%{opacity:1;transform:scaleX(1)}100%{opacity:.25;transform:scaleX(.55)}}
 #garage{position:fixed;inset:0;z-index:60;background:rgba(4,6,10,.55);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px}
-#garage .gbox{width:min(560px,100%);max-height:82vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px}
+#garage .gbox{width:min(560px,100%);max-height:82vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;font-size:13px}
 #garage .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 #garage .gh b{font-size:15px}
 #garage .gh button{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
@@ -190,7 +190,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 #garage .grow span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
 #garage .gact{display:flex;gap:6px}
 #garage .gempty{font-size:11.5px;color:var(--muted);padding:10px 2px}
-#garage .gfoot{font-size:10.5px;color:var(--muted);margin-top:8px}
+#garage .gfoot{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.45}
 .g{border:1px solid var(--line);border-radius:12px;background:var(--panel);backdrop-filter:blur(10px);padding:8px 10px}
 .g .k{font-size:8.5px;letter-spacing:.08em;color:var(--dim);white-space:nowrap}
 .g .v{font-family:inherit;font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;margin-top:2px;white-space:nowrap}
@@ -2951,7 +2951,7 @@ async function loadModel(entry){
 }
 
 /* ---------- apply build ---------- */
-const FINISH_NAME = {gloss:'Gloss', metallic:'Metallic', satin:'Satin', matte:'Matte', chrome:'Chrome', candy:'Candy'};
+const FINISH_NAME = {gloss:'Gloss', metallic:'Metallic', satin:'Satin', matte:'Matte', wrap:'Matte wrap', chrome:'Chrome', candy:'Candy'};
 function updatePlate(){
   const b = document.getElementById('plateName'), sp = document.getElementById('platePaint');
   if(!b || !sp) return;
@@ -3319,8 +3319,8 @@ function applyBuild(){
   syncPaintSet();
   const stock = state.paint === 'stock';
   const fin = finObj();
-  const rough = {gloss:0.12, metallic:0.26, satin:0.45, matte:0.85, chrome:0.04, candy:0.10}[state.finish] ?? .3;
-  const metal = {gloss:0.25, metallic:0.55, satin:0.2, matte:0.05, chrome:1.0, candy:0.4}[state.finish] ?? .4;
+  const rough = {gloss:0.12, metallic:0.26, satin:0.45, matte:0.85, wrap:0.85, chrome:0.04, candy:0.10}[state.finish] ?? .3;
+  const metal = {gloss:0.25, metallic:0.55, satin:0.2, matte:0.05, wrap:0.05, chrome:1.0, candy:0.4}[state.finish] ?? .4;
   if(stock){
     // original: put the loaded materials back on every mesh
     (current.paintMeshes||[]).forEach(x=>{ if(x.mat) x.n.material = x.mat; });
@@ -4056,36 +4056,36 @@ function addGarageBtn(){
 
 const CATS = [
   {id:'paint', render:()=> grp(['Colour','اللون']) + PALETTE.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex,'PAINTS')).join('')
-     + grp(['Finish','اللمعة']) + FINISHES.map(f=>optx(f,'finish','#7d8794')).join('')},
-  {id:'finish', render:()=> FINISHES.map(f=>optx(f,'finish','#7d8794')).join('')},
-  {id:'glass', render:()=> grp(['Window tint','التظليل']) + optlist(GLASS.tint,'tint','#1a2430')
+     + grp(['Finish','اللمعة']) + FINISHES.map(f=>optx(f,'finish','#7d8794','FIN')).join('')},
+  {id:'finish', render:()=> FINISHES.map(f=>optx(f,'finish','#7d8794','FIN')).join('')},
+  {id:'glass', render:()=> grp(['Window tint','التظليل']) + optlist(GLASS.tint,'tint','#1a2430','GLASS.tint')
      + grp(MECH.lights.title) + optlist(MECH.lights.opts,'lights','#2a2f3a')
      + grp(MECH.audio.title) + optlist(MECH.audio.opts,'audio','#2a2f3a')},
-  {id:'wheels', render:()=> grp(['Diameter','المقاس']) + optlist(WHEEL_SIZES,'wheelSize','#2a313b')
+  {id:'wheels', render:()=> grp(['Diameter','المقاس']) + optlist(WHEEL_SIZES,'wheelSize','#2a313b','WHEEL_SIZES')
      + grp(MECH.tyres.title) + optlist(MECH.tyres.opts,'tires','#1c2129')
-     + grp(['Design','التصميم']) + optlist(WHEEL_DESIGNS,'wheelDesign','#2a313b')},
-  {id:'stance', render:()=> grp(['Ride height','الارتفاع']) + optlist(STANCE.ride,'ride','#20262f')
-     + grp(['Camber','زوايا الكامبر']) + optlist(STANCE.camber,'camber','#20262f')},
-  {id:'engine', render:()=> grp(['Forced induction','الشحن']) + optlist(ENGINE.induction,'induction','#2a1f1c')
-     + grp(['Intake','سحب الهوا']) + optlist(ENGINE.intake,'intake','#2a1f1c')
+     + grp(['Design','التصميم']) + optlist(WHEEL_DESIGNS,'wheelDesign','#2a313b','WHEEL_DESIGNS')},
+  {id:'stance', render:()=> grp(['Ride height','الارتفاع']) + optlist(STANCE.ride,'ride','#20262f','STANCE.ride')
+     + grp(['Camber','زوايا الكامبر']) + optlist(STANCE.camber,'camber','#20262f','STANCE.camber')},
+  {id:'engine', render:()=> grp(['Forced induction','الشحن']) + optlist(ENGINE.induction,'induction','#2a1f1c','ENGINE.induction')
+     + grp(['Intake','سحب الهوا']) + optlist(ENGINE.intake,'intake','#2a1f1c','ENGINE.intake')
      + grp(MECH.internals.title) + optlist(MECH.internals.opts,'internals','#2a1f1c')
      + grp(MECH.nos.title) + optlist(MECH.nos.opts,'nos','#3a1f2a')
      + grp(MECH.cool.title) + optlist(MECH.cool.opts,'cool','#16303a')
-     + grp(['Intercooler','الإنتركولر']) + optlist(ENGINE.intercooler,'intercooler','#16303a')
-     + grp(['Fuel','الوقود']) + optlist(ENGINE.fuel,'fuel','#3a2f16')
-     + grp(['ECU map','الريماب']) + optlist(ENGINE.tune,'tune','#2a1f1c')
-     + grp(['Camshafts','الكامات']) + optlist(ENGINE.cams,'cams','#2a1f1c')
-     + grp(['Exhaust','العادم']) + optlist(MECH_EXHAUST,'exhaust','#2a2a2a')
-     + grp(['Headers','الهيدرز']) + optlist(ENGINE.headers,'headers','#2a2a2a')},
+     + grp(['Intercooler','الإنتركولر']) + optlist(ENGINE.intercooler,'intercooler','#16303a','ENGINE.intercooler')
+     + grp(['Fuel','الوقود']) + optlist(ENGINE.fuel,'fuel','#3a2f16','ENGINE.fuel')
+     + grp(['ECU map','الريماب']) + optlist(ENGINE.tune,'tune','#2a1f1c','ENGINE.tune')
+     + grp(['Camshafts','الكامات']) + optlist(ENGINE.cams,'cams','#2a1f1c','ENGINE.cams')
+     + grp(['Exhaust','العادم']) + optlist(MECH_EXHAUST,'exhaust','#2a2a2a','ENGINE.exhaust')
+     + grp(['Headers','الهيدرز']) + optlist(ENGINE.headers,'headers','#2a2a2a','ENGINE.headers')},
   {id:'chassis', render:()=> grp(MECH.trans.title) + optlist(MECH.trans.opts,'trans','#1f2430')
      + grp(MECH.susp.title) + optlist(MECH.susp.opts,'suspension','#1f2430')
      + grp(MECH.brakes.title) + optlist(MECH.brakes.opts,'brakes','#2a1f1f')
      + grp(MECH.safety.title) + optlist(MECH.safety.opts,'safety','#1f2430')
      + grp(MECH.elec.title) + optlist(MECH.elec.opts,'elec','#1a2330')
-     + grp(['Weight reduction','تخفيف الوزن']) + optlist(CHASSIS.weight,'weight','#1f2430')},
+     + grp(['Weight reduction','تخفيف الوزن']) + optlist(CHASSIS.weight,'weight','#1f2430','CHASSIS.weight')},
   {id:'missions', label:['Missions','المهام'], sub:['Goals from the numbers','أهداف من أرقام العربية'], render:()=> missionsPanel()},
-  {id:'aero', render:()=> grp(['Rear wing','الجناح']) + optlist(AERO.spoiler,'spoiler','#252a32')
-     + grp(['Side skirts','الجناب']) + optlist(AERO.skirts,'skirts','#252a32')
+  {id:'aero', render:()=> grp(['Rear wing','الجناح']) + optlist(AERO.spoiler,'spoiler','#252a32','AERO.spoiler')
+     + grp(['Side skirts','الجناب']) + optlist(AERO.skirts,'skirts','#252a32','AERO.skirts')
      /* The front splitter and the rear diffuser are gone from the catalogue: their cut
         panels are out of the fit list, so the option changed nothing on screen. An option
         that does nothing is worse than one that is not offered. */

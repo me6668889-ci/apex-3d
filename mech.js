@@ -141,5 +141,5 @@ const MECH_EXHAUST = ENGINE.exhaust.concat([
 /* two more finishes so matte and chrome are real choices, not labels */
 FINISHES.push(
   { id:'chrome', name:'Chrome', price:3600, spec:1, flake:0, sat:1, ar:'كروم', arDesc:'مرايا حقيقية: بيوريك كل انعكاس في الاستوديو.', desc:'Real mirror finish: every reflection in the studio shows in the panel.' },
-  { id:'matte',  name:'Matte wrap', price:2400, spec:0.08, flake:0, sat:.85, ar:'لف مطفي', arDesc:'مطفي ناعم من غير لمعة خالص. بيخفي الخطوط وبيبرز الشكل.', desc:'Flat and soft with no shine at all. Hides scratches, shows shape.' }
+  { id:'wrap',   name:'Matte wrap', price:2400, spec:0.08, flake:0, sat:.85, ar:'لف مطفي', arDesc:'مطفي ناعم من غير لمعة خالص. بيخفي الخطوط وبيبرز الشكل.', desc:'Flat and soft with no shine at all. Hides scratches, shows shape.' }
 );
