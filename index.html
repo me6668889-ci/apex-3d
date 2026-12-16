@@ -4089,7 +4089,7 @@ const CATS = [
      /* The front splitter and the rear diffuser are gone from the catalogue: their cut
         panels are out of the fit list, so the option changed nothing on screen. An option
         that does nothing is worse than one that is not offered. */
-     + grp(['Kit finish','خامة الكيت']) + optlist(KIT_FINISH,'kitFinish','#1a1f26')
+     + grp(['Kit finish','خامة الكيت']) + optlist(KIT_FINISH,'kitFinish','#1a1f26','AERO.kitFinish')
      + grp(MECH.body.title) + optlist(MECH.body.opts,'body','#20242a')}
 ];
 function mixHex(a,b,t){ const A=hex2rgb(a),B=hex2rgb(b); return rgb2hex(A.map((v,i)=>v+(B[i]-v)*t)); }
