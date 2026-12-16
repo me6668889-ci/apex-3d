@@ -134,6 +134,13 @@ body.nohud .hud{opacity:0;transform:translate(-50%,14px);pointer-events:none}
 body.nohud .hud .g.dyno{display:none}
 .hud .g.dyno{min-width:236px}
 .hud .g.dyno canvas{width:100%;height:auto;display:block;margin-top:4px;border-radius:6px}
+.hud .g.dyno .k{display:flex;align-items:center;gap:6px}
+.hud .g.dyno .lg{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--muted);margin-inline-start:auto}
+.hud .g.dyno .lg+.lg{margin-inline-start:0}
+.hud .g.dyno .lg i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.hud .g.dyno .lg i.hp{background:#e2503f}
+.hud .g.dyno .lg i.tq{background:#3fa7e2}
+
 .hud .dlt{font-family:inherit;font-variant-numeric:tabular-nums;font-size:9px;font-weight:700;margin-inline-start:4px}
 body.loading .hud{opacity:.92;transition:opacity .15s}
 body.loading .plate{opacity:.4}
@@ -144,7 +151,7 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
 .hud .dlt.dn{color:#e2503f}
 .grph{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:14px 4px 6px;border-top:1px solid var(--line);margin-top:8px}
 #opts .grph:first-child{border-top:0;margin-top:0;padding-top:2px}
-#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:104px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
+#opts{position:relative;overflow-x:hidden;overflow-y:auto;padding-bottom:28px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),transparent)}
 /* a mission is one full-width line: the goal, a real progress bar, before/after, the reward */
 #opts .msrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--btn2)}
 #opts .msrow .msg{font-size:12.5px;font-weight:650}
@@ -270,14 +277,14 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
   /* The numbers block is pinned to the dock, so its height is what decides how much of the
      screen the car has above it. At its natural height it left a quarter of the screen empty
      between the car and the cards; it now fills that band and spreads its rows into it. */
-  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:45vh;align-content:space-between}
+  .hud{left:10px;right:10px;top:auto;bottom:74px;transform:none;grid-template-columns:repeat(3,1fr);display:grid;gap:5px;min-height:45vh;align-content:space-between;max-height:calc(100vh - 210px);overflow-y:auto;overscroll-behavior:contain}
   .hud .g.dyno{grid-column:1 / -1;order:0;flex:none;max-width:none}
   .hud .g.dyno canvas{max-height:92px}
   .dock{overflow-x:auto;white-space:nowrap}
   .g{padding:5px 7px;border-radius:9px}
   .g .v{font-size:13px}
   .g .k{font-size:7.5px;letter-spacing:.12em}
-  .sheet{max-height:30vh}
+  .sheet{max-height:38vh}
   .sheet h3{font-size:13px}
   .opt{padding:8px 9px}
   .opt .nm{font-size:13.5px;line-height:1.3}
@@ -649,6 +656,16 @@ const STOCK_STATE = JSON.parse(JSON.stringify(state));
 
 const PAINTS = PALETTE;
 const FIN = FINISHES;
+/* A finish swatch has to show the finish: one flat grey for chrome and matte says nothing.
+   Each id gets its own gradient, so the row reads as a material, not a colour. */
+const FINISH_SW = {
+  gloss:    'linear-gradient(150deg,#ffffff 0%,#cfdae6 26%,#8f9dad 46%,#eef4fa 58%,#5d6b7c 82%,#c6d2df 100%)',
+  metallic: 'linear-gradient(140deg,#dfe7f0 0%,#a8b4c2 34%,#7f8b9a 56%,#cdd8e4 78%,#8e9aa8 100%)',
+  satin:    'linear-gradient(160deg,#b6c0cc 0%,#98a3b0 48%,#aab5c1 72%,#8b96a3 100%)',
+  matte:    'linear-gradient(160deg,#79828e 0%,#6a737e 55%,#5e6772 100%)',
+  wrap:     'linear-gradient(160deg,#5f6772 0%,#525a64 55%,#474e57 100%)',
+  chrome:   'linear-gradient(180deg,#ffffff 0%,#dbe6f2 14%,#7b8b9e 34%,#3f4c5c 46%,#e8f1fb 62%,#96a5b6 78%,#ffffff 100%)'
+};
 
 /* ---------- language + theme ---------- */
 let LANG = localStorage.getItem('apex.lang') || 'ar';
@@ -3697,6 +3714,9 @@ function drawDyno(cur, base){
   const curve = (peakHp, peakTq, color, dash, lw)=>{
     x.save(); x.setLineDash(dash||[]); x.lineWidth=lw||2.4; x.strokeStyle=color;
     for(let pass=0; pass<2; pass++){
+      /* the style has to be set before the path is stroked: setting it after pass 0 drew the
+         torque curve in the power colour, so both lines came out the same red. */
+      x.strokeStyle = pass===0 ? color : (color==='#e2503f'? '#3fa7e2' : color);
       x.beginPath();
       for(let i=0;i<=60;i++){
         const t=i/60, rpm=900+t*(7100-900);
@@ -3707,7 +3727,6 @@ function drawDyno(cur, base){
         i===0? x.moveTo(px,py) : x.lineTo(px,py);
       }
       x.stroke();
-      x.strokeStyle = pass===0? color : (color==='#e2503f'? '#3fa7e2' : color);
     }
     x.restore();
   };
@@ -3761,7 +3780,7 @@ function renderHud(){
   hudEl.innerHTML = `<section class="veh-info"><span class="tag">${A?'العربية الحالية':'Current build'}</span><bdi class="model"></bdi><bdi class="rpm"></bdi></section><div class="hrow">${tiles.slice(0,6).map(tile).join('')}</div>`
     + `<button class="hmore" id="hudMore" aria-expanded="${wasOpen?'true':'false'}">${A?'المواصفات كاملة':'Full specs'}</button>`
     + `<div class="hx">${tiles.slice(6).map(tile).join('')}`
-    + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi></div><canvas id="dyno" width="620" height="230"></canvas></div></div>`;
+    + `<div class="g dyno"><div class="k"><bdi>${A?'منحنى القدرة والعزم':'Power & torque'}</bdi><span class="lg"><i class="hp"></i>${A?'القدرة':'Power'}</span><span class="lg"><i class="tq"></i>${A?'العزم':'Torque'}</span></div><canvas id="dyno" width="620" height="230"></canvas></div></div>`;
   if(currentEntry){
     hudEl.querySelector('.veh-info .model').textContent=currentEntry.name;
     if(currentEntry.eng?.redline)hudEl.querySelector('.veh-info .rpm').textContent=A?`${currentEntry.eng.redline.toLocaleString('ar-EG')} لفة/د`:`${currentEntry.eng.redline.toLocaleString(LANG==='en-GB'?'en-GB':'en-US')} rpm`;
@@ -4056,8 +4075,7 @@ function addGarageBtn(){
 
 const CATS = [
   {id:'paint', render:()=> grp(['Colour','اللون']) + PALETTE.map(p=>opt(p.id,p.name,p.desc,p.price,'paint',p.hex,'PAINTS')).join('')
-     + grp(['Finish','اللمعة']) + FINISHES.map(f=>optx(f,'finish','#7d8794','FIN')).join('')},
-  {id:'finish', render:()=> FINISHES.map(f=>optx(f,'finish','#7d8794','FIN')).join('')},
+     + grp(['Finish','اللمعة']) + FINISHES.map(f=>optx(f,'finish',FINISH_SW[f.id]||'#7d8794','FIN')).join('')},
   {id:'glass', render:()=> grp(['Window tint','التظليل']) + optlist(GLASS.tint,'tint','#1a2430','GLASS.tint')
      + grp(MECH.lights.title) + optlist(MECH.lights.opts,'lights','#2a2f3a')
      + grp(MECH.audio.title) + optlist(MECH.audio.opts,'audio','#2a2f3a')},
