@@ -230,6 +230,15 @@ body.loading .hs{opacity:0 !important;pointer-events:none;transition:opacity .12
    the free column left of the dock instead of running under them. It stays fully readable. */
 @media (min-width:900px){.credit{max-width:180px;white-space:normal;bottom:10px}}
 .credit b{color:var(--muted);font-weight:600}
+/* On a phone the sheet and the spec panel own the bottom of the screen. A fixed credit line
+   there was clipped by the dock, so inside a phone panel the credit rides at the end of the
+   scrolling content instead: it is fully readable and the dock can never cut it. */
+#credit.inline{position:static;inset:auto;display:block;max-width:none;margin:6px 2px 2px;
+  grid-column:1/-1;align-self:start;font-size:10.5px;line-height:1.55;opacity:1;white-space:normal;text-align:start}
+@media (max-width:430px){
+  body.sheetopen #opts{padding-bottom:76px}
+  #hud.open .hx{padding-bottom:10px}
+}
 .sitefoot{position:fixed;left:16px;bottom:12px;z-index:13;display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none;direction:ltr}
 .sitefoot b{color:var(--muted);font-weight:800;letter-spacing:.2em}
 .sitefoot span{opacity:.85}
@@ -3835,8 +3844,10 @@ function renderHud(){
   if(wasOpen) hudEl.classList.add('open');
   const moreBtn = document.getElementById('hudMore');
   if(moreBtn) moreBtn.onclick = ()=>{ hudEl.classList.toggle('open');
-    moreBtn.setAttribute('aria-expanded', hudEl.classList.contains('open')?'true':'false'); };
+    moreBtn.setAttribute('aria-expanded', hudEl.classList.contains('open')?'true':'false');
+    syncCreditHome(); };
   drawDyno(n, b);
+  syncCreditHome();
 }
 
 /* ---------- UI ---------- */
@@ -4227,7 +4238,28 @@ function renderSheet(){
   const sm = document.getElementById('sheetMore'); if(sm) sm.textContent = A ? 'المواصفات كاملة' : 'Full specs';
   const html = c.render();
   document.getElementById('opts').innerHTML = typeof html === 'string' ? html : html.join('');
+  syncCreditHome();
 }
+/* Where the credit line lives: on a phone it follows whatever panel is open, otherwise it
+   stays pinned to the page bottom. */
+const creditEl = document.getElementById('credit');
+const creditHome = creditEl ? creditEl.parentNode : null;
+function creditHost(){
+  if(!creditEl || innerWidth > 430) return creditHome;
+  if(document.body.classList.contains('sheetopen')) return document.getElementById('opts') || creditHome;
+  const hud = document.getElementById('hud');
+  if(hud && hud.classList.contains('open')) return hud.querySelector('.hx') || creditHome;
+  return creditHome;
+}
+function syncCreditHome(){
+  if(!creditEl || !creditHome) return;
+  const h = creditHost();
+  if(h && creditEl.parentNode !== h) h.appendChild(creditEl);
+  creditEl.classList.toggle('inline', h !== creditHome);
+  try{ stackFooters(); }catch(e){}
+}
+addEventListener('resize', ()=>{ try{ syncCreditHome(); }catch(e){} });
+
 function renderDock(){
   const A = isAr();
   document.getElementById('dock').innerHTML = CATS.map(c=>`<button data-cat="${c.id}" class="${c.id===cat?'on':''}">${c.label ? (A?c.label[1]:c.label[0]) : catInfo(c.id)[0]}</button>`).join('');
@@ -4238,19 +4270,23 @@ document.getElementById('dock').addEventListener('click', e=>{
   cat=b.dataset.cat; document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b)); renderSheet();
   document.getElementById('sheet').classList.add('on');
   document.body.classList.add('sheetopen');
+  syncCreditHome();
 });
 document.getElementById('sheetClose').addEventListener('click', ()=>{
   document.getElementById('sheet').classList.remove('on');
   document.body.classList.remove('sheetopen');
+  syncCreditHome();
 });
 /* the phone sheet carries its own footer: it closes the sheet and opens the full spec panel,
    so the button is inside the panel instead of hanging below it, cut in half. */
 document.getElementById('sheetMore').addEventListener('click', ()=>{
   document.getElementById('sheet').classList.remove('on');
   document.body.classList.remove('sheetopen');
+  syncCreditHome();
   const hud = document.getElementById('hud'), more = document.getElementById('hudMore');
   if(!hud.classList.contains('open')){ hud.classList.add('open'); if(more) more.setAttribute('aria-expanded','true'); }
   hud.scrollTop = 0; const hx = hud.querySelector('.hx'); if(hx) hx.scrollTop = 0;
+  syncCreditHome();
 });
 document.getElementById('hudBtn').addEventListener('click', ()=>{
   document.body.classList.toggle('nohud');
