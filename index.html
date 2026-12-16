@@ -292,8 +292,14 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
    car to use that band, so the block hugs its content instead of reserving half the screen
    and leaving the car parked in the top third with a dead band under it. */
 @media (min-width:561px) and (max-width:900px){
-  html .hud,html[dir="rtl"] .hud{inset-inline:14px;max-width:none;transform:none;min-height:0;align-content:center}
-  .hud .hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  html .hud,html[dir="rtl"] .hud{inset-inline:14px;max-width:none;transform:none;min-height:0;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center}
+  /* Chips are not equal width by nature: a grid gave every cell the same track, so the long
+     chip overflowed its cell and the short one left a gap. They sit at their own width and
+     wrap as a row. */
+  .hud .hrow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:100%}
+  .hud .hrow>*,.hud .hrow .g{flex:0 0 auto;max-width:100%;font-size:11px;padding:5px 9px;white-space:nowrap}
+  .hud .hmore{flex:0 0 auto;max-width:100%}
 }
 @media (max-width:560px){
   .brand{display:none}
