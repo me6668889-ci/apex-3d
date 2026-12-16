@@ -3958,7 +3958,7 @@ function openGarage(){
     <div class="glist">${rows}</div>
     <div class="gfoot">${A?'محفوظ في المتصفح على الجهاز ده · قيمة كل المحفوظات:':'Saved in this browser · value of all saved builds:'} <b dir="ltr">${money(spent)}</b></div>
     <div class="gfoot">${A?'مكافآت المهام':'Mission rewards'} <b dir="ltr">${money(wallet())}</b> · ${A?'الإجمالي':'Total'} <b dir="ltr">${money(spent+wallet())}</b></div>
-    <div class="gfoot" style="opacity:.72">${A?'سعر الموديل في اللعبة تقدير توازن لعب، مش سعر سوق.':'The model price is a game-balance figure, not a market price.'}</div>
+    <div class="gfoot" style="opacity:.72">${A?'سعر الموديل في اللعبة تقديري لتوازن اللعب، مش سعر السوق.':'The model price is a game-balance figure, not a market price.'}</div>
   </div>`;
   document.body.appendChild(ov);
   ov.addEventListener('click', e=>{
