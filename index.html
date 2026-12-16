@@ -307,7 +307,10 @@ html[dir="rtl"] .sitefoot{left:auto;right:16px}
      sign there was more. Two rows of four put every tab under the thumb at once, and the
      labels stay readable without shrinking to an unreadable size. */
   /* nine tabs on a phone: three even rows of three, not 4+4+1 */
-  .dock{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;overflow:visible;white-space:normal}
+  /* Nine tabs in three rows of three ran into the bottom edge of an 844 px screen. Five
+     columns give two rows (5 + 4), and the smaller type keeps the longer labels whole. */
+  .dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;bottom:16px;overflow:visible;white-space:normal}
+  .dock button{font-size:9.5px;padding:7px 2px;letter-spacing:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .dock button{white-space:nowrap;padding:8px 2px;font-size:10.5px;letter-spacing:.01em;text-align:center}
   /* The numbers block reserved 45% of the screen, which left a dead band between the car and
      the Current build card. Less reserved height means the car is framed larger in the room
